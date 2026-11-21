@@ -222,6 +222,67 @@ button,a{transition:background-color .25s,color .25s,opacity .25s,transform .25s
 .band{background-attachment:scroll}
 @media(max-width:700px){.contg form input,.contg form select,.contg form textarea,form input,form select,form textarea{font-size:16px}.sp{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}*{scroll-behavior:auto!important}}
+
+/* ===== ronda 1: melhorias ===== */
+.sec{padding:clamp(56px,8vw,104px) clamp(18px,5vw,64px)}
+/* janela 3D ao vivo */
+.win3d{position:relative;height:min(92vh,820px);min-height:520px;background:transparent!important;padding:0!important;display:flex;align-items:flex-end;cursor:pointer;overflow:hidden}
+.win3d:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,var(--bg) 0,rgba(244,239,231,0) 16%,rgba(244,239,231,0) 52%,rgba(47,42,36,.72) 100%);pointer-events:none}
+.win3d .wrapS{position:relative;width:100%;padding:0 clamp(18px,5vw,64px) clamp(32px,6vw,64px)}
+.win3d .w3{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;flex-wrap:wrap;color:#fbf8f3}
+.win3d .sk{color:#f1d9c6}
+.win3d h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(34px,5vw,58px);line-height:1.04;margin-bottom:12px}
+.win3d p{font-size:15px;line-height:1.6;opacity:.86;max-width:500px}
+.win3d ul{list-style:none;display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.win3d li{font-size:12px;padding:6px 11px;border-radius:999px;background:rgba(251,248,243,.16);backdrop-filter:blur(6px);border:1px solid rgba(251,248,243,.22)}
+.win3d .go3d{border:0;background:var(--paper);color:var(--ink);padding:15px 24px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap}
+.win3d .go3d:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.win3d .live{position:absolute;top:clamp(80px,12vh,120px);right:clamp(18px,5vw,64px);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:rgba(251,248,243,.85);backdrop-filter:blur(8px);padding:6px 11px;border-radius:999px;display:flex;align-items:center;gap:7px}
+.win3d .live i{width:7px;height:7px;border-radius:50%;background:var(--disp);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media(max-width:700px){.win3d .go3d{width:100%}}
+/* plantas ampliáveis */
+.tcard .pl{position:relative;cursor:zoom-in}
+.tcard .pl:after{content:'⤢ Ampliar';position:absolute;right:8px;top:8px;font-size:11px;background:rgba(251,248,243,.92);border:1px solid var(--line);padding:4px 8px;border-radius:999px;color:var(--mute);opacity:0;transition:opacity .25s}
+.tcard:hover .pl:after{opacity:1}
+@media(hover:none){.tcard .pl:after{opacity:1}}
+/* lightbox */
+.lb{flex-direction:column;gap:12px;padding:56px 16px 24px;z-index:70}
+.lb .lbc{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.lb .lbc img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.lb .lbc .lbsvg{background:#fff;border-radius:10px;padding:16px;width:min(1000px,100%);height:100%;overflow:auto;touch-action:pinch-zoom}
+.lb .lbc .lbsvg svg{display:block;width:100%;height:100%}
+.lb .lbcap{color:#efe6d8;font-size:13px;text-align:center;min-height:18px}
+.lb button{position:absolute;border:0;background:rgba(251,248,243,.14);color:#fbf8f3;width:46px;height:46px;border-radius:50%;font-size:22px;line-height:1;backdrop-filter:blur(6px)}
+.lb button:hover{background:rgba(251,248,243,.28)}
+.lb .lbx{top:12px;right:12px}.lb .lbp{left:12px;top:50%;transform:translateY(-50%)}.lb .lbn{right:12px;top:50%;transform:translateY(-50%)}
+.lb.single .lbp,.lb.single .lbn{display:none}
+/* galeria: legendas legíveis */
+.galS figure:after{content:'';position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(20,14,8,.55));pointer-events:none}
+.galS figcaption{z-index:1;font-size:12.5px;left:14px;right:14px;bottom:12px}
+/* localização */
+.pois{margin-top:18px;border-top:1px solid var(--line)}
+.pois div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.pois .t{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.maplink{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--ink);padding:10px 16px;border-radius:999px}
+.maplink:hover{background:var(--ink);color:var(--paper)}
+/* barra fixa telemóvel */
+.mbar{display:none}
+@media(max-width:760px){
+ body.site-mode .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:45;gap:8px;padding:6px;background:rgba(251,248,243,.94);backdrop-filter:blur(12px);border-radius:999px;box-shadow:0 8px 28px rgba(60,45,30,.2);transform:translateY(140%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+ body.site-mode .mbar.on{transform:none}
+ .mbar button{flex:1;border:0;padding:13px 10px;border-radius:999px;font-size:14px;font-weight:500;background:none}
+ .mbar button.pri{background:var(--ink);color:var(--paper)}
+ .foot{padding-bottom:110px}
+}
+/* modo interno escondido do público */
+body:not(.interno) .mode{display:none}
+/* dica do visor */
+.hint3d{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;background:rgba(47,42,36,.86);color:#fbf8f3;backdrop-filter:blur(8px);border-radius:16px;padding:16px 20px;display:flex;gap:18px;font-size:13px;pointer-events:none;opacity:0;transition:opacity .5s}
+.hint3d.on{opacity:1}
+.hint3d div{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:78px}
+.hint3d span{font-size:22px;line-height:1}
+body.site-mode .hint3d{display:none}
 </style>
 </head>
 <body class="site-mode">
@@ -257,7 +318,7 @@ button,a{transition:background-color .25s,color .25s,opacity .25s,transform .25s
     <div class="tipos" id="tipos"></div>
   </div></section>
 
-  <section class="sec" id="s-explorar"><div class="wrapS"><div class="cta3d"><div><h3>Explore o Terrea em 3D</h3><p>Rode o edifício, corte cada piso, veja a disponibilidade em tempo real e abra a ficha de cada fração com planta e acabamentos.</p></div><button data-go="explorar">Abrir modelo 3D →</button></div></div></section>
+  <section class="sec win3d" id="s-explorar" data-go="explorar" aria-label="Abrir o modelo 3D interativo"><div class="live"><i></i>Modelo 3D ao vivo</div><div class="wrapS"><div class="w3"><div><div class="sk">Modelo interativo</div><h3>Explore o Terrea<br>em 3D.</h3><p>Rode o edifício, corte cada piso, veja a disponibilidade em tempo real e abra a ficha de cada fração com planta e acabamentos.</p><ul><li>Rodar e aproximar</li><li>Cortar por piso</li><li>Disponibilidade</li><li>Visita ao interior</li></ul></div><button class="go3d" data-go="explorar">Abrir modelo 3D →</button></div></div></section>
 
   <section class="sec paper" id="s-acabamentos"><div class="wrapS">
     <div class="sk">Acabamentos</div><h2 class="sh">Materiais escolhidos<br>com intenção.</h2>
@@ -282,7 +343,10 @@ button,a{transition:background-color .25s,color .25s,opacity .25s,transform .25s
   <section class="sec paper" id="s-local"><div class="wrapS">
     <div class="sk">Localização</div><h2 class="sh">Ermesinde,<br>concelho de Valongo.</h2>
     <div class="locg"><canvas id="implant" width="900" height="600"></canvas>
-      <div class="adr"><b>Rua da Igreja</b>Ermesinde · 4445 Valongo<br><br>Planta de implantação gerada a partir do levantamento topográfico: o lote, o edifício coletivo, as moradias em banda e a envolvente construída.<p class="note">Informação sobre transportes, escolas e serviços próximos a completar.</p></div></div>
+      <div class="adr"><b>Rua da Igreja</b>Ermesinde · 4445 Valongo<br><br>Num bairro residencial consolidado, perto da estação de Ermesinde e dos principais acessos ao Porto.
+        <div class="pois"><div><span>Estação de Ermesinde</span><span class="t">— min a pé</span></div><div><span>Escolas</span><span class="t">— min a pé</span></div><div><span>Comércio e serviços</span><span class="t">— min a pé</span></div><div><span>Acesso A4 / A41</span><span class="t">— min de carro</span></div><div><span>Centro do Porto</span><span class="t">— min de carro</span></div></div>
+        <a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Rua+da+Igreja%2C+Ermesinde" target="_blank" rel="noopener">Abrir no mapa ↗</a>
+        <p class="note">Planta de implantação: lote, edifício coletivo, moradias em banda e envolvente. Tempos de deslocação a confirmar.</p></div></div>
   </div></section>
 
   <section class="sec" id="s-contactos"><div class="wrapS">
@@ -381,7 +445,9 @@ button,a{transition:background-color .25s,color .25s,opacity .25s,transform .25s
 
 
 
-<div class="lb" id="lb"><img id="lbimg" alt=""></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Imagem ampliada"><button class="lbx" aria-label="Fechar">×</button><button class="lbp" aria-label="Anterior">‹</button><div class="lbc" id="lbc"></div><button class="lbn" aria-label="Seguinte">›</button><div class="lbcap" id="lbcap"></div></div>
+<div class="mbar" id="mbar"><button data-mb="contact">Contactar</button><button class="pri" data-mb="3d">Explorar em 3D</button></div>
+<div class="hint3d" id="hint3d"><div><span>⟲</span>Arraste para rodar</div><div><span>⤢</span>Role ou belisque para aproximar</div><div><span>◉</span>Toque numa fração</div></div>
 
 <nav id="nav">
   <button data-p="home">← Início</button>
@@ -1008,8 +1074,6 @@ document.querySelectorAll('.mode button').forEach(b=>b.onclick=()=>{mode=b.datas
   document.getElementById('tg-est').style.display=mode==='int'?'block':'none';if(mode==='pub')setEstHi(false);
   if(selected)openSheet(selected);if(current==='lista')renderList();});
 document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();document.getElementById('ok').style.display='block';});
-document.querySelectorAll('.gal figure[data-src]').forEach(f=>f.onclick=()=>{document.getElementById('lbimg').src=f.dataset.src;document.getElementById('lb').classList.add('show');});
-document.getElementById('lb').onclick=()=>document.getElementById('lb').classList.remove('show');
 
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
 canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
@@ -1028,18 +1092,18 @@ setTimeout(()=>{if(location.hash==='#explorar')showApp('edif');else showSite();}
 const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 (function loop(now){requestAnimationFrame(loop);
   if(anim){const k=Math.min(1,(now-anim.t0)/anim.d),e=ease(k);camera.position.lerpVectors(anim.from.p,anim.to.p,e);controls.target.lerpVectors(anim.from.t,anim.to.t,e);camera.fov=anim.from.f+(anim.to.f-anim.from.f)*e;camera.updateProjectionMatrix();if(k>=1)anim=null;}
-  if(siteMode)return;
+  if(siteMode){if(typeof win3dOn!=='undefined'&&win3dOn){controls.update();renderer.render(bScene,camera);}return;}
   controls.update();renderer.render(activeScene||bScene,camera);})(performance.now());
 
 // ================= SITE =================
 var siteEl=document.getElementById('site'),snav=document.getElementById('snav');
-var siteMode=true;
+var siteMode=true;if(/[?&]interno\b/.test(location.search))document.body.classList.add('interno');
 function heroView(){const mob=camera.aspect<1,k=mob?2.2:1.15,tx=mob?-14:-27;setView({p:[tx+4-34*k,16*k,56*k],t:[tx,6,0],fov:36},true);}
 function showSite(anchor){siteMode=true;document.body.classList.add('site-mode');closeSheet();activeScene=bScene;fP=0;refresh();
   controls.enabled=false;controls.autoRotate=true;controls.autoRotateSpeed=0.35;heroView();
   if(location.hash==='#explorar')history.replaceState(null,'',location.pathname+location.search);
   if(anchor)setTimeout(()=>document.getElementById(anchor).scrollIntoView({behavior:'smooth'}),60);}
-function showApp(view){loadModel();siteMode=false;entLabels.visible=true;document.body.classList.remove('site-mode');controls.enabled=true;controls.autoRotate=false;
+function showApp(view){loadModel();if(!showApp.h&&(!view||view==='edif')){showApp.h=1;const h=document.getElementById('hint3d');setTimeout(()=>h.classList.add('on'),700);const off=()=>h.classList.remove('on');setTimeout(off,5200);canvas.addEventListener('pointerdown',off,{once:true});}siteMode=false;entLabels.visible=true;document.body.classList.remove('site-mode');controls.enabled=true;controls.autoRotate=false;
   try{history.replaceState(null,'','#explorar');}catch(e){}
   activeScene=null;show(view||'edif');if(!view||view==='edif'){setView(bViewFor(),true);}}
 function setFilters(k,tp){fK=k;fT=tp;fE='all';
@@ -1065,7 +1129,33 @@ document.getElementById('n-apt').textContent=UNITS.filter(u=>u.kind==='APT').len
   ['Fachada','Painel de betão à vista ripado, bege claro','painel'],['Tetos exteriores','Laje de betão à vista, cor bege','tecto_ext'],['Varandas','Lajetas armadas de betão ACL 1000×500','lajeta'],['Porta de entrada','Tria Invicta S.1, resistente ao fogo','porta_ent']];
   document.getElementById('swg').innerHTML=items.map(([k,v,s])=>`<figure><div class="im" style="background-image:url(${SW[s]})"></div><figcaption><b>${k}</b>${v}</figcaption></figure>`).join('');})();
 // galeria
-document.querySelectorAll('.galS figure[data-src]').forEach(f=>f.onclick=()=>{document.getElementById('lbimg').src=f.dataset.src;document.getElementById('lb').classList.add('show');});
+var LB=(function(){const lb=document.getElementById('lb'),c=document.getElementById('lbc'),cap=document.getElementById('lbcap');let items=[],i=0,last=null;
+  function draw(){const it=items[i];c.innerHTML=it.svg?'<div class="lbsvg">'+it.svg+'</div>':'<img alt="">';if(!it.svg){c.firstChild.src=it.src;c.firstChild.alt=it.cap||'';}cap.textContent=it.cap||'';lb.classList.toggle('single',items.length<2);}
+  function open(list,k){items=list;i=k||0;last=document.activeElement;draw();lb.classList.add('show');lb.querySelector('.lbx').focus();}
+  function close(){lb.classList.remove('show');c.innerHTML='';if(last&&last.focus)last.focus();}
+  function step(d){i=(i+d+items.length)%items.length;draw();}
+  lb.onclick=e=>{if(e.target===lb||e.target===c)close();};
+  lb.querySelector('.lbx').onclick=close;lb.querySelector('.lbp').onclick=e=>{e.stopPropagation();step(-1);};lb.querySelector('.lbn').onclick=e=>{e.stopPropagation();step(1);};
+  addEventListener('keydown',e=>{if(!lb.classList.contains('show'))return;if(e.key==='Escape')close();else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);});
+  let tx=null;lb.addEventListener('touchstart',e=>{if(e.touches.length===1)tx=e.touches[0].clientX;},{passive:true});
+  lb.addEventListener('touchend',e=>{if(tx===null||items[i].svg)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50)step(dx<0?1:-1);});
+  function bind(sel){const figs=[...document.querySelectorAll(sel)];const list=figs.map(f=>({src:f.dataset.src,cap:(f.querySelector('figcaption')||{}).textContent}));
+    figs.forEach((f,k)=>{f.tabIndex=0;f.setAttribute('role','button');f.onclick=()=>open(list,k);f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(list,k);}};});}
+  bind('.galS figure[data-src]');bind('.gal figure[data-src]');
+  return {open};})();
+// plantas ampliáveis
+document.querySelectorAll('#tipos .tcard').forEach(card=>{const pl=card.querySelector('.pl');if(!pl)return;pl.tabIndex=0;pl.setAttribute('role','button');pl.setAttribute('aria-label','Ampliar planta');
+  const go=()=>LB.open([{svg:pl.innerHTML,cap:card.querySelector('.tt').textContent+' · '+card.querySelector('.ts').textContent+' — planta representativa'}],0);
+  pl.onclick=go;pl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});
+// barra fixa no telemóvel
+(function(){const mb=document.getElementById('mbar'),hero=document.getElementById('hero'),ct=document.getElementById('s-contactos');
+  function upd(){const pastHero=siteEl.scrollTop>hero.offsetHeight*0.7;const r=ct.getBoundingClientRect();const atContact=r.top<innerHeight*0.6&&r.bottom>0;const w=document.getElementById('s-explorar').getBoundingClientRect();const atWin=w.top<innerHeight&&w.bottom>0;mb.classList.toggle('on',pastHero&&!atContact&&!atWin);}
+  siteEl.addEventListener('scroll',upd,{passive:true});upd();
+  mb.querySelector('[data-mb=contact]').onclick=()=>ct.scrollIntoView({behavior:'smooth'});
+  mb.querySelector('[data-mb="3d"]').onclick=()=>showApp('edif');})();
+// janela 3D ao vivo: renderizar só quando a secção está visível
+var win3dOn=false;(function(){const w=document.getElementById('s-explorar');if(!('IntersectionObserver' in window))return;
+  new IntersectionObserver(es=>{win3dOn=es[0].isIntersecting;if(win3dOn){loadModel();heroView();}},{root:siteEl,threshold:0}).observe(w);})();
 // formulário
 document.getElementById('formS').addEventListener('submit',e=>{e.preventDefault();document.getElementById('okS').style.display='block';});
 // planta de implantação a partir do levantamento
