@@ -900,7 +900,8 @@ function bViewFor(){const k=camera.aspect<1?2.0:1;return {p:[-14-30*k,20*k,50*k]
 
 // ---------- carregar GLB ----------
 function loadModel(){if(loadModel.d)return;loadModel.d=1;
-new THREE.GLTFLoader().load('assets/terrea.glb',gl=>{
+fetch('assets/terrea-glb.txt').then(r=>{if(!r.ok)throw 0;return r.text();}).then(t=>{const b=atob(t.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer;}).catch(()=>null).then(buf=>{if(!buf){document.getElementById('ltxt').textContent='Não foi possível carregar o modelo 3D.';return;}
+new THREE.GLTFLoader().parse(buf,'',gl=>{
   const PBR={glass:{r:.05,m:.6,o:.82},alu:{r:.35,m:.75},steel:{r:.3,m:.85},railing:{r:.45,m:.6},cladding:{r:.45,m:.35},dark:{r:.5,m:.3},
     render:{r:.92,m:0},concrete:{r:.9,m:0},EST:{r:.9,m:0},interior:{r:.9,m:0},floor:{r:.6,m:0},grass:{r:1,m:0},soil:{r:1,m:0},gravel:{r:1,m:0},paving:{r:.95,m:0},doorwood:{r:.6,m:0}};
   gl.scene.traverse(o=>{if(!o.isMesh)return;
@@ -913,8 +914,8 @@ new THREE.GLTFLoader().load('assets/terrea.glb',gl=>{
   });
   building.add(gl.scene);
   const L=document.getElementById('loading');L.style.opacity=0;setTimeout(()=>L.remove(),500);
-},undefined,
-err=>{document.getElementById('ltxt').textContent='Não foi possível carregar o modelo 3D.';});
+},
+err=>{document.getElementById('ltxt').textContent='Não foi possível carregar o modelo 3D.';});});
 }
 
 // ---------- estado visual ----------
