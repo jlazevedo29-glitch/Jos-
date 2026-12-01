@@ -300,6 +300,30 @@ body.site-mode .hint3d{display:none}
 .rv-cap{display:flex;flex-direction:column;align-items:center;padding:0 10px;min-width:0;text-align:center}
 .rv-cap b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}.rv-cap span{font-size:10.5px;color:var(--mute)}
 .rv-x{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;border:0;background:rgba(251,248,243,.94);backdrop-filter:blur(10px);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:500;box-shadow:var(--sh)}
+
+/* ===== Entrada — nível 1 ===== */
+#hero .h-last{opacity:0}#hero.ended .h-last{opacity:1}
+#hero .h-title{color:#3b1708;text-shadow:0 1px 0 rgba(255,236,210,.35),0 18px 40px rgba(59,23,8,.18)}
+#hero .h-acts,#hero .scrollcue{display:none}
+#hero .h-skip,#hero .h-replay{top:78px;bottom:auto;right:clamp(14px,2.4vw,32px)}
+.h-grain{position:absolute;inset:-50%;z-index:3;pointer-events:none;opacity:.10;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:hgr 1s steps(4) infinite}
+@keyframes hgr{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(0,0)}}
+.h-bar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:1fr auto auto;align-items:end;gap:28px;padding:110px clamp(20px,3.4vw,52px) clamp(22px,4vh,40px);background:linear-gradient(180deg,rgba(43,18,6,0) 0%,rgba(43,18,6,.38) 45%,rgba(35,14,4,.72) 100%);color:#fbf3e6;opacity:0;transform:translateY(14px);transition:opacity 1.1s ease .9s,transform 1.3s cubic-bezier(.16,.8,.22,1) .9s;pointer-events:none}
+.hero.reveal .h-bar{opacity:1;transform:none;pointer-events:auto}
+.h-tag{margin:0;font-family:'Instrument Serif',serif;font-size:clamp(26px,2.6vw,40px);line-height:1;letter-spacing:.01em}
+.h-tag em{font-style:italic;color:#f3d9b8}
+.h-facts{list-style:none;margin:0;padding:0;display:flex;gap:0;font-size:13px;letter-spacing:.04em;white-space:nowrap;padding-bottom:6px}
+.h-facts li{padding:0 16px;border-left:1px solid rgba(251,243,230,.35)}.h-facts li:first-child{border-left:0;padding-left:0}
+.h-facts b{font-family:'Instrument Serif',serif;font-weight:400;font-size:20px;margin-right:4px}
+.h-acts2{display:flex;gap:10px}
+.h-acts2 .btn-l{background:#fbf3e6;color:#2b0c01}.h-acts2 .btn-l.alt{background:rgba(251,243,230,.12);color:#fbf3e6;border:1px solid rgba(251,243,230,.55);backdrop-filter:blur(8px)}
+.h-acts2 .btn-l:hover{filter:brightness(1.05)}
+@media(max-width:1100px){.h-bar{grid-template-columns:1fr auto}.h-facts{grid-column:1/-1;order:3;padding-bottom:0}}
+@media(max-width:700px){
+ .h-bar{grid-template-columns:1fr;gap:14px;padding:90px 20px 22px;text-align:left}
+ .h-tag{font-size:30px}.h-facts{order:0;flex-wrap:wrap;row-gap:4px;font-size:12px}.h-facts li{padding:0 10px}.h-facts li:last-child{flex-basis:100%;border-left:0;padding-left:0;opacity:.85}
+ .h-acts2{flex-direction:column}.h-acts2 .btn-l{width:100%}
+ #hero .h-skip,#hero .h-replay{top:70px}}
 </style>
 </head>
 <body class="site-mode">
@@ -317,7 +341,12 @@ body.site-mode .hint3d{display:none}
     <img class="h-mask" id="hmask" src="assets/mask-f2d9d79a.png" alt="">
     <canvas class="h-dust" id="dust"></canvas>
     <div class="h-meta" id="hmeta"></div>
-    <div class="h-acts" id="hacts"><button class="btn-l" data-go="explorar">Explorar em 3D</button><button class="btn-l alt" data-go="fracoes">Ver frações</button></div>
+    <div class="h-grain" aria-hidden="true"></div>
+    <div class="h-bar" id="hbar">
+      <p class="h-tag">Da terra, <em>para casa.</em></p>
+      <ul class="h-facts"><li><b>29</b> apartamentos T1–T3</li><li><b>6</b> moradias em banda</li><li>Rua da Igreja · Ermesinde</li></ul>
+      <div class="h-acts2"><button class="btn-l" data-go="explorar">Explorar em 3D</button><button class="btn-l alt" data-go="fracoes">Ver frações</button></div>
+    </div>
     <button class="h-skip" id="hskip">Saltar</button>
     <div class="scrollcue" id="hcue">Descobrir ↓</div>
   </section>
@@ -1314,7 +1343,7 @@ function moundY(xs){const f=frameMap();const fx=(xs-f.ox)/f.s;const i=Math.max(0
   return f.oy+((MOUND[i0]*(1-k)+MOUND[i1]*k)*720)*f.s;}
 function layoutTitle(){const hero=document.getElementById('hero'),T=document.getElementById('htitle'),M=document.getElementById('hmeta');if(!hero||!T)return;
   const f=frameMap();const mob=f.W<700;
-  const fs=Math.round(Math.min(mob?f.W*0.205:f.W*0.13,mob?104:220));T.style.fontSize=fs+'px';T.style.letterSpacing=(mob?0.03:0.06)+'em';
+  const fs=Math.round(Math.min(mob?f.W*0.205:f.W*0.13,mob?108:220));T.style.fontSize=fs+'px';T.style.letterSpacing=(mob?0.03:0.06)+'em';
   const spans=[...T.children];spans.forEach(s=>s.style.setProperty('--dy','0px'));
   T.style.top=(f.H*0.25)+'px';const tw=T.offsetWidth;T.style.left=((f.W-tw)/2)+'px';
   // métricas reais da letra (linha de base e altura das maiúsculas)
@@ -1334,15 +1363,17 @@ function layoutTitle(){const hero=document.getElementById('hero'),T=document.get
   const spans=[...T.children];
   // converter o vídeo embebido num Blob (compatível com Safari/iOS)
   v.src='assets/hero-80b5970a.mp4';
-  v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');
+  v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.playbackRate=1.15;v.addEventListener('play',()=>{v.playbackRate=1.15;});
+  const REV=3.9; // o título começa a nascer da terra enquanto ela ainda cai
   let done=false,started=false;
-  function hideTitle(){done=false;hero.classList.remove('done','reveal');spans.forEach(s=>{s.style.transition='none';s.style.setProperty('--rise','0px');});}
+  function hideTitle(){done=false;hero.classList.remove('done','reveal','ended');spans.forEach(s=>{s.style.transition='none';s.style.setProperty('--rise','0px');});}
   function reveal(){if(done)return;done=true;layoutTitle();
     spans.forEach(s=>{s.style.transition='none';s.style.setProperty('--rise',(T.offsetHeight*0.9)+'px');});
     hero.classList.add('done');void T.offsetWidth;
     spans.forEach((s,i)=>{s.style.transition=`transform 1.9s cubic-bezier(.16,.8,.22,1) ${i*0.08}s`;s.style.setProperty('--rise','0px');});
-    setTimeout(()=>hero.classList.add('reveal'),250);setTimeout(loadModel,600);}
-  function finish(){try{v.pause();}catch(e){}reveal();}
+    setTimeout(()=>hero.classList.add('reveal'),450);setTimeout(loadModel,600);}
+  function finish(){try{v.pause();}catch(e){}hero.classList.add('ended');reveal();}
+  v.addEventListener('timeupdate',()=>{if(!done&&v.currentTime>=REV)reveal();});
   function play(){started=true;hideTitle();try{v.currentTime=0;}catch(e){}const p=v.play();
     if(p&&p.catch)p.catch(()=>{started=false;finish();armGesture();});}
   // se o navegador bloquear a reprodução automática, o primeiro toque/clique/scroll inicia a entrada
