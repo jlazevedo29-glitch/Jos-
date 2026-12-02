@@ -324,6 +324,23 @@ body.site-mode .hint3d{display:none}
  .h-tag{font-size:30px}.h-facts{order:0;flex-wrap:wrap;row-gap:4px;font-size:12px}.h-facts li{padding:0 10px}.h-facts li:last-child{flex-basis:100%;border-left:0;padding-left:0;opacity:.85}
  .h-acts2{flex-direction:column}.h-acts2 .btn-l{width:100%}
  #hero .h-skip,#hero .h-replay{top:70px}}
+
+/* ===== Entrada — afinações (notas do cliente) ===== */
+@keyframes hland{
+ 0%{transform:translateY(var(--dy,0px)) translateY(var(--drop,-600px));animation-timing-function:cubic-bezier(.5,0,.9,.45)}
+ 72%{transform:translateY(var(--dy,0px)) translateY(0);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+ 84%{transform:translateY(var(--dy,0px)) translateY(var(--bump,-3px));animation-timing-function:cubic-bezier(.5,0,.6,1)}
+ 100%{transform:translateY(var(--dy,0px)) translateY(0)}}
+#hero .h-title{filter:none!important;transition:opacity .3s}
+.h-shad{position:absolute;z-index:2;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(52,20,6,.32),rgba(52,20,6,.12) 55%,transparent);mix-blend-mode:multiply;opacity:0;transform:scaleX(.6);transition:opacity .7s ease,transform .9s cubic-bezier(.16,.8,.22,1)}
+.hero.landed .h-shad{opacity:1;transform:none}
+#hero .h-replay{display:none}
+.snav:not(.solid) .links{opacity:0;pointer-events:none}.snav .links{transition:opacity .4s}
+.h-bar{grid-template-columns:1fr auto}
+.h-facts{align-items:center}
+.h-rev{border:0;background:none;color:inherit;font:inherit;letter-spacing:.04em;cursor:pointer;opacity:.75;padding:0}.h-rev:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1100px){.h-facts{grid-column:auto;order:0}}
+@media(max-width:700px){.h-bar{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="site-mode">
@@ -339,12 +356,12 @@ body.site-mode .hint3d{display:none}
     <img class="h-last" id="hlast" src="assets/last-c5931c41.jpg" alt="">
     <h1 class="h-title" id="htitle" aria-label="TERREA"><span>T</span><span>E</span><span>R</span><span>R</span><span>E</span><span>A</span></h1>
     <img class="h-mask" id="hmask" src="assets/mask-f2d9d79a.png" alt="">
+    <div class="h-shad" id="hshad" aria-hidden="true"></div>
     <canvas class="h-dust" id="dust"></canvas>
     <div class="h-meta" id="hmeta"></div>
     <div class="h-grain" aria-hidden="true"></div>
     <div class="h-bar" id="hbar">
-      <p class="h-tag">Da terra, <em>para casa.</em></p>
-      <ul class="h-facts"><li><b>29</b> apartamentos T1–T3</li><li><b>6</b> moradias em banda</li><li>Rua da Igreja · Ermesinde</li></ul>
+      <ul class="h-facts"><li><b>35</b> apartamentos T1 a T3</li><li>Rua da Igreja · Ermesinde</li><li><button class="h-rev" id="hreplay2" type="button">↻ Rever</button></li></ul>
       <div class="h-acts2"><button class="btn-l" data-go="explorar">Explorar em 3D</button><button class="btn-l alt" data-go="fracoes">Ver frações</button></div>
     </div>
     <button class="h-skip" id="hskip">Saltar</button>
@@ -1350,12 +1367,15 @@ function layoutTitle(){const hero=document.getElementById('hero'),T=document.get
   const cx=document.createElement('canvas').getContext('2d');cx.font=`400 ${fs}px "Times New Roman", Times, serif`;
   const mE=cx.measureText('E'),fa=mE.fontBoundingBoxAscent||fs*.92,fd=mE.fontBoundingBoxDescent||fs*.28,capH=mE.actualBoundingBoxAscent||fs*.63;
   const hr=hero.getBoundingClientRect();
-  const centerY=moundY(f.W/2);const level=centerY+capH*0.22;           // linha de enterramento ao centro (~1/3)
+  const xs0=[...T.children].map(sp=>{const r=sp.getBoundingClientRect();return r.left-hr.left+r.width/2;});
+  const peak=Math.min(...xs0.map(moundY));const level=peak+capH*0.07;      // pousado no cume: só a base dos R toca na terra
+  T._cap=capH;T._level=level;
   spans.forEach(sp=>{const r=sp.getBoundingClientRect();const x=r.left-hr.left+r.width/2;
     const base=r.top-hr.top+(r.height-(fa+fd))/2+fa;                   // linha de base atual
     const follow=moundY(x)+capH*0.22;                                    // seguir a encosta, enterrando menos
     const want=level;                                                     // todas alinhadas na mesma linha de base
     sp.style.setProperty('--dy',(want-base)+'px');});
+  const sh=document.getElementById('hshad');if(sh){const px=xs0.reduce((b,x)=>moundY(x)<moundY(b)?x:b,xs0[0]);const w=tw*0.26;sh.style.width=w+'px';sh.style.height=(capH*0.16)+'px';sh.style.left=(px-w/2)+'px';sh.style.top=(level-capH*0.02)+'px';}
   if(mob){const top=Math.min(...spans.map(sp=>sp.getBoundingClientRect().top-hr.top));M.style.top=Math.max(80,top-44+parseFloat(getComputedStyle(spans[0]).getPropertyValue('--dy')))+'px';}
   else{const gy=f.oy+0.655*720*f.s;M.style.top=Math.min(f.H-150,gy-34)+'px';}
 }
@@ -1366,12 +1386,15 @@ function layoutTitle(){const hero=document.getElementById('hero'),T=document.get
   v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.playbackRate=1.15;v.addEventListener('play',()=>{v.playbackRate=1.15;});
   const REV=3.9; // o título começa a nascer da terra enquanto ela ainda cai
   let done=false,started=false;
-  function hideTitle(){done=false;hero.classList.remove('done','reveal','ended');spans.forEach(s=>{s.style.transition='none';s.style.setProperty('--rise','0px');});}
+  const ORDER=[2,3,1,4,0,5]; // os R do centro assentam primeiro, no cume
+  function hideTitle(){done=false;hero.classList.remove('done','reveal','ended','landed');spans.forEach(s=>{s.style.animation='none';s.style.transition='none';s.style.setProperty('--rise','0px');});}
   function reveal(){if(done)return;done=true;layoutTitle();
-    spans.forEach(s=>{s.style.transition='none';s.style.setProperty('--rise',(T.offsetHeight*0.9)+'px');});
-    hero.classList.add('done');void T.offsetWidth;
-    spans.forEach((s,i)=>{s.style.transition=`transform 1.9s cubic-bezier(.16,.8,.22,1) ${i*0.08}s`;s.style.setProperty('--rise','0px');});
-    setTimeout(()=>hero.classList.add('reveal'),450);setTimeout(loadModel,600);}
+    const drop=-((T._level||innerHeight*.5)+T.offsetHeight*1.2);
+    spans.forEach((s,i)=>{s.style.transition='none';s.style.setProperty('--rise','0px');s.style.setProperty('--drop',drop+'px');s.style.setProperty('--bump',(-(T._cap||60)*0.045)+'px');
+      s.style.animation='none';void s.offsetWidth;s.style.animation=`hland 1.15s ${ORDER.indexOf(i)*0.11}s both`;});
+    hero.classList.add('done');
+    setTimeout(()=>hero.classList.add('landed'),1000);
+    setTimeout(()=>hero.classList.add('reveal'),900);setTimeout(loadModel,600);}
   function finish(){try{v.pause();}catch(e){}hero.classList.add('ended');reveal();}
   v.addEventListener('timeupdate',()=>{if(!done&&v.currentTime>=REV)reveal();});
   function play(){started=true;hideTitle();try{v.currentTime=0;}catch(e){}const p=v.play();
@@ -1385,6 +1408,7 @@ function layoutTitle(){const hero=document.getElementById('hero'),T=document.get
   v.addEventListener('ended',finish);
   document.getElementById('hskip').onclick=finish;
   document.getElementById('hreplay').onclick=e=>{e.stopPropagation();play();};
+  const r2=document.getElementById('hreplay2');if(r2)r2.onclick=e=>{e.stopPropagation();siteEl.scrollTop=0;play();};
   if(reduce){finish();return;}
   function start(){requestAnimationFrame(()=>requestAnimationFrame(play));}
   if(document.readyState==='complete')start();else addEventListener('load',start,{once:true});
