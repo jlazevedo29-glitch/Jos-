@@ -349,6 +349,19 @@ body.site-mode .hint3d{display:none}
 #hero .h-title{font-family:'Marcellus','Times New Roman',serif;font-weight:400}
 .snav .lg,.foot .lg,.loading b,.brand b{font-family:'Marcellus',serif;font-weight:400;letter-spacing:.28em}
 @media(max-width:700px){#hero .h-title{position:absolute;margin:0;width:auto;text-align:center}}
+
+/* ===== Entrada — Ermesinde, botões ao centro, Descobrir ===== */
+.h-sub{position:absolute;left:0;right:0;z-index:3;text-align:center;font-family:'Instrument Sans',sans-serif;font-weight:500;font-size:clamp(11px,.95vw,13px);letter-spacing:.46em;padding-left:.46em;text-transform:uppercase;color:#3b1708;opacity:0;transform:translateY(6px);transition:opacity 1.6s ease .7s,transform 1.8s cubic-bezier(.16,.8,.22,1) .7s;pointer-events:none}
+#hero.done .h-sub{opacity:.82;transform:none}
+.h-acts2{position:absolute;left:50%;bottom:clamp(70px,11vh,108px);transform:translate(-50%,12px);z-index:4;display:flex;gap:10px;opacity:0;pointer-events:none;transition:opacity 1.1s ease,transform 1.3s cubic-bezier(.16,.8,.22,1)}
+.hero.reveal .h-acts2{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.h-acts2 .btn-l{background:rgba(43,12,1,.9);color:#fbf8f3;border:0}
+.h-acts2 .btn-l.alt{background:rgba(251,248,243,.88);color:#2b0c01;backdrop-filter:blur(8px)}
+#hero .scrollcue{display:block;position:absolute;left:50%;transform:translateX(-50%);bottom:clamp(22px,4vh,36px);z-index:4;border:0;background:none;cursor:pointer;pointer-events:auto;font:500 11.5px 'Instrument Sans',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#fbf8f3;text-shadow:0 1px 3px rgba(30,10,2,.55),0 0 14px rgba(30,10,2,.35);opacity:0;transition:opacity 1.2s ease .5s}
+#hero.reveal .scrollcue{opacity:.95}
+#hero .scrollcue span{display:inline-block;margin-left:4px;animation:hcue 1.8s ease-in-out infinite}
+@keyframes hcue{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@media(max-width:700px){.h-acts2{flex-direction:column;width:min(320px,86vw);bottom:78px}.h-acts2 .btn-l{width:100%}}
 </style>
 </head>
 <body class="site-mode">
@@ -368,12 +381,10 @@ body.site-mode .hint3d{display:none}
     <canvas class="h-dust" id="dust"></canvas>
     <div class="h-meta" id="hmeta"></div>
     <div class="h-grain" aria-hidden="true"></div>
-    <div class="h-bar" id="hbar">
-      <ul class="h-facts"><li><b>35</b> apartamentos T1 a T3</li><li>Rua da Igreja · Ermesinde</li><li><button class="h-rev" id="hreplay2" type="button">↻ Rever</button></li></ul>
-      <div class="h-acts2"><button class="btn-l" data-go="explorar">Explorar em 3D</button><button class="btn-l alt" data-go="fracoes">Ver frações</button></div>
-    </div>
+    <div class="h-sub" id="hsub">Ermesinde</div>
+    <div class="h-acts2" id="hacts2"><button class="btn-l" data-go="explorar">Explorar em 3D</button><button class="btn-l alt" data-go="fracoes">Ver frações</button></div>
     <button class="h-skip" id="hskip">Saltar</button>
-    <div class="scrollcue" id="hcue">Descobrir ↓</div>
+    <button class="scrollcue" id="hcue" type="button" aria-label="Descobrir">Descobrir <span>↓</span></button>
   </section>
   <section class="sec" id="s-conceito"><div class="wrapS">
     <div class="two"><div><div class="sk">O conceito</div><h2 class="sh">Da terra,<br>para casa.</h2></div>
@@ -1375,7 +1386,8 @@ function layoutTitle(){const hero=document.getElementById('hero'),T=document.get
   const cx=document.createElement('canvas').getContext('2d');cx.font=`400 ${fs}px "Times New Roman", Times, serif`;
   const mE=cx.measureText('E'),fa=mE.fontBoundingBoxAscent||fs*.92,fd=mE.fontBoundingBoxDescent||fs*.28,capH=mE.actualBoundingBoxAscent||fs*.63;
   const hr=hero.getBoundingClientRect();
-  T.style.top=(f.H*0.40-T.offsetHeight/2)+'px';T.style.left=((f.W-T.offsetWidth)/2)+'px';   // nome ao centro, acima do cume
+  T.style.top=(f.H*(mob?0.40:0.32)-T.offsetHeight/2)+'px';T.style.left=((f.W-T.offsetWidth)/2)+'px';   // nome ao centro, acima do cume
+  const sub=document.getElementById('hsub');if(sub)sub.style.top=(T.offsetTop+fs*0.80+Math.max(14,fs*0.14))+'px';
   return;
   if(mob){const top=Math.min(...spans.map(sp=>sp.getBoundingClientRect().top-hr.top));M.style.top=Math.max(80,top-44+parseFloat(getComputedStyle(spans[0]).getPropertyValue('--dy')))+'px';}
   else{const gy=f.oy+0.655*720*f.s;M.style.top=Math.min(f.H-150,gy-34)+'px';}
@@ -1407,6 +1419,7 @@ function layoutTitle(){const hero=document.getElementById('hero'),T=document.get
   document.getElementById('hskip').onclick=finish;
   document.getElementById('hreplay').onclick=e=>{e.stopPropagation();play();};
   const r2=document.getElementById('hreplay2');if(r2)r2.onclick=e=>{e.stopPropagation();siteEl.scrollTop=0;play();};
+  document.getElementById('hcue').onclick=e=>{e.stopPropagation();document.getElementById('s-conceito').scrollIntoView({behavior:'smooth'});};
   if(reduce){finish();return;}
   function start(){requestAnimationFrame(()=>requestAnimationFrame(play));}
   if(document.readyState==='complete')start();else addEventListener('load',start,{once:true});
