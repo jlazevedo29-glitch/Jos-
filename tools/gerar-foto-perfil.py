@@ -3,7 +3,7 @@
 Gera a foto de perfil do Terrea para redes sociais: "TERREA" (Marcellus) e
 "ERMESINDE" (Instrument Sans Medium) com a largura dos dois R, como no site e no vídeo.
 
-Uso: python3 tools/gerar-foto-perfil.py <pasta_fontes> <pasta_saida>
+Uso: python3 tools/gerar-foto-perfil.py <pasta_fontes> <pasta_saida> [variante ...]
 """
 import os, sys
 import numpy as np
@@ -12,7 +12,12 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 FD, OUT = sys.argv[1:3]
 os.makedirs(OUT, exist_ok=True)
 AREIA, TERRA = (220, 195, 169), (59, 23, 8)
-VARIANTES = {'areia': (AREIA, TERRA, 0.82), 'terra': (TERRA, (241, 228, 208), 0.88)}
+CASTANHO_CLARO = (140, 88, 56)     # tom da terra do vídeo (topo do monte)
+CREME = (241, 228, 208)
+VARIANTES = {'areia': (AREIA, TERRA, 0.82), 'terra': (TERRA, CREME, 0.88),
+             'castanho-claro': (CASTANHO_CLARO, CREME, 0.90)}
+# tamanhos: 2160/1080 (máximo/Instagram), 800 (Facebook), 400 (LinkedIn/X), 320, 180 (favicon/app), 110 (miniatura)
+TAMANHOS = (2160, 1080, 800, 400, 320, 180, 110)
 S = 2160            # desenho a 2x e redução final para máxima nitidez
 TFRAC = 0.74        # largura do nome em relação ao lado (cabe no círculo do perfil)
 
@@ -58,8 +63,10 @@ def desenhar(bg, ink, sub_alpha):
     return img.convert('RGB')
 
 
-for nome, (bg, ink, sa) in VARIANTES.items():
+escolha = sys.argv[3:] or list(VARIANTES)
+for nome in escolha:
+    bg, ink, sa = VARIANTES[nome]
     im = desenhar(bg, ink, sa)
-    im.resize((1080, 1080), Image.LANCZOS).save(f'{OUT}/terrea-perfil-{nome}-1080.png', optimize=True)
-    im.save(f'{OUT}/terrea-perfil-{nome}-2160.png', optimize=True)
+    for t in TAMANHOS:
+        (im if t == S else im.resize((t, t), Image.LANCZOS)).save(f'{OUT}/terrea-perfil-{nome}-{t}.png', optimize=True)
     print('ok', nome)
