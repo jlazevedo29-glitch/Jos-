@@ -1387,7 +1387,14 @@ function layoutTitle(){const hero=document.getElementById('hero'),T=document.get
   const mE=cx.measureText('E'),fa=mE.fontBoundingBoxAscent||fs*.92,fd=mE.fontBoundingBoxDescent||fs*.28,capH=mE.actualBoundingBoxAscent||fs*.63;
   const hr=hero.getBoundingClientRect();
   T.style.top=(f.H*(mob?0.40:0.32)-T.offsetHeight/2)+'px';T.style.left=((f.W-T.offsetWidth)/2)+'px';   // nome ao centro, acima do cume
-  const sub=document.getElementById('hsub');if(sub)sub.style.top=(T.offsetTop+fs*0.80+Math.max(14,fs*0.14))+'px';
+  const sub=document.getElementById('hsub');
+  if(sub){ // ERMESINDE com a largura exata dos dois R
+    const sp=[...T.children],lsPx=parseFloat(getComputedStyle(T).letterSpacing)||0;
+    const x0=T.offsetLeft+sp[2].offsetLeft,x1=T.offsetLeft+sp[3].offsetLeft+sp[3].offsetWidth-lsPx,w=x1-x0;
+    const txt='ERMESINDE',LS=0.32,c2=document.createElement('canvas').getContext('2d');c2.font='500 100px "Instrument Sans", sans-serif';
+    const natural=c2.measureText(txt).width/100+LS*(txt.length-1);const sz=w/natural;
+    sub.style.fontSize=sz+'px';sub.style.letterSpacing=LS+'em';sub.style.left=x0+'px';sub.style.right='auto';sub.style.paddingLeft='0';sub.style.textAlign='left';sub.style.whiteSpace='nowrap';
+    sub.style.top=(T.offsetTop+fs*0.80+Math.max(14,fs*0.13))+'px';}
   return;
   if(mob){const top=Math.min(...spans.map(sp=>sp.getBoundingClientRect().top-hr.top));M.style.top=Math.max(80,top-44+parseFloat(getComputedStyle(spans[0]).getPropertyValue('--dy')))+'px';}
   else{const gy=f.oy+0.655*720*f.s;M.style.top=Math.min(f.H-150,gy-34)+'px';}
