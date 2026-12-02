@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 INK, TERRACOTA = (59, 23, 8), (150, 92, 62)
-LINHAS = ('Apartamentos T1\u2009 a T3', 'terrea.aslrealestate.pt')
+LINHAS = ('Apartamentos T1 a T3', 'terrea.aslrealestate.pt')
 # ficheiro, largura, altura, fração da largura do nome, centro vertical do nome
 FORMATOS = {
     'quadrado': ('terrea-brevemente-1x1.jpg', 1080, 1080, 0.56, 0.235),
@@ -60,13 +60,14 @@ def gerar(src, FD, out, nome):
     scap = SFn.getbbox('E')[3] - SFn.getbbox('E')[1]; sb = base + 0.15 * fs + scap
     espacado(d, xs[2], sb, 'ERMESINDE', SFn, 0.32 * sz, INK + (209,))
     # BREVEMENTE por cima do nome (mesma família, cor terracota)
-    B = ImageFont.truetype(SF, round(sz * 1.05)); bls = 0.30 * sz * 1.05
+    B = ImageFont.truetype(SF, round(sz * 1.32)); bls = 0.30 * sz * 1.32
     bcap = B.getbbox('E')[3] - B.getbbox('E')[1]
     espacado(d, (W - largura('BREVEMENTE', B, bls)) / 2, base - capH - 0.30 * fs, 'BREVEMENTE', B, bls, TERRACOTA + (255,))
     # informação por baixo de ERMESINDE
-    I = ImageFont.truetype(SF, round(fs * 0.205)); y = sb + 0.47 * fs
+    # mesmo estilo de ERMESINDE: maiúsculas espaçadas
+    isz = sz * 0.92; I = ImageFont.truetype(SF, round(isz)); ils = 0.24 * isz; y = sb + 0.42 * fs
     for t in LINHAS:
-        d.text((W / 2, y), t, font=I, fill=INK + (235,), anchor='ms'); y += fs * 0.31
+        t = t.upper(); espacado(d, (W - largura(t, I, ils)) / 2, y, t, I, ils, INK + (220,)); y += fs * 0.24
     img.alpha_composite(L)
     p = os.path.join(out, fich); img.convert('RGB').save(p, quality=93); return p
 
