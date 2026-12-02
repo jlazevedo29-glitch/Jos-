@@ -34,41 +34,43 @@ def espacado(d, x, y, txt, font, ls, fill):
 def largura(txt, font, ls): return sum(font.getlength(c) for c in txt) + ls * (len(txt) - 1)
 
 
-def gerar(src, FD, out, nome):
-    fich, W, H, tfrac, tcy = FORMATOS[nome]
-    img = fotograma(src, W, H)
+def camadas(W, H, tfrac, tcy, FD):
+    """Devolve as camadas de texto (RGBA, tamanho total) — partilhadas pelo post e pelo vídeo."""
     MF, SF = FD + '/Marcellus.ttf', FD + '/InstrumentSans500.ttf'
-    # TERREA
     f100 = ImageFont.truetype(MF, 100); w100 = largura('TERREA', f100, 12)
     fs = int(W * tfrac / w100 * 100); F = ImageFont.truetype(MF, fs); ls = 0.12 * fs; k = fs / 173
     adv = [F.getlength(c) for c in 'TERREA']; tw = sum(adv) + ls * 5
     capH = F.getbbox('E')[3] - F.getbbox('E')[1]; base = H * tcy + capH / 2
     xs, x = [], (W - tw) / 2
     for a in adv: xs.append(x); x += a + ls
+    novo_l = lambda: Image.new('RGBA', (W, H), (0, 0, 0, 0))
 
     def nome_l(cor, alfa, dy=0):
-        L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+        L = novo_l(); d = ImageDraw.Draw(L)
         for c, xx in zip('TERREA', xs): d.text((xx, base + dy), c, font=F, fill=cor + (alfa,), anchor='ls')
         return L
-    img.alpha_composite(nome_l(INK, 46, 18 * k).filter(ImageFilter.GaussianBlur(20 * k)))
-    img.alpha_composite(nome_l((255, 236, 210), 89, 1 * k))
-    img.alpha_composite(nome_l(INK, 255))
-    L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    nome = nome_l(INK, 46, 18 * k).filter(ImageFilter.GaussianBlur(20 * k))
+    nome.alpha_composite(nome_l((255, 236, 210), 89, 1 * k)); nome.alpha_composite(nome_l(INK, 255))
     # ERMESINDE com a largura dos dois R
     wR = xs[3] + adv[3] - xs[2]; s100 = ImageFont.truetype(SF, 100)
     sz = wR / (largura('ERMESINDE', s100, 0) / 100 + 0.32 * 8); SFn = ImageFont.truetype(SF, round(sz))
     scap = SFn.getbbox('E')[3] - SFn.getbbox('E')[1]; sb = base + 0.15 * fs + scap
-    espacado(d, xs[2], sb, 'ERMESINDE', SFn, 0.32 * sz, INK + (209,))
+    erm = novo_l(); espacado(ImageDraw.Draw(erm), xs[2], sb, 'ERMESINDE', SFn, 0.32 * sz, INK + (209,))
     # BREVEMENTE por cima do nome (mesma família, cor terracota)
     B = ImageFont.truetype(SF, round(sz * 1.32)); bls = 0.30 * sz * 1.32
-    bcap = B.getbbox('E')[3] - B.getbbox('E')[1]
-    espacado(d, (W - largura('BREVEMENTE', B, bls)) / 2, base - capH - 0.30 * fs, 'BREVEMENTE', B, bls, TERRACOTA + (255,))
-    # informação por baixo de ERMESINDE
-    # mesmo estilo de ERMESINDE: maiúsculas espaçadas
+    brev = novo_l(); espacado(ImageDraw.Draw(brev), (W - largura('BREVEMENTE', B, bls)) / 2, base - capH - 0.30 * fs, 'BREVEMENTE', B, bls, TERRACOTA + (255,))
+    # informação por baixo de ERMESINDE, no mesmo estilo (maiúsculas espaçadas)
     isz = sz * 0.92; I = ImageFont.truetype(SF, round(isz)); ils = 0.24 * isz; y = sb + 0.42 * fs
+    info = novo_l(); d = ImageDraw.Draw(info)
     for t in LINHAS:
         t = t.upper(); espacado(d, (W - largura(t, I, ils)) / 2, y, t, I, ils, INK + (220,)); y += fs * 0.24
-    img.alpha_composite(L)
+    return {'nome': nome, 'ermesinde': erm, 'brevemente': brev, 'info': info, 'k': k}
+
+
+def gerar(src, FD, out, nome):
+    fich, W, H, tfrac, tcy = FORMATOS[nome]
+    img = fotograma(src, W, H); C = camadas(W, H, tfrac, tcy, FD)
+    for n in ('nome', 'ermesinde', 'brevemente', 'info'): img.alpha_composite(C[n])
     p = os.path.join(out, fich); img.convert('RGB').save(p, quality=93); return p
 
 
