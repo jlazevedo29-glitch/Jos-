@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- A preencher com o domínio final: <link rel="canonical" href="https://DOMINIO/"> · <meta property="og:url" content="https://DOMINIO/"> · <meta property="og:image" content="https://DOMINIO/terrea_partilha_1200x630.jpg"> -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ApartmentComplex","name":"Terrea","description":"Habitação coletiva em Ermesinde: 35 apartamentos T1 a T3.","address":{"@type":"PostalAddress","streetAddress":"Rua da Igreja","addressLocality":"Ermesinde","addressRegion":"Valongo","addressCountry":"PT"},"numberOfAccommodationUnits":35}</script>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 
 :root{--bg:#f4efe7;--paper:#fbf8f3;--ink:#2f2a24;--mute:#7c7062;--line:#e3d9cb;--acc:#a8613f;--disp:#5f8f63;--res:#c99434;--vend:#a9524a;--sh:0 6px 24px rgba(60,45,30,.12)}
@@ -344,6 +344,11 @@ body.site-mode .hint3d{display:none}
 .h-rev{border:0;background:none;color:inherit;font:inherit;letter-spacing:.04em;cursor:pointer;opacity:.75;padding:0}.h-rev:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:1100px){.h-facts{grid-column:auto;order:0}}
 @media(max-width:700px){.h-bar{grid-template-columns:1fr}}
+
+/* ===== Tipografia do nome: Marcellus ===== */
+#hero .h-title{font-family:'Marcellus','Times New Roman',serif;font-weight:400}
+.snav .lg,.foot .lg,.loading b,.brand b{font-family:'Marcellus',serif;font-weight:400;letter-spacing:.28em}
+@media(max-width:700px){#hero .h-title{position:absolute;margin:0;width:auto;text-align:center}}
 </style>
 </head>
 <body class="site-mode">
@@ -495,7 +500,7 @@ body.site-mode .hint3d{display:none}
       <text x="60" y="320" font-size="13" fill="#7c7062" font-family="Instrument Sans">Comércio</text>
       <circle cx="560" cy="120" r="10" fill="#2f2a24"/><text x="576" y="114" font-size="13" fill="#2f2a24" font-family="Instrument Sans">Metro / comboio</text>
       <g transform="translate(410 268)"><circle r="34" fill="rgba(168,97,63,.18)"/><path d="M0 -26 C 14 -26 20 -14 20 -6 C 20 8 0 24 0 24 C 0 24 -20 8 -20 -6 C -20 -14 -14 -26 0 -26 Z" fill="#a8613f"/><circle cy="-7" r="7" fill="#fbf8f3"/></g>
-      <text x="410" y="330" font-size="18" fill="#2f2a24" text-anchor="middle" font-family="Instrument Serif" font-weight="600" letter-spacing="5">TERREA</text>
+      <text x="410" y="330" font-size="18" fill="#2f2a24" text-anchor="middle" font-family="Marcellus, serif" font-weight="400" letter-spacing="5">TERREA</text>
     </svg>
   </div>
   <div class="card"><div class="kick" style="margin-bottom:6px">Proximidades (exemplo)</div>
@@ -1363,7 +1368,7 @@ function moundY(xs){const f=frameMap();const fx=(xs-f.ox)/f.s;const i=Math.max(0
   return f.oy+((MOUND[i0]*(1-k)+MOUND[i1]*k)*720)*f.s;}
 function layoutTitle(){const hero=document.getElementById('hero'),T=document.getElementById('htitle'),M=document.getElementById('hmeta');if(!hero||!T)return;
   const f=frameMap();const mob=f.W<700;
-  const fs=Math.round(Math.min(mob?f.W*0.205:f.W*0.13,mob?108:220));T.style.fontSize=fs+'px';T.style.letterSpacing=(mob?0.03:0.06)+'em';
+  const fs=Math.round(Math.min(mob?f.W*0.17:f.W*0.12,mob?92:200));T.style.fontSize=fs+'px';T.style.letterSpacing=(mob?0.08:0.12)+'em';
   const spans=[...T.children];spans.forEach(s=>s.style.setProperty('--dy','0px'));
   T.style.top=(f.H*0.25)+'px';const tw=T.offsetWidth;T.style.left=((f.W-tw)/2)+'px';
   // métricas reais da letra (linha de base e altura das maiúsculas)
