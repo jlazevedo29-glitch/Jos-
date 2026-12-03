@@ -202,37 +202,43 @@ class Desenho:
         return pts[ok].min(0), pts[ok].max(0)
 
 
+def segmentos_trama(aneis, dls, T):
+    """Segmentos de uma trama de linhas (padrão AutoCAD), limitados ao retângulo envolvente do contorno."""
+    bb = np.vstack(aneis); x0, y0 = bb.min(0); x1, y1 = bb.max(0)
+    segs = []
+    for dl in dls:
+        ang = dl['angle']; base = aplicar(T, [(dl['base']['x'], dl['base']['y'])])[0]
+        off = np.array([dl['offset']['x'], dl['offset']['y']]) @ T[:2, :2].T
+        d = np.array([math.cos(ang), math.sin(ang)]) @ T[:2, :2].T; d /= np.linalg.norm(d)
+        nrm = np.array([-d[1], d[0]]); esp = abs(off @ nrm)
+        if esp < 0.02: continue                      # padrões demasiado densos para 1:100
+        cs = [(np.array(c) - base) @ nrm for c in ((x0, y0), (x1, y0), (x0, y1), (x1, y1))]
+        on = off @ nrm; ks = sorted((min(cs) / on, max(cs) / on))
+        k0, k1 = int(math.floor(ks[0])) - 1, int(math.ceil(ks[1])) + 1
+        if k1 - k0 > 4000: continue
+        dash = [abs(x) for x in dl.get('dashLengths') or []]; per = sum(dash)
+        cantos = np.array([(x0, y0), (x1, y0), (x0, y1), (x1, y1)])
+        for kk in range(k0, k1 + 1):
+            o = base + off * kk                    # cada linha da família desloca-se pelo vetor offset
+            tt = (cantos - o) @ d; tmin, tmax = tt.min(), tt.max()      # só dentro do retângulo da trama
+            if not dash or per <= 0:
+                segs.append([o + d * tmin, o + d * tmax]); continue
+            if (tmax - tmin) / per > 400: segs.append([o + d * tmin, o + d * tmax]); continue
+            pos = math.floor(tmin / per) * per
+            while pos < tmax:
+                t = pos
+                for dd in dl['dashLengths']:
+                    if dd > 0 and t + dd > tmin and t < tmax: segs.append([o + d * max(t, tmin), o + d * min(t + dd, tmax)])
+                    t += abs(dd)
+                pos += per
+    return segs
+
+
 def desenhar_tramas(ax, tramas, lo, hi):
     for aneis, dls, T, cz in tramas:
-        clip = Path(*caminho(aneis))
-        bb = np.vstack(aneis); x0, y0 = bb.min(0); x1, y1 = bb.max(0)
-        segs = []
-        for dl in dls:
-            ang = dl['angle']; base = aplicar(T, [(dl['base']['x'], dl['base']['y'])])[0]
-            off = np.array([dl['offset']['x'], dl['offset']['y']]) @ T[:2, :2].T
-            d = np.array([math.cos(ang), math.sin(ang)]) @ T[:2, :2].T; d /= np.linalg.norm(d)
-            nrm = np.array([-d[1], d[0]]); esp = abs(off @ nrm)
-            if esp < 0.02: continue                      # padrões demasiado densos para 1:100
-            cs = [(np.array(c) - base) @ nrm for c in ((x0, y0), (x1, y0), (x0, y1), (x1, y1))]
-            on = off @ nrm; ks = sorted((min(cs) / on, max(cs) / on))
-            k0, k1 = int(math.floor(ks[0])) - 1, int(math.ceil(ks[1])) + 1
-            if k1 - k0 > 4000: continue
-            dash = [abs(x) for x in dl.get('dashLengths') or []]; per = sum(dash)
-            cantos = np.array([(x0, y0), (x1, y0), (x0, y1), (x1, y1)])
-            for kk in range(k0, k1 + 1):
-                o = base + off * kk                    # cada linha da família desloca-se pelo vetor offset
-                tt = (cantos - o) @ d; tmin, tmax = tt.min(), tt.max()      # só dentro do retângulo da trama
-                if not dash or per <= 0:
-                    segs.append([o + d * tmin, o + d * tmax]); continue
-                if (tmax - tmin) / per > 400: segs.append([o + d * tmin, o + d * tmax]); continue
-                pos = math.floor(tmin / per) * per
-                while pos < tmax:
-                    t = pos
-                    for dd in dl['dashLengths']:
-                        if dd > 0 and t + dd > tmin and t < tmax: segs.append([o + d * max(t, tmin), o + d * min(t + dd, tmax)])
-                        t += abs(dd)
-                    pos += per
+        segs = segmentos_trama(aneis, dls, T)
         if not segs: continue
+        clip = Path(*caminho(aneis))
         lc = LineCollection(segs, colors=[(cz, cz, cz)], linewidths=0.07 * PT_MM)
         ax.add_collection(lc); patch = PathPatch(clip, fc='none', ec='none'); ax.add_patch(patch); lc.set_clip_path(patch)
 
