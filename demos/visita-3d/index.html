@@ -93,9 +93,9 @@ async function buscar(f) {
 
 /* Reflexos: uma sonda por divisão, projetada na caixa da divisão */
 const SONDAS = {
-  sala:   { p: [2.75, 1.35, 4.7],   a: [.757, 0, .765],  b: [4.713, 2.6, 7.76] },
-  quarto: { p: [5.25, 1.35, 4.75],  a: [4.84, 0, 3.2],   b: [7.76, 2.6, 7.6] },
-  is:     { p: [6.15, 1.35, 1.75],  a: [4.85, 0, .776],  b: [7.75, 2.6, 2.424] },
+  sala:   { p: [2.75, 1.35, 4.7],   a: [.757, 0, .765],  b: [4.713, 2.4, 7.76] },
+  quarto: { p: [5.25, 1.35, 4.75],  a: [4.84, 0, 3.2],   b: [7.76, 2.4, 7.6] },
+  is:     { p: [6.15, 1.35, 1.75],  a: [4.85, 0, .776],  b: [7.75, 2.4, 2.424] },
   fora:   { p: [0, 0, 0], a: [-1e4, -1e4, -1e4], b: [1e4, 1e4, 1e4] } };
 let MAT;                                                            // materiais.json: nome: [cor linear, textura, rugosidade, metal, normal, extra]
 const cor = c => new THREE.Color().setRGB(...c);
