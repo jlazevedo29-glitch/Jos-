@@ -238,7 +238,7 @@ def arquitetura():
 def puxador(x, y, z, sx, sy, m='madeira', r=.021):
     """puxador circular Ø42 mm"""
     o = cil('pux', 0, 0, 0, .024, r * .72, m, r2=r, seg=28, bisel=.003); d = Vector((sx, -sy, 0)); o.matrix_world = Matrix.Translation((x / 100, -y / 100, z)) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
-def frentes(x0, x1, y, z0, z1, cortes, m, veio=0, esp=1.9, folga=.15, lado='s'):
+def frentes(x0, x1, y, z0, z1, cortes, m, veio=0, esp=2.1, folga=.15, lado='s'):
     """frente de armário virada a sul, dividida em x por 'cortes'"""
     xs = [x0, *cortes, x1]; os_ = []
     for a, b in zip(xs, xs[1:]):
@@ -247,7 +247,7 @@ def frentes(x0, x1, y, z0, z1, cortes, m, veio=0, esp=1.9, folga=.15, lado='s'):
 def cozinha():
     G[0] = 'fixo'
     # corpos
-    caixa('corpo', 75.7, 135, 76.5, 133.4, .1, 2.392, 'lacado'); caixa('corpo', 411.5, 471.3, 76.5, 133.4, .1, 2.392, 'lacado'); caixa('corpo', 135, 411.5, 76.5, 132.5, .1, .868, 'junta')
+    caixa('corpo', 75.7, 134.8, 76.5, 133.4, .1, 2.392, 'lacado'); caixa('corpo', 411.7, 471.3, 76.5, 133.4, .1, 2.392, 'lacado'); caixa('corpo', 135, 411.5, 76.5, 132.5, .1, .868, 'junta')
     caixa('rodacoz', 75.7, 471.3, 76.5, 128, 0, .1, 'lacado')
     # colunas brancas (frigorífico à esquerda, despensa à direita)
     for a, b, px in ((75.7, 135, 129), (411.5, 471.3, 417.5)):
@@ -279,14 +279,14 @@ def cozinha():
 def roupeiros():
     G[0] = 'fixo'
     # entrada/sala (planta: x 75,7–135; y 271–424)
-    caixa('roup', 75.7, 133, 277.5, 424, 0, 2.392, 'lacado')
+    caixa('roup', 75.7, 133.1, 277.7, 423.8, 0, 2.392, 'lacado')
     for a, b in ((277.5, 322), (322, 373), (373, 424)):
         caixa('frente', 133, 135, a + .15, b - .15, .07, 2.390, 'lacado', .0015, 1)
     for y in (317, 368, 378): puxador(135, y, 1.05, 1, 0, 'bronze', .011)
     
     # quarto: roupeiro norte + roupeiro nascente (em L)
     caixa('roup', 598, 776, 261, 318, 0, 2.392, 'lacado'); frentes(598, 716.6, 320, .07, 2.390, [657], 'lacado'); puxador(652, 320, 1.05, 0, 1, 'bronze', .011); puxador(662, 320, 1.05, 0, 1, 'bronze', .011)
-    caixa('roup', 718.6, 776, 318, 439, 0, 2.392, 'lacado')
+    caixa('roup', 718.5, 776, 318, 438.8, 0, 2.392, 'lacado')
     for a, b in ((320, 379.5), (379.5, 439)): caixa('frente', 716.6, 718.6, a + .15, b - .15, .07, 2.390, 'lacado', .0015, 1)
     for y in (374.5, 384.5): puxador(716.6, y, 1.05, -1, 0, 'bronze', .011)
     
