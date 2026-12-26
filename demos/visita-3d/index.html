@@ -73,14 +73,13 @@ let dpr = Math.min(devicePixelRatio || 1, 2); R.setPixelRatio(dpr);
 const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(68, 1, .04, 900); cam.rotation.order = 'YXZ';
 
 /* Carregamento com progresso real */
-const FICH = ['apartamento.glb', 'circulacao.json', 'luz_casca.webp', 'luz_fixo.webp', 'luz_movel.webp', 'luz_fora.webp', 'pano_fora.webp', 'pano_sala.webp', 'pano_quarto.webp', 'pano_is.webp'];
+const FICH = ['apartamento.json', 'circulacao.json', 'luz_casca.webp', 'luz_fixo.webp', 'luz_movel.webp', 'luz_fora.webp', 'pano_fora.webp', 'pano_sala.webp', 'pano_quarto.webp', 'pano_is.webp'];
 let feitos = 0;
 const passo = () => { const p = Math.round(++feitos / FICH.length * 100); $('barra').firstChild.style.width = p + '%'; $('estado').textContent = p + '%'; };
 const dados = {};
 async function buscar(f) {
   const r = await fetch(f); if (!r.ok) throw new Error(f);
   if (f.endsWith('.json')) dados[f] = await r.json();
-  else if (f.endsWith('.glb')) dados[f] = await r.arrayBuffer();
   else {
     const t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', imageOrientation: f.startsWith('pano') ? 'flipY' : 'none' })), n = f.replace(/^tex\/|\.webp$/g, '');
     t.flipY = false; t.colorSpace = n.endsWith('_n') ? THREE.NoColorSpace : THREE.SRGBColorSpace;
@@ -208,7 +207,7 @@ function ciclo(t) {
     nav = dados['circulacao.json']; nav.g = new Uint8Array(nav.nx * nav.ny); nav.linhas.forEach((l, j) => { for (let i = 0; i < l.length; i++) nav.g[j * nav.nx + i] = l.charCodeAt(i) - 48; });
     const pm = new THREE.PMREMGenerator(R), env = {}; for (const s of ['sala', 'quarto', 'is', 'fora']) env[s] = pm.fromEquirectangular(dados['pano_' + s]).texture;
     cena.background = dados.pano_fora; cena.backgroundIntensity = K;
-    const g = await new GLTFLoader().parseAsync(dados['apartamento.glb'], ''); parede = [];
+    const g = await new GLTFLoader().parseAsync(Uint8Array.from(atob(dados['apartamento.json'].glb), c => c.charCodeAt(0)).buffer, ''); parede = [];
     g.scene.traverse(o => { if (!o.isMesh) return; let q = o; while (q && !/^G_/.test(q.name)) q = q.parent; const n = o.material.name; if (n === 'espelho') { o.material = new THREE.MeshBasicMaterial({ color: 0xb9ac9a }); espFixo = o; return; }
       const nomeG = q.name.slice(2); o.material = material(n, nomeG, env); if (nomeG === 'vidro') o.renderOrder = 2; else if (nomeG === 'casca') parede.push(o); o.updateMatrixWorld(true); });
     cena.add(g.scene);
