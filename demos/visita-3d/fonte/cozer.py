@@ -18,6 +18,13 @@ def srgb(a): a = np.clip(a, 0, 1); return np.where(a <= .0031308, a * 12.92, 1.0
 def ciclos(am):
     sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = am; c.max_bounces = 10; c.diffuse_bounces = 7; c.sample_clamp_indirect = 10; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; sc.render.threads_mode = 'AUTO'
 
+def tapar():
+    """envolvente opaca, só para o cálculo: as faces invisíveis foram apagadas e sem isto entrava luz do céu pelas juntas"""
+    bm = bmesh.new()
+    for x0, x1, y0, y1, z0, z1 in ((.30, 8.2, .30, 7.89, 2.42, 2.6), (.30, 8.2, .30, 7.89, -.25, -.02), (.30, 8.2, .30, .445, -.25, 2.6), (.30, .445, .30, 7.89, -.25, 2.6), (8.065, 8.2, .30, 7.89, -.25, 2.6)):
+        for v in bmesh.ops.create_cube(bm, size=1)['verts']: v.co = Vector((x0 + (v.co.x + .5) * (x1 - x0), -y1 + (v.co.y + .5) * (y1 - y0), z0 + (v.co.z + .5) * (z1 - z0)))
+    me = bpy.data.meshes.new('tapa'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('tapa', me); bpy.context.scene.collection.objects.link(o)
+
 if fase == 'preparar':
     bpy.ops.wm.open_mainfile(filepath=f'{W}/r/cena.blend'); sc = bpy.context.scene; g = por_grupo(); os.makedirs(S, exist_ok=True)
     # 1. mapa de circulação: projeção da geometria entre 0,16 e 1,75 m (varanda incluída)
@@ -112,7 +119,7 @@ if fase == 'preparar':
         if o.name.startswith('G_') or o.name.startswith('espelho'): o.select_set(True); [o.data.uv_layers.__setattr__('active', o.data.uv_layers[0])]
     bpy.ops.export_scene.gltf(filepath=f'{W}/r/bruto.glb', use_selection=True, export_image_format='NONE', export_yup=True, export_apply=False, export_animations=False, export_tangents=False)
 elif fase == 'luz':
-    k, am, res = sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); bpy.ops.wm.open_mainfile(filepath=f'{W}/r/pronta.blend'); sc = bpy.context.scene; ciclos(am); o = bpy.data.objects['G_' + k]
+    k, am, res = sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); bpy.ops.wm.open_mainfile(filepath=f'{W}/r/pronta.blend'); sc = bpy.context.scene; ciclos(am); tapar(); o = bpy.data.objects['G_' + k]
     im = bpy.data.images.new('lm', res, res, float_buffer=True, alpha=True); im.generated_color = (0, 0, 0, 0)
     for m in o.data.materials:
         nt = m.node_tree; n = nt.nodes.new('ShaderNodeTexImage'); n.image = im; nt.nodes.active = n
@@ -129,6 +136,7 @@ elif fase == 'pano':
     if v == 'fora':
         for o in bpy.data.objects:
             if o.get('grupo', 'longe') != 'longe' or o.type == 'LIGHT' and o.data.type == 'AREA': o.hide_render = True
+    else: tapar()
     cam = bpy.data.objects.new('pc', bpy.data.cameras.new('pc')); sc.collection.objects.link(cam); sc.camera = cam; cam.location = (3.5, -8.4, 1.5) if v == 'fora' else SONDAS[v]; cam.rotation_euler = (math.pi / 2, 0, 0); cam.data.type = 'PANO'; cam.data.panorama_type = 'EQUIRECTANGULAR'; cam.data.clip_start = .02
     sc.render.resolution_x, sc.render.resolution_y = res, res // 2; sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.filepath = f'{W}/r/pano_{v}.exr'; t = time.time(); bpy.ops.render.render(write_still=True); print(v, round(time.time() - t))
     im = bpy.data.images.load(f'{W}/r/pano_{v}.exr'); a = np.array(im.pixels[:]).reshape(res // 2, res, im.channels)[::-1, :, :3]; print(v, 'mediana', np.median(a), 'p99', np.percentile(a, 99)); a = np.roll(a, -res // 4, axis=1); grava_webp(srgb(a / K), 'pano_' + v, 86)

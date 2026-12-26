@@ -6,7 +6,7 @@ W, S = sys.argv[1:3]; K = 2.5
 def suave(c, m, s):
     w = np.maximum(ndi.gaussian_filter(m.astype('float32'), s, truncate=4), 1e-6)[..., None]; return ndi.gaussian_filter(c * m[..., None], (s, s, 0), truncate=4) / w
 for g in sys.argv[3:] or ['casca', 'fixo', 'movel', 'fora']:
-    a = np.load(f'{W}/r/lm_{g}.npy'); m = a[..., 3] > .5; c = np.nan_to_num(a[..., :3]); t = 9 if g == 'casca' else 3; m &= ndi.uniform_filter(c.sum(2), t) > .012          # texels tapados por outra peça
+    a = np.load(f'{W}/r/lm_{g}.npy'); m = a[..., 3] > .5; m0 = m.copy(); c = np.nan_to_num(a[..., :3]); t = 9 if g == 'casca' else 3; m &= ndi.uniform_filter(c.sum(2), t) > .012          # texels tapados por outra peça
     if g == 'casca': m = ndi.binary_erosion(ndi.binary_opening(ndi.binary_closing(m, iterations=2), iterations=2), iterations=1)
     out = np.zeros_like(c)
     lab, n = ndi.label(m, np.ones((3, 3)))
@@ -20,6 +20,10 @@ for g in sys.argv[3:] or ['casca', 'fixo', 'movel', 'fora']:
             near = ndi.distance_transform_edt(~q, return_distances=False, return_indices=True); b = suave(v, q, 2.5); f = np.where(q[..., None], v, b[tuple(near)])
             d = pyoidn.denoise(np.ascontiguousarray(f, dtype='float32'), hdr=True, filter_type='RTLightmap')
         out[cx][q] = d[q]
-    near = ndi.distance_transform_edt(~m, return_distances=False, return_indices=True); d = out[tuple(near)]
+    lab0, n0 = ndi.label(m0, np.ones((3, 3)))                      # texels tapados: preencher só com luz da própria superfície
+    for i, s in enumerate(ndi.find_objects(lab0), 1):
+        q = lab0[s] == i; b = m[s] & q; f = q & ~b
+        if f.any() and b.any(): near = ndi.distance_transform_edt(~b, return_distances=False, return_indices=True); out[s][f] = out[s][tuple(near)][f]
+    near = ndi.distance_transform_edt(~m0, return_distances=False, return_indices=True); d = out[tuple(near)]
     e = np.clip(d / K, 0, 1); e = np.where(e <= .0031308, e * 12.92, 1.055 * e**(1 / 2.4) - .055); e = e * 255 + np.random.default_rng(0).random(e.shape) - .5
     Image.fromarray(e.clip(0, 255).astype('uint8')).save(f'{S}/luz_{g}.webp', quality=95, method=5); print(g, 'ilhas', n, np.median(d[m]))
