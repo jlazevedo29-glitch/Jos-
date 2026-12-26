@@ -78,14 +78,24 @@ if fase == 'preparar':
             c = sum((Vector(b) for b in o.bound_box), Vector()) / 8; s = 'fora' if k == 'fora' else 'is' if c.x > 4.8 and c.y > -2.12 else 'quarto' if c.x > 4.8 and c.y < -3.1 else 'sala'; m = o['mat']; n = f'{m}@{s}'
             mt = bpy.data.materials.get(n)
             if not mt: mt = bpy.data.materials[m].copy(); mt.name = n
-            o.data = o.data.copy() if o.data.users > 1 else o.data; o.data.materials.clear(); o.data.materials.append(mt)
+            o.data = o.data.copy() if o.data.users > 1 else o.data
+            if k == 'movel':
+                l = o.data.uv_layers.new(name='LM')
+                if o.name.startswith('cortina'):          # pano desdobrado: comprimento de arco x altura
+                    v = [q.co for q in o.data.vertices]; nc = len(v) // 15; s_ = [0]
+                    for i in range(1, nc): s_.append(s_[-1] + (v[i * 15 + 7] - v[i * 15 - 8]).length)
+                    for q in o.data.loops: l.data[q.index].uv = (s_[q.vertex_index // 15], (q.vertex_index % 15) * .1836)
+            o.data.materials.clear(); o.data.materials.append(mt)
         bpy.ops.object.select_all(action='DESELECT')
         for o in L: o.select_set(True)
         bpy.context.view_layer.objects.active = L[0]; bpy.ops.object.join(); o = L[0]; o.name = 'G_' + k; o['grupo'] = k; me = o.data
         if k != 'vidro':
-            lm = me.uv_layers.new(name='LM'); me.uv_layers.active = lm; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+            lm = me.uv_layers.get('LM') or me.uv_layers.new(name='LM'); me.uv_layers.active = lm; pan = {i for i, m in enumerate(me.materials) if m.name.split('@')[0] in ('cortina', 'veu')}
+            bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT')
+            for f in me.polygons: f.select = f.material_index not in pan
+            bpy.context.tool_settings.mesh_select_mode = (False, False, True); bpy.ops.object.mode_set(mode='EDIT')
             bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=0, area_weight=0, correct_aspect=True, scale_to_bounds=False)
-            bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(rotate=True, margin=(.0022 if k != 'movel' else .0016), margin_method='FRACTION', shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')
+            bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(rotate=True, margin=(.0022 if k != 'movel' else .0016), margin_method='FRACTION', shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')
             me = o.data; lm = me.uv_layers['LM']; u = np.empty(len(me.loops) * 2); lm.data.foreach_get('uv', u); u = u.reshape(-1, 2); a3 = sum(f.area for f in me.polygons); a2 = 0
             for f in me.polygons: q = u[list(f.loop_indices)]; x, y = q.T; a2 += abs(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1))) / 2
             print(k, 'uv', u.min(0), u.max(0), 'tri', tri(o), 'area m2', round(a3), 'ocupação', round(a2, 2), 'px/m @2048', round(2048 * (a2 / a3)**.5))

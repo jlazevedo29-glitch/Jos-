@@ -16,6 +16,7 @@ canvas.arrasta{cursor:grabbing}
 #ficha{position:fixed;left:16px;top:16px;padding:12px 16px 11px;max-width:min(330px,calc(100vw - 180px))}
 #ficha h1{font:400 27px/1.05 'Instrument Serif',Georgia,serif;margin:0 0 3px}
 #ficha p{margin:0;font-size:14px;color:var(--mute)}
+.so{display:none;font-size:13px!important}
 #mapa{position:fixed;right:16px;top:16px;width:150px;padding:8px;line-height:0}
 #mapa .caixa{position:relative;overflow:hidden;border-radius:4px;aspect-ratio:760/745;cursor:pointer}
 #mapa img{position:absolute;width:111.9%;left:-5.6%;top:-5.7%;pointer-events:none}
@@ -37,8 +38,8 @@ button:focus-visible,#mapa .caixa:focus-visible{outline:3px solid var(--acc);out
 #barra{width:min(280px,70vw);height:4px;background:var(--line);border-radius:2px;overflow:hidden}
 #barra i{display:block;height:100%;width:0;background:var(--acc)}
 #estado{margin-top:10px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
-@media(pointer:coarse){#alav{display:block}#nota{display:none}#ajuda{bottom:210px}}
-@media(max-width:900px){#nota{display:none}}
+@media(pointer:coarse){#alav{display:block}#nota{display:none}.so{display:block}#ajuda{bottom:210px}}
+@media(max-width:900px){#nota{display:none}.so{display:block}}
 @media(max-width:600px){#ficha{left:10px;top:10px;padding:10px 13px}#ficha h1{font-size:23px}#mapa{right:10px;top:10px;width:122px;padding:6px}#salas{bottom:12px;justify-content:flex-start}button{padding:0 12px}#alav{bottom:78px;left:14px}#ajuda{bottom:194px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -46,7 +47,7 @@ button:focus-visible,#mapa .caixa:focus-visible{outline:3px solid var(--acc);out
 </head>
 <body>
 <canvas id="vista" tabindex="0" aria-label="Vista 3D do apartamento. Use as setas ou W A S D para andar e arraste para olhar."></canvas>
-<header id="ficha" class="painel"><h1>Fração J, T1</h1><p><span id="onde">Sala</span> · 47,2 m² · Piso 1 · Sul</p></header>
+<header id="ficha" class="painel"><h1>Fração J, T1</h1><p><span id="onde">Sala</span> · 47,2 m² · Piso 1</p><p class="so">Mobiliário e vista ilustrativos</p></header>
 <div id="mapa" class="painel"><div class="caixa" id="mapaCx" tabindex="0" role="button" aria-label="Planta: toque num ponto para ir para lá"><img src="planta-J.svg" alt=""><div id="ponto"><b></b><i></i></div></div></div>
 <div id="nota">Exemplo de demonstração. Mobiliário, decoração e envolvente são ilustrativos.</div>
 <div id="ajuda" class="painel"></div>
@@ -62,12 +63,12 @@ const OLHOS = 1.58;
 
 /* Tom fotográfico: AgX com um pouco mais de contraste */
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
-`vec3 CustomToneMapping( vec3 color ) { color = pow( clamp( AgXToneMapping( color ), 0., 1. ), vec3( 1. / 2.2 ) );
+`vec3 CustomToneMapping( vec3 color ) { color = pow( clamp( AgXToneMapping( color * vec3( .955, 1., 1.10 ) ), 0., 1. ), vec3( 1. / 2.2 ) );
   color = mix( color, color * color * ( 3. - 2. * color ), .55 ); float l = dot( color, vec3( .2126, .7152, .0722 ) ); color = mix( vec3( l ), color, 1.10 ); return pow( clamp( color, 0., 1. ), vec3( 2.2 ) ); }`);
 
 const tela = $('vista');
 const R = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance' });
-R.toneMapping = THREE.CustomToneMapping; R.toneMappingExposure = 1.74;
+R.toneMapping = THREE.CustomToneMapping; R.toneMappingExposure = 1.9;
 let dpr = Math.min(devicePixelRatio || 1, 2); R.setPixelRatio(dpr);
 const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(68, 1, .04, 900); cam.rotation.order = 'YXZ';
 
@@ -81,10 +82,10 @@ async function buscar(f) {
   if (f.endsWith('.json')) dados[f] = await r.json();
   else if (f.endsWith('.glb')) dados[f] = await r.arrayBuffer();
   else {
-    const t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })), n = f.replace(/^tex\/|\.webp$/g, '');
+    const t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', imageOrientation: f.startsWith('pano') ? 'flipY' : 'none' })), n = f.replace(/^tex\/|\.webp$/g, '');
     t.flipY = false; t.colorSpace = n.endsWith('_n') ? THREE.NoColorSpace : THREE.SRGBColorSpace;
     if (f.startsWith('tex/')) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); }
-    else if (n.startsWith('luz_')) t.channel = 1;
+    else if (n.startsWith('luz_')) { t.channel = 1; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }
     else { t.mapping = THREE.EquirectangularReflectionMapping; }
     t.needsUpdate = true; dados[n] = t;
   }
@@ -119,7 +120,7 @@ function material(chave, grupo, env) {
 
 /* Divisões: posição de chegada e para onde se olha (x, z do modelo; z cresce para sul) */
 const DIV = {
-  'Sala': [1.95, 4.75, 3.75, 7.7, 1.2], 'Cozinha': [2.75, 3.75, 2.6, .9, 1.25], 'Quarto': [5.15, 4.6, 6.9, 6.6, .95], 'Inst. sanitária': [5.45, 1.85, 6.35, .95, 1.2], 'Varanda': [3.95, 8.45, -2, 16, 1.0] };
+  'Sala': [1.95, 4.75, 3.75, 7.7, 1.2], 'Cozinha': [2.6, 2.7, 2.75, .9, 1.2], 'Quarto': [5.15, 4.6, 6.9, 6.6, .95], 'Inst. sanitária': [5.45, 1.85, 6.35, .95, 1.2], 'Varanda': [3.95, 8.45, -2, 16, 1.0] };
 const nomeDe = (x, z) => z > 7.85 ? 'Varanda' : x > 4.75 ? (z < 2.1 ? 'Inst. sanitária' : z < 3.15 ? 'Vestíbulo' : 'Quarto') : (z < 2.75 ? 'Cozinha' : 'Sala');
 let nav, yaw = 0, pit = 0, rota = [], olhar = null, vel = new THREE.Vector2();
 const pos = new THREE.Vector2(DIV.Sala[0], DIV.Sala[1]);

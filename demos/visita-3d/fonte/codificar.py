@@ -1,11 +1,23 @@
 #!/usr/bin/env python3
-"""Limpa o ruído dos mapas de luz (OIDN, filtro RTLightmap), preenche margens e grava em WebP sRGB. Uso: codificar.py <trabalho> <saída> [grupos]"""
+"""Limpa o ruído dos mapas de luz ilha a ilha (para não misturar superfícies), preenche margens e grava em WebP sRGB.
+Uso: codificar.py <trabalho> <saída> [grupos]"""
 import sys, numpy as np, pyoidn; from PIL import Image; from scipy import ndimage as ndi
 W, S = sys.argv[1:3]; K = 2.5
+def suave(c, m, s):
+    w = np.maximum(ndi.gaussian_filter(m.astype('float32'), s, truncate=4), 1e-6)[..., None]; return ndi.gaussian_filter(c * m[..., None], (s, s, 0), truncate=4) / w
 for g in sys.argv[3:] or ['casca', 'fixo', 'movel', 'fora']:
-    a = np.load(f'{W}/r/lm_{g}.npy'); m = a[..., 3] > .5; c = np.nan_to_num(a[..., :3])
-    i = ndi.distance_transform_edt(~m, return_distances=False, return_indices=True); c = c[tuple(i)]
-    d = pyoidn.denoise(np.ascontiguousarray(c, dtype='float32'), hdr=True, filter_type='RTLightmap'); d = d[tuple(i)]
-    e = np.clip(d / K, 0, 1); e = np.where(e <= .0031308, e * 12.92, 1.055 * e**(1 / 2.4) - .055)
-    e = e * 255 + np.random.default_rng(0).random(e.shape) - .5
-    Image.fromarray(e.clip(0, 255).astype('uint8')).save(f'{S}/luz_{g}.webp', quality=94, method=6); print(g, 'ok', np.median(d[m]))
+    a = np.load(f'{W}/r/lm_{g}.npy'); m = a[..., 3] > .5; c = np.nan_to_num(a[..., :3]); out = np.zeros_like(c)
+    lab, n = ndi.label(m, np.ones((3, 3)))
+    for i, (sy, sx) in enumerate(ndi.find_objects(lab), 1):
+        P = 24; y0, x0 = max(sy.start - P, 0), max(sx.start - P, 0); cx = np.s_[y0:sy.stop + P, x0:sx.stop + P]; q = lab[cx] == i; v = c[cx]; ar = q.sum()
+        if ar < 20: out[cx][q] = np.median(v[q], axis=0); continue
+        med = suave(v, q, 4.0); v = np.where((v.sum(2) > med.sum(2) * 6)[..., None] & (med.sum(2) < .9)[..., None], med, v)         # pirilampos
+        esp = 2 * ndi.distance_transform_edt(q).max()
+        if esp < 14 or ar < 500: d = suave(v, q, 3.5 if ar < 500 else 2.5)
+        else:
+            near = ndi.distance_transform_edt(~q, return_distances=False, return_indices=True); b = suave(v, q, 2.5); f = np.where(q[..., None], v, b[tuple(near)])
+            d = pyoidn.denoise(np.ascontiguousarray(f, dtype='float32'), hdr=True, filter_type='RTLightmap')
+        out[cx][q] = d[q]
+    near = ndi.distance_transform_edt(~m, return_distances=False, return_indices=True); d = out[tuple(near)]
+    e = np.clip(d / K, 0, 1); e = np.where(e <= .0031308, e * 12.92, 1.055 * e**(1 / 2.4) - .055); e = e * 255 + np.random.default_rng(0).random(e.shape) - .5
+    Image.fromarray(e.clip(0, 255).astype('uint8')).save(f'{S}/luz_{g}.webp', quality=95, method=5); print(g, 'ilhas', n, np.median(d[m]))
