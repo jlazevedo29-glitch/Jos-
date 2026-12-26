@@ -172,21 +172,21 @@ def uv_metros(o):
 # ---------------------------------------------------------------- arquitetura
 def arquitetura():
     G[0] = 'casca'; P = 'parede'
-    def parede(x0, x1, y0, y1, z0=0, z1=H, m=P): return caixa('parede', x0, x1, y0, y1, z0, z1, m)
+    def parede(x0, x1, y0, y1, z0=-.01, z1=H + .01, m=P): return caixa('parede', x0, x1, y0, y1, z0, z1, m)
     parede(45, 806, 46, 76.5)                                        # norte
     parede(45, 75.7, 76.5, 166); parede(45, 75.7, 271, 790); parede(45, 75.7, 166, 271, 2.12)   # poente + vão da entrada
     parede(776, 806, 76.5, 790)                                      # nascente
     parede(471.3, 484, 76.5, 216); parede(471.3, 484, 307.5, 790)    # sala / quarto
     parede(484, 489, 202, 218); parede(580, 598, 202, 218); parede(489, 580, 202, 218, 2.12)    # porta IS
-    parede(584.4, 598, 218, 307.5); parede(598, 776, 243.5, 261); parede(584.4, 598, 243.5, 261)
+    parede(584.4, 598, 218, 307.5); parede(598, 776, 243.5, 261)
     parede(484, 489, 307.5, 320); parede(580, 598, 307.5, 320); parede(489, 580, 307.5, 320, 2.12)
     for a, b in ((75.7, 217), (484, 541), (720, 776)): parede(a, b, 754, 790)                   # fachada
     parede(445.6, 471.3, 776, 790); parede(217, 445.6, 772, 790, 2.22); parede(541, 720, 772, 790, 2.22)
     caixa('teto', 45, 806, 46, 790, H, H + .12, 'teto')
-    caixa('soalho', 45, 477, 46, 790, -.1, 0, 'soalho'); caixa('soalho', 477, 806, 202, 313, -.1, 0, 'soalho'); caixa('soalho', 477, 806, 313, 790, -.1, 0, 'soalho'); caixa('flow', 484, 806, 46, 202, -.1, 0, 'specks'); caixa('flow', 598, 776, 202, 243.5, -.1, .0005, 'specks')
+    caixa('soalho', 45, 477, 46, 790, -.1, 0, 'soalho'); caixa('soalho', 477, 598, 202, 313, -.1, 0, 'soalho'); caixa('soalho', 477, 806, 313, 790, -.1, 0, 'soalho'); caixa('flow', 484, 806, 46, 202, -.1, 0, 'specks'); caixa('flow', 598, 776, 202, 243.5, -.1, 0, 'specks')
     # revestimento cerâmico da IS (Specks), 1 cm à frente da parede
-    for a in ((485, 776, 76.5, 77.6), (484, 485.1, 77.6, 202), (774.9, 776, 77.6, 243.5), (598, 774.9, 242.4, 243.5), (598, 599.1, 202, 242.4), (580, 598, 200.9, 202), (484, 489, 200.9, 202)): caixa('specks', *a, 0, H, 'specks')
-    caixa('specks', 489, 580, 200.9, 202, 2.12, H, 'specks')
+    for a in ((485, 776, 76.5, 77.6), (484, 485.1, 77.6, 202), (774.9, 776, 77.6, 243.5), (598, 774.9, 242.4, 243.5), (598, 599.1, 202, 242.4), (583, 598, 200.9, 202), (485.1, 486, 200.9, 202)): caixa('specks', *a, -.01, H + .01, 'specks')
+    caixa('specks', 486, 583, 200.9, 202, 2.15, H + .01, 'specks')
     # rodapés 70 x 12 mm à cor da parede
     G[0] = 'fixo'
     for a in ((75.7, 76.9, 424, 754), (75.7, 217, 752.8, 754), (217, 218.2, 754, 776), (470.1, 471.3, 307.5, 776), (470.1, 471.3, 137, 216), (75.7, 76.9, 137, 158), (445.6, 470, 774.8, 776),
@@ -476,9 +476,9 @@ def mobiliario():
 def exterior():
     G[0] = 'fora'; x0, x1 = -250, 1100; y0, y1 = 790, 905
     caixa('laje', x0, x1, y0, y1, -.30, -.03, 'betao'); caixa('lajes', x0, x1, y0, y1 + 8, 2.70, 3.0, 'betao')
-    for a, b in ((x0, 217), (445.6, 541), (720, x1)): caixa('fach', a, b, 789, 791, -.03, 2.70, 'betao')
-    for a, b in ((217, 445.6), (541, 720)): caixa('fach', a, b, 789, 791, 2.22, 2.70, 'betao')
-    for x in (-190, 40, 330 + 160, 806, 1040): caixa('pilar', x - 7.5, x + 7.5, 882, 897, -.03, 2.70, 'betao', .004, 1)
+    for a, b in ((x0, 217), (445.6, 541), (720, x1)): caixa('fach', a, b, 790, 791, -.03, 2.70, 'betao')
+    for a, b in ((217, 445.6), (541, 720)): caixa('fach', a, b, 790, 791, 2.22, 2.70, 'betao')
+    for x in (-190, 40, 330 + 160, 806, 1040): caixa('pilar', x - 7.5, x + 7.5, 882, 898, -.03, 2.70, 'betao', .004, 1)
     caixa('guarda', x0, x1, 893, 897, 1.05, 1.08, 'bronze'); caixa('guarda', x0, x1, 894, 896, .06, .085, 'bronze')
     bm = bmesh.new()
     for i in range(int((x1 - x0) / 11)):
