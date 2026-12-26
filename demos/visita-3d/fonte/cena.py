@@ -5,7 +5,7 @@ Módulo usado por render.py e cozer.py: chama construir(pasta_texturas)."""
 import bpy, bmesh, math, os, random
 from mathutils import Vector, Matrix, Euler, noise
 import numpy as np
-H = 2.60                                     # pé-direito (pressuposto: não consta nos dados disponíveis)
+H = 2.40                                     # pé-direito indicado pelo cliente
 MATS, TEX = {}, ''
 random.seed(5); RN = np.random.default_rng(5)
 
@@ -247,11 +247,11 @@ def frentes(x0, x1, y, z0, z1, cortes, m, veio=0, esp=1.9, folga=.15, lado='s'):
 def cozinha():
     G[0] = 'fixo'
     # corpos
-    caixa('corpo', 75.7, 135, 76.5, 133.4, .1, 2.40, 'lacado'); caixa('corpo', 411.5, 471.3, 76.5, 133.4, .1, 2.40, 'lacado'); caixa('corpo', 135, 411.5, 76.5, 132.5, .1, .868, 'junta')
-    caixa('sanca', 75.7, 471.3, 76.5, 133, 2.402, H, 'parede') ; caixa('rodacoz', 75.7, 471.3, 76.5, 128, 0, .1, 'lacado')
+    caixa('corpo', 75.7, 135, 76.5, 133.4, .1, 2.392, 'lacado'); caixa('corpo', 411.5, 471.3, 76.5, 133.4, .1, 2.392, 'lacado'); caixa('corpo', 135, 411.5, 76.5, 132.5, .1, .868, 'junta')
+    caixa('rodacoz', 75.7, 471.3, 76.5, 128, 0, .1, 'lacado')
     # colunas brancas (frigorífico à esquerda, despensa à direita)
     for a, b, px in ((75.7, 135, 129), (411.5, 471.3, 417.5)):
-        frentes(a, b, 135.4, .1, .88, [], 'lacado'); frentes(a, b, 135.4, .88, 2.40, [], 'lacado')
+        frentes(a, b, 135.4, .1, .88, [], 'lacado'); frentes(a, b, 135.4, .88, 2.392, [], 'lacado')
     # módulos inferiores em carvalho: 45 (máq. loiça), 60 (forno), 60, 60, resto
     cort = [186, 246, 306, 366]; xs = [135, *cort, 411.5]
     for i, (a, b) in enumerate(zip(xs, xs[1:])):
@@ -273,23 +273,23 @@ def cozinha():
     x, y = 3.37, -.815; cil('tor', 337, 81.5, .888, .90, .026, 'cromado', bisel=.003); tubo('tor', [(x, y, .89), (x, y, 1.12), (x, y, 1.27), (x, y - .05, 1.315), (x, y - .13, 1.315), (x, y - .185, 1.27), (x, y - .19, 1.17)], .0115, 'cromado', res=16); tubo('tor', [(x + .02, y, .955), (x + .075, y, .985)], .007, 'cromado', suave=False)
     caixa('placa', 187, 245, 81, 132, .888, .8925, 'preto', .002, 2)
     # módulos superiores brancos, com exaustor telescópico sobre a placa
-    caixa('corpos', 135, 411.5, 76.5, 109.5, 1.60, 2.40, 'lacado'); frentes(135, 411.5, 111.5, 1.60, 2.40, cort, 'lacado')
+    caixa('corpos', 135, 411.5, 76.5, 109.5, 1.60, 2.392, 'lacado'); frentes(135, 411.5, 111.5, 1.60, 2.392, cort, 'lacado')
     caixa('exaustor', 186.5, 245.5, 79, 114, 1.572, 1.60, 'inox', .002, 1)
     caixa('led', 137, 409, 104, 105.5, 1.594, 1.5995, 'luz')
 def roupeiros():
     G[0] = 'fixo'
     # entrada/sala (planta: x 75,7–135; y 271–424)
-    caixa('roup', 75.7, 133, 277.5, 424, 0, 2.40, 'lacado')
+    caixa('roup', 75.7, 133, 277.5, 424, 0, 2.392, 'lacado')
     for a, b in ((277.5, 322), (322, 373), (373, 424)):
-        caixa('frente', 133, 135, a + .15, b - .15, .07, 2.395, 'lacado', .0015, 1)
+        caixa('frente', 133, 135, a + .15, b - .15, .07, 2.390, 'lacado', .0015, 1)
     for y in (317, 368, 378): puxador(135, y, 1.05, 1, 0, 'bronze', .011)
-    caixa('roups', 75.7, 133, 277.5, 424, 2.402, H, 'parede')
+    
     # quarto: roupeiro norte + roupeiro nascente (em L)
-    caixa('roup', 598, 776, 261, 318, 0, 2.40, 'lacado'); frentes(598, 716.6, 320, .07, 2.395, [657], 'lacado'); puxador(652, 320, 1.05, 0, 1, 'bronze', .011); puxador(662, 320, 1.05, 0, 1, 'bronze', .011)
-    caixa('roup', 718.6, 776, 318, 439, 0, 2.40, 'lacado')
-    for a, b in ((320, 379.5), (379.5, 439)): caixa('frente', 716.6, 718.6, a + .15, b - .15, .07, 2.395, 'lacado', .0015, 1)
+    caixa('roup', 598, 776, 261, 318, 0, 2.392, 'lacado'); frentes(598, 716.6, 320, .07, 2.390, [657], 'lacado'); puxador(652, 320, 1.05, 0, 1, 'bronze', .011); puxador(662, 320, 1.05, 0, 1, 'bronze', .011)
+    caixa('roup', 718.6, 776, 318, 439, 0, 2.392, 'lacado')
+    for a, b in ((320, 379.5), (379.5, 439)): caixa('frente', 716.6, 718.6, a + .15, b - .15, .07, 2.390, 'lacado', .0015, 1)
     for y in (374.5, 384.5): puxador(716.6, y, 1.05, -1, 0, 'bronze', .011)
-    caixa('roups', 598, 776, 261, 318, 2.402, H, 'parede'); caixa('roups', 718.6, 776, 318, 439, 2.402, H, 'parede')
+    
 def sanitaria():
     G[0] = 'fixo'
     # móvel suspenso carvalho 1,65 x 0,45 com tampo Estremoz; planta x 485–650
@@ -363,7 +363,7 @@ def cadeira(x, y, ang):
     bolacha((0, .005, .455), .235, .225, .075, (0, 0, 0)); bolacha((0, -.235, .755), .225, .145, .06, (math.radians(100), 0, 0), .55)
     M = Matrix.Translation((x / 100, -y / 100, 0)) @ Matrix.Rotation(ang, 4, 'Z')
     for o in GRUPOS['movel'][n0:]: o.data.transform(M)
-def cortina(x0, x1, y, m, onda, amp, z0=.015, z1=2.585):
+def cortina(x0, x1, y, m, onda, amp, z0=.015, z1=2.385):
     """pano pregueado de teto a chão"""
     bm = bmesh.new(); L = (x1 - x0) / 100; n = max(24, int(L / onda * 12)); nz = 14; g = []; s = RN.uniform(0, 40)
     for i in range(n + 1):
@@ -446,7 +446,7 @@ def mobiliario():
     for k in range(3): torno('pratos', 148, 100, [(.001, .888), (.06, .888), (.10, .899), (.10, .902), (.001, .895)], 'papel', 48, .008 * k)
     # cortinas: véu e linho opaco
     cortina(214, 338, 748, 'veu', .085, .030); cortina(150, 212, 747, 'cortina', .075, .036); cortina(556, 640, 748, 'veu', .085, .030); cortina(498, 556, 747, 'cortina', .075, .036); cortina(690, 733, 747, 'cortina', .07, .036)
-    for a, b in ((78, 440), (487, 774)): caixa('calha', a, b, 745, 750, 2.585, 2.60, 'branco')
+    for a, b in ((78, 440), (487, 774)): caixa('calha', a, b, 745, 750, 2.385, 2.40, 'branco')
     # quarto: cama com painel de cabeceira em carvalho a toda a largura
     for a, b in ((440.5, 517), (517.4, 621), (621.4, 725), (725.4, 743)): o = caixa('painel', 772.4, 775.8, a, b, .07, 1.06, 'carvalho', .001, 1); o['veio'] = 1; o['desl'] = a * .017
     caixa('painelt', 771.6, 775.8, 440.5, 743, 1.06, 1.075, 'carvalho')['veio'] = 1

@@ -84,7 +84,7 @@ if fase == 'preparar':
                 if o.name.startswith('cortina'):          # pano desdobrado: comprimento de arco x altura
                     v = [q.co for q in o.data.vertices]; nc = len(v) // 15; s_ = [0]
                     for i in range(1, nc): s_.append(s_[-1] + (v[i * 15 + 7] - v[i * 15 - 8]).length)
-                    for q in o.data.loops: l.data[q.index].uv = (s_[q.vertex_index // 15], (q.vertex_index % 15) * .1836)
+                    for q in o.data.loops: l.data[q.index].uv = (s_[q.vertex_index // 15], (q.vertex_index % 15) * .1693)
             o.data.materials.clear(); o.data.materials.append(mt)
         bpy.ops.object.select_all(action='DESELECT')
         for o in L: o.select_set(True)

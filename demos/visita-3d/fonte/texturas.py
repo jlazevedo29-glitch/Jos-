@@ -30,7 +30,7 @@ def veio(h, w, r, escala=1.0, catedral=3.0, onda=9.0):
 
 # 1. soalho: LICO Wood Longus "Cortina Oak Alabaster": carvalho claro, réguas largas (8 x 2 réguas: 1,84 x 3,66 m)
 Wp, Hp, NC, NL = 256, 1024, 8, 2
-W, H = NC * Wp, NL * Hp; pav = np.zeros((H, W, 3)); alt = np.zeros((H, W)); base = cor(206, 172, 133)
+W, H = NC * Wp, NL * Hp; pav = np.zeros((H, W, 3)); alt = np.zeros((H, W)); base = cor(200, 161, 119)
 for c in range(NC):
     des = int(((c * .37) % 1) * Hp)
     for l in range(NL):

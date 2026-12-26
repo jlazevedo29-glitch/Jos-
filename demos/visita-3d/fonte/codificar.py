@@ -6,7 +6,9 @@ W, S = sys.argv[1:3]; K = 2.5
 def suave(c, m, s):
     w = np.maximum(ndi.gaussian_filter(m.astype('float32'), s, truncate=4), 1e-6)[..., None]; return ndi.gaussian_filter(c * m[..., None], (s, s, 0), truncate=4) / w
 for g in sys.argv[3:] or ['casca', 'fixo', 'movel', 'fora']:
-    a = np.load(f'{W}/r/lm_{g}.npy'); m = a[..., 3] > .5; c = np.nan_to_num(a[..., :3]); out = np.zeros_like(c)
+    a = np.load(f'{W}/r/lm_{g}.npy'); m = a[..., 3] > .5; c = np.nan_to_num(a[..., :3]); m &= ndi.uniform_filter(c.sum(2), 3) > .012          # texels tapados por outra peça
+    if g == 'casca': m = ndi.binary_erosion(m, iterations=1)
+    out = np.zeros_like(c)
     lab, n = ndi.label(m, np.ones((3, 3)))
     for i, (sy, sx) in enumerate(ndi.find_objects(lab), 1):
         P = 24; y0, x0 = max(sy.start - P, 0), max(sx.start - P, 0); cx = np.s_[y0:sy.stop + P, x0:sx.stop + P]; q = lab[cx] == i; v = c[cx]; ar = q.sum()
