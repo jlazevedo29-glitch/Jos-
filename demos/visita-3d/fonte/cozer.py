@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Prepara a visita interativa: limpa geometria, coze a luz (Cycles) e exporta.
+Uso: cozer.py preparar|luz|pano <pasta de trabalho> <pasta de saída> [grupo|vista] [amostras] [resolução]"""
+import sys, os, math, json, time, random; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy, bmesh, numpy as np; from mathutils import Vector, Matrix; from mathutils.bvhtree import BVHTree
+from PIL import Image, ImageDraw
+fase, W, S = sys.argv[1:4]; sc = None; K = 6.0          # K: irradiância máxima guardada (sRGB 8 bits)
+NAV = dict(x0=-.4, y0=.3, passo=.025, nx=0, ny=0)
+SONDAS = {'sala': (2.75, -4.7, 1.35), 'quarto': (5.25, -4.75, 1.35), 'is': (6.15, -1.75, 1.35)}
+def por_grupo():
+    g = {}
+    for o in bpy.data.objects:
+        if 'grupo' in o: g.setdefault(o['grupo'], []).append(o)
+    return g
+def tri(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
+def grava_webp(a, nome, q=90): Image.fromarray((np.clip(a, 0, 1) * 255 + np.random.default_rng(0).random(a.shape) - .5).clip(0, 255).astype('uint8')).save(f'{S}/{nome}.webp', quality=q, method=6)
+def srgb(a): a = np.clip(a, 0, 1); return np.where(a <= .0031308, a * 12.92, 1.055 * a**(1 / 2.4) - .055)
+def ciclos(am):
+    sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = am; c.max_bounces = 10; c.diffuse_bounces = 7; c.sample_clamp_indirect = 10; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; sc.render.threads_mode = 'AUTO'
+
+if fase == 'preparar':
+    bpy.ops.wm.open_mainfile(filepath=f'{W}/r/cena.blend'); sc = bpy.context.scene; g = por_grupo(); os.makedirs(S, exist_ok=True)
+    # 1. mapa de circulação: projeção da geometria entre 0,16 e 1,75 m (varanda incluída)
+    p = NAV['passo']; ox, oy = -2.6, -9.3; nx, ny = int(10.9 / p), int(9.0 / p); im = Image.new('L', (nx, ny), 0); d = ImageDraw.Draw(im)
+    for k in ('casca', 'fixo', 'movel', 'fora', 'vidro'):
+        for o in g[k]:
+            if o.name.startswith(('tapete', 'caix')) and o.bound_box[6][2] < .2: continue
+            me = o.data; co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+            for f in me.polygons:
+                q = co[f.vertices]; 
+                if q[:, 2].max() < .16 or q[:, 2].min() > 1.75: continue
+                pts = [((x - ox) / p, (y - oy) / p) for x, y, _ in q]; d.polygon(pts, fill=1, outline=1)
+    from scipy import ndimage as ndi
+    ocu = np.array(im); livre = ndi.distance_transform_edt(ocu == 0) * p > .17; ini = (int((3.7 - ox) / p), int((-5.4 - oy) / p)); lab, _ = ndi.label(livre); Image.fromarray((livre[::-1] * 200 + ocu[::-1] * 55).astype('uint8')).save(f'{W}/nav.png'); assert livre[ini[1], ini[0]]; livre = lab == lab[ini[1], ini[0]]
+    for n, (x, y) in {'sala': (3.7, -5.4), 'cozinha': (2.7, -2.0), 'is': (6.0, -1.7), 'quarto': (5.2, -5.0), 'varanda': (3.6, -8.4)}.items(): print(n, bool(livre[int((y - oy) / p), int((x - ox) / p)]))
+    json.dump(dict(x0=ox, y0=oy, passo=p, nx=nx, ny=ny, linhas=[''.join('1' if v else '0' for v in l) for l in livre]), open(f'{S}/circulacao.json', 'w')); Image.fromarray((livre[::-1] * 200 + ocu[::-1] * 55).astype('uint8')).save(f'{W}/nav.png')
+    # 2. simplificar malhas densas
+    for k in ('fixo', 'movel', 'fora'):
+        for o in g[k]:
+            t = tri(o); lim = {'edredao': 9000, 'manta': 5000, 'cand': 6500, 'cortina': 5000, 'botoes': 4000}.get(o.name.split('.')[0], 2600 if k == 'movel' else 2200)
+            if o['mat'] == 'folha' or o.name.startswith('balaustres') or t <= lim: continue
+            m = o.modifiers.new('dec', 'DECIMATE'); m.ratio = lim / t; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply({'object': o}, modifier='dec') if False else None
+            dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = me
+    # 3. apagar faces que nunca se veem de uma posição possível
+    vs, fs = [], []
+    for k in ('casca', 'fixo', 'movel', 'fora'):
+        for o in g[k]:
+            if o['mat'] in ('folha', 'vidro', 'veu'): continue
+            b = len(vs); vs += [v.co.copy() for v in o.data.vertices]; fs += [[b + i for i in f.vertices] for f in o.data.polygons]
+    bvh = BVHTree.FromPolygons(vs, fs); r = random.Random(1); yy, xx = np.nonzero(livre); cams = []
+    for i in r.sample(range(len(yy)), 260): cams.append(Vector((ox + xx[i] * p, oy + yy[i] * p, r.uniform(1.35, 1.75))))
+    def ve(q, n):
+        for c in cams:
+            v = c - q; L = v.length; v /= L
+            if v.dot(n) > .01 and bvh.ray_cast(q + n * .0015 + v * .001, v, L - .003)[0] is None: return True
+        return False
+    tot = ap = 0
+    for k in ('casca', 'fixo', 'movel', 'fora'):
+        for o in g[k]:
+            if o['mat'] in ('folha', 'veu', 'cortina'): continue
+            bm = bmesh.new(); bm.from_mesh(o.data); mortas = []
+            for f in bm.faces:
+                a = f.calc_area(); tot += 1
+                if a < .0004: continue
+                e = f.verts; c = f.calc_center_median(); pts = [c]; n = 2 if a < .02 else 4 if a < .5 else 9
+                if len(e) == 4:
+                    A, B, C, D = (v.co for v in e); pts = [(A * (1 - u) + B * u) * (1 - w) + (D * (1 - u) + C * u) * w for u in np.linspace(.03, .97, n) for w in np.linspace(.03, .97, n)]
+                else: pts += [c.lerp(v.co, .85) for v in e]
+                if not any(ve(q, f.normal) for q in pts): mortas.append(f)
+            ap += len(mortas); bmesh.ops.delete(bm, geom=mortas, context='FACES'); bm.to_mesh(o.data); bm.free()
+    print('faces', tot, 'apagadas', ap)
+    # 4. juntar por grupo; material@sonda; UV de luz
+    for k in ('casca', 'fixo', 'movel', 'fora', 'vidro'):
+        L = [o for o in g[k] if len(o.data.polygons)]
+        for o in g[k]:
+            if o not in L: bpy.data.objects.remove(o)
+        for o in L:
+            c = sum((Vector(b) for b in o.bound_box), Vector()) / 8; s = 'fora' if k == 'fora' else 'is' if c.x > 4.8 and c.y > -2.12 else 'quarto' if c.x > 4.8 and c.y < -3.1 else 'sala'; m = o['mat']; n = f'{m}@{s}'
+            mt = bpy.data.materials.get(n)
+            if not mt: mt = bpy.data.materials[m].copy(); mt.name = n
+            o.data = o.data.copy() if o.data.users > 1 else o.data; o.data.materials.clear(); o.data.materials.append(mt)
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in L: o.select_set(True)
+        bpy.context.view_layer.objects.active = L[0]; bpy.ops.object.join(); o = L[0]; o.name = 'G_' + k; o['grupo'] = k; me = o.data
+        if k != 'vidro':
+            lm = me.uv_layers.new(name='LM'); me.uv_layers.active = lm; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+            bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=0, area_weight=0, correct_aspect=True, scale_to_bounds=False)
+            bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(rotate=True, margin=(.0022 if k != 'movel' else .0016), margin_method='FRACTION', shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')
+            me = o.data; lm = me.uv_layers['LM']; u = np.empty(len(me.loops) * 2); lm.data.foreach_get('uv', u); u = u.reshape(-1, 2); a3 = sum(f.area for f in me.polygons); a2 = 0
+            for f in me.polygons: q = u[list(f.loop_indices)]; x, y = q.T; a2 += abs(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1))) / 2
+            print(k, 'uv', u.min(0), u.max(0), 'tri', tri(o), 'area m2', round(a3), 'ocupação', round(a2, 2), 'px/m @2048', round(2048 * (a2 / a3)**.5))
+    bpy.ops.wm.save_as_mainfile(filepath=f'{W}/r/pronta.blend')
+    import cena
+    ex = {'folha': {'side': 2}, 'papel': {'side': 2}, 'cortina': {'side': 2}, 'veu': {'side': 2, 'transparent': True, 'opacity': .74, 'depthWrite': False}, 'estore': {'side': 2}, 'luz': {'emissive': [5, 4.2, 3.2]}, 'vidro': {'transparent': True, 'opacity': .07, 'depthWrite': False}}
+    usados = {m.name.split('@')[0] for m in bpy.data.materials if '@' in m.name}; json.dump({n: [d[0], d[1], d[3], d[4], d[5], ex.get(n, {})] for n, d in cena.DEF.items() if n in usados}, open(f'{S}/materiais.json', 'w'))
+    from pathlib import Path; Path(f'{S}/tex').mkdir(exist_ok=True)
+    for n in {t for u in usados for t in (cena.DEF[u][1], cena.DEF[u][5]) if t}: Image.open(f'{W}/tex/{n}.jpg').save(f'{S}/tex/{n}.webp', quality=82 if n.endswith('_n') else 86, method=6)
+    # 5. GLB só com geometria (materiais e texturas são ligados na página)
+    for m in bpy.data.materials: m.node_tree.nodes.clear() if '@' in m.name or m.name in ('espelho',) else None
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in bpy.data.objects:
+        if o.name.startswith('G_') or o.name.startswith('espelho'): o.select_set(True); [o.data.uv_layers.__setattr__('active', o.data.uv_layers[0])]
+    bpy.ops.export_scene.gltf(filepath=f'{W}/r/bruto.glb', use_selection=True, export_image_format='NONE', export_yup=True, export_apply=False, export_animations=False, export_tangents=False)
+elif fase == 'luz':
+    k, am, res = sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); bpy.ops.wm.open_mainfile(filepath=f'{W}/r/pronta.blend'); sc = bpy.context.scene; ciclos(am); o = bpy.data.objects['G_' + k]
+    im = bpy.data.images.new('lm', res, res, float_buffer=True, alpha=True); im.generated_color = (0, 0, 0, 0)
+    for m in o.data.materials:
+        nt = m.node_tree; n = nt.nodes.new('ShaderNodeTexImage'); n.image = im; nt.nodes.active = n
+        for b in nt.nodes:
+            if b.type == 'BSDF_PRINCIPLED':
+                b.inputs['Metallic'].default_value = 0
+                for l in list(b.inputs['Normal'].links): nt.links.remove(l)
+                if m.name.split('@')[0] in ('cromado', 'inox', 'preto', 'bronze', 'luz'): b.inputs['Base Color'].default_value = (.5, .5, .5, 1)
+    o.data.uv_layers.active = o.data.uv_layers['LM']; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+    t = time.time(); bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=0, use_clear=True); print(k, 'cozido', round(time.time() - t))
+    a = np.array(im.pixels[:], dtype='float32').reshape(res, res, 4)[::-1]; np.save(f'{W}/r/lm_{k}.npy', a)
+elif fase == 'pano':
+    v, am, res = sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); bpy.ops.wm.open_mainfile(filepath=f'{W}/r/' + ('cena' if v == 'fora' else 'pronta') + '.blend'); sc = bpy.context.scene; ciclos(am); sc.cycles.use_denoising = True
+    if v == 'fora':
+        for o in bpy.data.objects:
+            if o.get('grupo', 'longe') != 'longe' or o.type == 'LIGHT' and o.data.type == 'AREA': o.hide_render = True
+    cam = bpy.data.objects.new('pc', bpy.data.cameras.new('pc')); sc.collection.objects.link(cam); sc.camera = cam; cam.location = (3.5, -8.4, 1.5) if v == 'fora' else SONDAS[v]; cam.rotation_euler = (math.pi / 2, 0, 0); cam.data.type = 'PANO'; cam.data.panorama_type = 'EQUIRECTANGULAR'; cam.data.clip_start = .02
+    sc.render.resolution_x, sc.render.resolution_y = res, res // 2; sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.filepath = f'{W}/r/pano_{v}.exr'; t = time.time(); bpy.ops.render.render(write_still=True); print(v, round(time.time() - t))
+    im = bpy.data.images.load(f'{W}/r/pano_{v}.exr'); a = np.array(im.pixels[:]).reshape(res // 2, res, im.channels)[::-1, :, :3]; print(v, 'mediana', np.median(a), 'p99', np.percentile(a, 99)); a = np.roll(a, -res // 4, axis=1); grava_webp(srgb(a / K), 'pano_' + v, 86)
+sys.stdout.flush(); os._exit(0)
