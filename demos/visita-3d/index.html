@@ -311,6 +311,8 @@ function ciclo(t) {
     g.scene.traverse(o => { if (!o.isMesh) return; let q = o; while (q && !/^G_/.test(q.name)) q = q.parent; const n = o.material.name; o.userData = { n: n.split('@')[0], g: q ? q.name.slice(2) : 'especial' }; tudo.push(o); if (n === 'espelho') { o.material = new THREE.MeshBasicMaterial({ color: 0xb9ac9a }); espFixo = o; return; }
       const nomeG = q.name.slice(2); o.material = material(n, nomeG, env); o.material.name = n; luzes(o.material, 'dia'); if (nomeG === 'vidro') o.renderOrder = 2; else if (nomeG === 'casca') parede.push(o); o.updateMatrixWorld(true); });
     cena.add(g.scene);
+    // fundo escuro por trás das portas dos roupeiros: sem ele via-se o exterior pelas juntas e pela base
+    for (const [x, z, w, r] of [[6.58, 3.175, 1.2, 0], [7.19, 3.785, 1.21, -Math.PI / 2], [1.325, 3.508, 1.46, Math.PI / 2]]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(w, 2.38), new THREE.MeshBasicMaterial({ color: 0x2b231c })); f.position.set(x, 1.19, z); f.rotation.y = r; cena.add(f); }
     const sombra = { ...Reflector.ReflectorShader, fragmentShader: Reflector.ReflectorShader.fragmentShader.replace('blendOverlay( base.rgb, color )', 'base.rgb * color' ) };
     espelho = new Reflector(new THREE.CircleGeometry(.392, 96), { textureWidth: 1024, textureHeight: 1024, multisample: 4, color: 0xf2f2f0, shader: sombra }); espelho.position.set(5.75, 1.55, .818); cena.add(espelho);
     const d = DIV.Sala; [yaw, pit] = dirPara(d[0], d[1], d[2], d[3], d[4]); tamanho(); await R.compileAsync(cena, cam).catch(() => {}); desenha();
