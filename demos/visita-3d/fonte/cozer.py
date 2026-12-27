@@ -21,7 +21,8 @@ def ciclos(am):
 def tapar():
     """envolvente opaca, só para o cálculo: as faces invisíveis foram apagadas e sem isto entrava luz do céu pelas juntas"""
     bm = bmesh.new()
-    for x0, x1, y0, y1, z0, z1 in ((.30, 8.2, .30, 7.89, 2.42, 2.6), (.30, 8.2, .30, 7.89, -.25, -.02), (.30, 8.2, .30, .445, -.25, 2.6), (.30, .445, .30, 7.89, -.25, 2.6), (8.065, 8.2, .30, 7.89, -.25, 2.6)):
+    for x0, x1, y0, y1, z0, z1 in ((.30, 8.2, .30, 7.89, 2.42, 2.6), (.30, 8.2, .30, 7.89, -.25, -.02), (.30, 8.2, .30, .445, -.25, 2.6), (.30, .445, .30, 7.89, -.25, 2.6), (8.065, 8.2, .30, 7.89, -.25, 2.6),
+                                   (.30, 2.165, 7.80, 7.89, -.25, 2.6), (4.461, 5.405, 7.80, 7.89, -.25, 2.6), (7.205, 8.2, 7.80, 7.89, -.25, 2.6), (2.165, 7.205, 7.80, 7.89, 2.225, 2.6), (2.165, 7.205, 7.80, 7.89, -.25, .985)):   # fachada, menos os vãos
         for v in bmesh.ops.create_cube(bm, size=1)['verts']: v.co = Vector((x0 + (v.co.x + .5) * (x1 - x0), -y1 + (v.co.y + .5) * (y1 - y0), z0 + (v.co.z + .5) * (z1 - z0)))
     me = bpy.data.meshes.new('tapa'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('tapa', me); bpy.context.scene.collection.objects.link(o)
 
