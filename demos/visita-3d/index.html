@@ -39,9 +39,23 @@ button:focus-visible,#mapa .caixa:focus-visible{outline:3px solid var(--acc);out
 #barra{width:min(280px,70vw);height:4px;background:var(--line);border-radius:2px;overflow:hidden}
 #barra i{display:block;height:100%;width:0;background:var(--acc)}
 #estado{margin-top:10px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+#acab{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:min(400px,calc(100vw - 20px));padding:13px 52px 13px 17px;z-index:2}
+#acab h2{font:400 20px/1.2 'Marcellus','Times New Roman',serif;color:#3b1708;margin:0 0 3px}
+#acab p{margin:0;font-size:15px}
+#acab .pe{margin-top:7px;padding-top:7px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+#acab button,#imagem button{position:absolute;right:4px;top:4px;width:44px;padding:0;font-size:22px;line-height:1}
+#verimg{position:fixed;right:16px;bottom:18px;min-height:52px;padding:0 18px;display:flex;align-items:center;gap:9px}
+#verimg svg{width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+#imagem{border:0;padding:0;margin:auto;background:none;width:min(94vw,calc(84vh*1.78));max-width:none;max-height:none;overflow:visible}
+#imagem::backdrop{background:rgba(35,26,18,.8)}
+#imagem img{display:block;width:100%;height:auto;border-radius:10px}
+#imagem p{margin:10px 0 0;color:#fff;font-size:14px;text-align:center}
+#imagem button{background:var(--paper);border-radius:50%;right:8px;top:8px}
 @media(pointer:coarse){#alav{display:block}#nota{display:none}.so{display:block}#ajuda{bottom:210px}}
 @media(max-width:900px){#nota{display:none}.so{display:block}}
-@media(max-width:600px){#ficha{left:10px;top:10px;padding:10px 13px}#ficha h1{font-size:21px}#mapa{right:10px;top:10px;width:122px;padding:6px}#salas{bottom:12px;justify-content:flex-start}button{padding:0 12px}#alav{bottom:78px;left:14px}#ajuda{bottom:194px}}
+@media(max-width:600px){#ficha{left:10px;top:10px;padding:10px 13px}#ficha h1{font-size:21px}#mapa{right:10px;top:10px;width:122px;padding:6px}#salas{bottom:12px;justify-content:flex-start}button{padding:0 12px}#alav{bottom:78px;left:14px}#ajuda{bottom:194px}#acab{bottom:70px;z-index:3}#verimg{right:10px;bottom:78px}}
+@media(max-width:1100px) and (min-width:601px){#verimg{bottom:84px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -54,6 +68,9 @@ button:focus-visible,#mapa .caixa:focus-visible{outline:3px solid var(--acc);out
 <div id="ajuda" class="painel"></div>
 <div id="alav" aria-hidden="true"><i></i></div>
 <nav id="salas" class="painel" aria-label="Divisões"></nav>
+<button type="button" id="verimg" class="painel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4 3.5 2.5L16 12l4.5 4"/></svg><span></span></button>
+<section id="acab" class="painel" aria-live="polite" hidden><h2></h2><p class="tx"></p><p class="pe"></p><button type="button" aria-label="Fechar">×</button></section>
+<dialog id="imagem" aria-label="Imagem 3D da divisão"><img alt=""><p></p><button type="button" aria-label="Fechar imagem">×</button></dialog>
 <div id="carga"><h2>TERREA</h2><p class="local">Ermesinde</p><p>A preparar a visita à fração J</p><div id="barra"><i></i></div><div id="estado">0%</div></div>
 <script type="module">
 import * as THREE from 'three';
@@ -142,20 +159,69 @@ function caminho(x, z) {
 const dirPara = (x, z, X, Z, y) => [Math.atan2(-(X - x), -(Z - z)), Math.atan2(y - OLHOS, Math.hypot(X - x, Z - z))];
 function irPara(nome) { const d = DIV[nome]; rota = caminho(d[0], d[1]); const [a, b] = dirPara(d[0], d[1], d[2], d[3], d[4]); olhar = { yaw: a, pit: b }; tela.focus({ preventScroll: true }); }
 
+/* Acabamentos: mapa de quantidades (cap. 1.6 a 1.13), mapa de vãos e folhas 207, 209 e 1011. Reconhece a superfície pelo material, grupo e posição (x, y altura, z para sul) */
+const PAV = z => z === 'Inst. sanitária' ? 'cerâmico Aleluia Specks' : 'multicamada LICO Wood Longus, Cortina Oak Alabaster';
+const DECOR = ['Mobiliário e decoração', 'Elemento ilustrativo, não incluído na fração.'];
+function acabamento(n, g, { x, y, z }) {
+  const is = x > 4.8 && z < 2.1 || x > 5.98 && z < 2.44, coz = x < 4.72 && z < 1.42;
+  if (g === 'movel') return DECOR;
+  if (g === 'fora') return n === 'relva' || n === 'folha' ? ['Floreira', 'Terra vegetal com relva.'] : n === 'bronze' ? ['Aço à cor bronze', 'Tapa-vistas, pilares e caixa da máquina de ar condicionado em aço lacado.'] : ['Betão', 'Floreira e painéis de fachada em betão pré-fabricado à vista, pigmentado à cor bege.'];
+  if (z > 7.68 && ['bronze', 'vidro', 'inox'].includes(n)) return ['Janela', 'Caixilho em PVC Caixiave W76 com película à cor bronze e vidro duplo. Uma folha fixa e uma de abrir.'];
+  if (n === 'vidro' || n === 'cromado' && is && Math.abs(x - 6.84) < .06 && z > .8) return ['Resguardo de duche', 'Vidro temperado, com perfis cromados.'];
+  if (n === 'espelho' || n === 'bronze' && is) return ['Espelho', 'Espelho circular com 80 cm de diâmetro.'];
+  if (n === 'parede') return ['Parede', 'Gesso cartonado com pintura acrílica mate.'];
+  if (n === 'teto') return ['Teto', 'Teto falso em gesso cartonado, com pintura mate branca.'];
+  if (n === 'specks') return ['Parede da instalação sanitária', 'Revestimento cerâmico Aleluia Specks.'];
+  if (n === 'pedra') return ['Bancada e parede da cozinha', 'Pedra sinterizada com 12 mm de espessura.'];
+  if (coz) {
+    if (n === 'carvalho' || n === 'madeira') return ['Móveis inferiores da cozinha', 'Termolaminado a imitar madeira de carvalho, com gavetas de fecho amortecido.'];
+    if (n === 'preto') return y > .87 ? ['Placa de indução', 'Teka IBC 64000 TTC, 60 cm, 4 zonas.'] : ['Forno', 'Forno compacto com micro-ondas Teka HLC 844 C.'];
+    if (n === 'cromado' || n === 'inox') return y > 1.4 ? ['Exaustor', 'Teka CNL 6415, 60 cm.'] : y > .885 ? ['Torneira da cozinha', 'Bruma Ginger, com chuveiro extraível, cromada.'] : ['Lava-loiça', 'Rodi Laguna, em aço inoxidável.'];
+    if (n === 'lacado' && y > .075) return ['Móveis altos da cozinha', 'Colunas e módulos superiores em termolaminado.'];
+  }
+  if (is) {
+    if (n === 'carvalho') return ['Móvel de lavatório', 'Móvel suspenso em termolaminado a imitar madeira de carvalho.'];
+    if (n === 'ceramica') return z > 1.8 ? ['Sanita', 'Sanita suspensa Sanitana Nexo.'] : y > .8205 ? ['Lavatório', 'Lavatório cerâmico de pousar Sanitana Halo, 38 cm.'] : ['Tampo do lavatório', 'Mármore Estremoz, acabamento amaciado.'];
+    if (n === 'cromado') return x > 6.9 ? ['Duche', 'Sistema termostático embutido Bruma Lusitano, com chuveiro de parede de 23 cm.'] : z > 2.3 ? ['Placa de comando', 'OLI Slim, cromado polido.'] : ['Torneira do lavatório', 'Bruma Lusitano, cromada.'];
+    if (n === 'inox' && y < .1) return ['Ralo de duche', 'Ralo linear Geberit CleanLine20.'];
+  }
+  const roup = z > 2.6 && z < 4.42 && (x > 5.97 || x < 1.4 && z > 2.8);
+  if (roup && ['lacado', 'bronze'].includes(n)) return ['Roupeiro', 'MDF lacado à cor das paredes, com interior em melamina.'];
+  if (n === 'lacado' && y < .075) return ['Rodapé', 'MDF lacado à cor das paredes, 70 × 12 mm.'];
+  if (n === 'lacado' || n === 'inox') return x < .8 ? ['Porta de entrada', 'Porta TRIA Invita S.1, em madeira lacada pelo interior.'] : ['Porta interior', 'Madeira revestida a MDF, lacada, com guarnições à mesma cor.'];
+  return null;
+}
+const marca = new THREE.Mesh(new THREE.RingGeometry(.022, .034, 40), new THREE.MeshBasicMaterial({ color: 0xa8613f, transparent: true, opacity: .95, depthTest: false, toneMapped: false })); marca.visible = false; marca.renderOrder = 9; cena.add(marca);
+function fechaAcab() { $('acab').hidden = true; marca.visible = false; }
+function toca(e) {                                                  // true: tocou numa superfície com acabamento; false: chão, segue a andar
+  noChao(e); const hs = raio.intersectObjects(tudo, false).filter(h => h.object.visible); let h = hs[0]; if (!h) return false;
+  if (h.object.userData.n === 'vidro' && h.point.z > 7.68) h = hs.find(k => k.object.userData.n !== 'vidro' && k.object.userData.g === 'fora' && k.point.z < 9.2) || h;   // através da janela: floreira, tapa-vistas
+  const nv = h.face.normal.clone().transformDirection(h.object.matrixWorld), u = h.object.userData; if (h.point.y < .06 && nv.y > .7) return false;
+  const a = acabamento(u.n, u.g, h.point); if (!a) return false; const [d] = [nomeDe(pos.x, pos.y)];
+  if (nv.dot(raio.ray.direction) > 0) nv.negate(); marca.position.copy(h.point).addScaledVector(nv, .004); marca.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nv); marca.scale.setScalar(Math.max(.7, h.distance / 2.2)); marca.visible = true;
+  const [t, p, pe] = $('acab').children; t.textContent = a[0]; p.textContent = a[1]; pe.textContent = a === DECOR ? `Pavimento desta divisão: ${PAV(d)}.` : `Pavimento desta divisão: ${PAV(d)}. Podem ser aplicados materiais equivalentes.`; $('acab').hidden = false; $('ajuda').hidden = sumiu = true; return true;
+}
+$('acab').querySelector('button').addEventListener('click', fechaAcab);
+/* Imagens 3D do empreendimento, por divisão */
+const IMG = { 'Sala': ['sala', 'Ver imagem da sala'], 'Cozinha': ['sala', 'Ver imagem da cozinha'], 'Quarto': ['quarto', 'Ver imagem do quarto'], 'Inst. sanitária': ['is', 'Ver imagem da casa de banho'] };
+function botaoImg(d) { const i = IMG[d]; $('verimg').hidden = !i; if (i) { $('verimg').dataset.i = i[0]; $('verimg').lastElementChild.textContent = innerWidth < 600 ? 'Ver imagem' : i[1]; } }
+$('verimg').addEventListener('click', () => { const m = $('imagem'), i = m.querySelector('img'); i.src = `imagem_${$('verimg').dataset.i}.webp`; i.alt = $('verimg').lastElementChild.textContent.replace('Ver imagem', 'Imagem'); m.querySelector('p').textContent = 'Imagem ilustrativa do empreendimento. A disposição e a varanda podem ser diferentes nesta fração.'; rota = []; for (const k in T) T[k] = 0; m.showModal(); });
+$('imagem').addEventListener('click', e => { if (e.target.tagName !== 'IMG') $('imagem').close(); });
+
 /* Interação */
 const T = {}, joy = { x: 0, y: 0 }; let P = null;
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','q','e'].includes(k) && !e.ctrlKey && !e.metaKey) { T[k] = 1; rota = []; olhar = null; if (k.startsWith('arrow')) e.preventDefault(); some(); } });
+addEventListener('keydown', e => { if ($('imagem').open) return; const k = e.key.toLowerCase(); if (k === 'escape') fechaAcab(); if (['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','q','e'].includes(k) && !e.ctrlKey && !e.metaKey) { T[k] = 1; rota = []; olhar = null; if (k.startsWith('arrow')) e.preventDefault(); some(); } });
 addEventListener('keyup', e => { T[e.key.toLowerCase()] = 0; }); addEventListener('blur', () => { for (const k in T) T[k] = 0; });
 const raio = new THREE.Raycaster(), chao = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), alvoM = new THREE.Mesh(new THREE.RingGeometry(.13, .17, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .75, depthWrite: false, toneMapped: false }));
 alvoM.visible = false; cena.add(alvoM);
-let parede;
+let parede, tudo = [];
 function noChao(e) { const r = tela.getBoundingClientRect(); raio.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); const h = raio.intersectObjects(parede, false)[0]; let q = raio.ray.intersectPlane(chao, new THREE.Vector3()); if (h && (!q || h.distance < q.distanceTo(cam.position) - .05)) q = h.point; return q && q.distanceTo(cam.position) < 14 ? q : null; }
 tela.addEventListener('pointerdown', e => { if (P) return; tela.setPointerCapture(e.pointerId); P = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }; tela.classList.add('arrasta'); });
 tela.addEventListener('pointermove', e => {
   if (!P) { if (e.pointerType === 'mouse' && nav) { const q = noChao(e), c = q && q.y < .1 && perto(q.x, q.z, .3); alvoM.visible = !!c; if (c) alvoM.position.set(c[0], .022, c[1]); } return; }
   if (e.pointerId !== P.id) return; const s = 2.6 / Math.min(innerHeight, 900); if (Math.hypot(e.clientX - P.x0, e.clientY - P.y0) > 6) { P.m = 1; olhar = null; alvoM.visible = false; }
   yaw += (e.clientX - P.x) * s; pit = Math.max(-1.25, Math.min(1.1, pit + (e.clientY - P.y) * s)); P.x = e.clientX; P.y = e.clientY; });
-const larga = e => { if (!P || e.pointerId !== P.id) return; if (!P.m && e.type === 'pointerup' && performance.now() - P.t < 500) { const q = noChao(e); if (q) { rota = caminho(q.x, q.z); olhar = null; some(); } } P = null; tela.classList.remove('arrasta'); };
+const larga = e => { if (!P || e.pointerId !== P.id) return; if (!P.m && e.type === 'pointerup' && performance.now() - P.t < 500) { if (toca(e)) { P = null; tela.classList.remove('arrasta'); return; } fechaAcab(); const q = noChao(e); if (q) { rota = caminho(q.x, q.z); olhar = null; some(); } } P = null; tela.classList.remove('arrasta'); };
 tela.addEventListener('pointerup', larga); tela.addEventListener('pointercancel', larga);
 tela.addEventListener('wheel', e => { e.preventDefault(); cam.fov = Math.max(40, Math.min(82, cam.fov + e.deltaY * .02)); cam.updateProjectionMatrix(); }, { passive: false });
 const al = $('alav'); let jid = null;
@@ -167,7 +233,7 @@ $('salas').addEventListener('click', e => { const b = e.target.closest('button')
 /* planta: a caixa mostra x 0,45 a 8,05 m e z 0,46 a 7,91 m */
 const MX = .456, MZ = .521, ML = 7.608, MA = 7.458;
 $('mapaCx').addEventListener('click', e => { const r = $('mapaCx').getBoundingClientRect(); rota = caminho(MX + (e.clientX - r.left) / r.width * ML, MZ + (e.clientY - r.top) / r.height * MA); olhar = null; });
-const toque = matchMedia('(pointer:coarse)').matches; $('ajuda').textContent = toque ? 'Toque no chão para andar, arraste para olhar' : 'Clique no chão para andar e arraste para olhar. Também pode usar W A S D ou as setas.';
+const toque = matchMedia('(pointer:coarse)').matches; $('ajuda').textContent = toque ? 'Toque no chão para andar e arraste para olhar. Toque numa parede ou num móvel para ver o acabamento.' : 'Clique no chão para andar e arraste para olhar. Clique numa parede ou num móvel para ver o acabamento.';
 let sumiu = false; function some() { if (!sumiu) { sumiu = true; setTimeout(() => { $('ajuda').style.opacity = 0; setTimeout(() => $('ajuda').hidden = true, 700); }, 1500); } }
 
 function tamanho() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 82 : 66; cam.updateProjectionMatrix(); }
@@ -191,7 +257,7 @@ function anda(dt) {
 function desenha() {
   cam.position.set(pos.x, OLHOS - (pos.y > 7.95 ? .02 : 0), pos.y); cam.rotation.set(pit, yaw, 0);
   const ve = pos.x > 4.85 && pos.y < 3.05; if (espelho) { espelho.visible = ve; if (espFixo) espFixo.visible = !ve; }
-  const d = nomeDe(pos.x, pos.y); if (d !== divAtual) { divAtual = d; $('onde').textContent = d; for (const b of $('salas').children) b.setAttribute('aria-pressed', b.dataset.n === d); }
+  const d = nomeDe(pos.x, pos.y); if (d !== divAtual) { divAtual = d; $('onde').textContent = d; botaoImg(d); fechaAcab(); for (const b of $('salas').children) b.setAttribute('aria-pressed', b.dataset.n === d); }
   $('ponto').style.left = (pos.x - MX) / ML * 100 + '%'; $('ponto').style.top = Math.min(100, (pos.y - MZ) / MA * 100) + '%'; $('ponto').firstChild.style.transform = `rotate(${-yaw}rad)`;
   R.render(cena, cam);
 }
@@ -209,12 +275,12 @@ function ciclo(t) {
     const pm = new THREE.PMREMGenerator(R), env = {}; for (const s of ['sala', 'quarto', 'is', 'fora']) env[s] = pm.fromEquirectangular(dados['pano_' + s]).texture;
     cena.background = dados.pano_fora; cena.backgroundIntensity = K;
     const g = await new GLTFLoader().parseAsync(Uint8Array.from(atob(dados['apartamento.json'].glb), c => c.charCodeAt(0)).buffer, ''); parede = [];
-    g.scene.traverse(o => { if (!o.isMesh) return; let q = o; while (q && !/^G_/.test(q.name)) q = q.parent; const n = o.material.name; if (n === 'espelho') { o.material = new THREE.MeshBasicMaterial({ color: 0xb9ac9a }); espFixo = o; return; }
+    g.scene.traverse(o => { if (!o.isMesh) return; let q = o; while (q && !/^G_/.test(q.name)) q = q.parent; const n = o.material.name; o.userData = { n: n.split('@')[0], g: q ? q.name.slice(2) : 'especial' }; tudo.push(o); if (n === 'espelho') { o.material = new THREE.MeshBasicMaterial({ color: 0xb9ac9a }); espFixo = o; return; }
       const nomeG = q.name.slice(2); o.material = material(n, nomeG, env); if (nomeG === 'vidro') o.renderOrder = 2; else if (nomeG === 'casca') parede.push(o); o.updateMatrixWorld(true); });
     cena.add(g.scene);
     espelho = new Reflector(new THREE.CircleGeometry(.392, 96), { textureWidth: 1024, textureHeight: 1024, multisample: 4, color: 0x7b7b7a }); espelho.position.set(5.75, 1.55, .818); cena.add(espelho);
     const d = DIV.Sala; [yaw, pit] = dirPara(d[0], d[1], d[2], d[3], d[4]); tamanho(); await R.compileAsync(cena, cam).catch(() => {}); desenha();
-    window.visita = { ir: irPara, por(x, z, a, b) { pos.set(x, z); yaw = a; pit = b; rota = []; olhar = null; }, estado: () => ({ x: pos.x, z: pos.y, div: divAtual, rota: rota.length, ms: quadros }), info: () => R.info };
+    window.visita = { ir: irPara, por(x, z, a, b) { pos.set(x, z); yaw = a; pit = b; rota = []; olhar = null; }, estado: () => ({ x: pos.x, z: pos.y, div: divAtual, rota: rota.length, ms: quadros }), info: () => R.info, acabamento };
     $('carga').style.opacity = 0; setTimeout(() => $('carga').remove(), 750); requestAnimationFrame(ciclo);
   } catch (e) { console.error(e); $('estado').textContent = 'Não foi possível abrir a visita neste navegador. Experimente no Chrome, Edge ou Safari atualizados.'; }
 })();

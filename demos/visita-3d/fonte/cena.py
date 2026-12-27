@@ -170,7 +170,9 @@ def uv_metros(o):
             uv.data[l].uv = ((u + des) / ex, (v + des * 1.7) / ey)
 
 # ---------------------------------------------------------------- arquitetura
-PE = 1.00   # peitoril dos vãos do piso 1: VE 11 com 1,20 m de altura, padieira a 2,20 m (mapa de quantidades 1.12.2.1.5)
+# frente segundo o projeto de execução: planta 103, floreiras 207/209, vãos 401/402/406/410 (VE 07 e VE 03), tapa-vistas 1001/1011
+VAOS = ((217, 447, 317), (541, 721, 621))   # x0, x1, montante entre a folha de abrir (à esquerda) e a fixa
+EXT = 802; PADV = 2.16                      # face exterior do painel de betão de 12 cm; teto do vão
 def arquitetura():
     G[0] = 'casca'; P = 'parede'
     def parede(x0, x1, y0, y1, z0=-.01, z1=H + .01, m=P): return caixa('parede', x0, x1, y0, y1, z0, z1, m)
@@ -181,8 +183,8 @@ def arquitetura():
     parede(484, 489, 202, 218); parede(580, 598, 202, 218); parede(489, 580, 202, 218, 2.12)    # porta IS
     parede(584.4, 598, 218, 307.5); parede(598, 776, 243.5, 261)
     parede(484, 489, 307.5, 320); parede(580, 598, 307.5, 320); parede(489, 580, 307.5, 320, 2.12)
-    for a, b in ((75.7, 217), (484, 541), (720, 776)): parede(a, b, 754, 790)                   # fachada
-    parede(445.6, 471.3, 776, 790); parede(217, 445.6, 772, 790, 2.22); parede(541, 720, 772, 790, 2.22); parede(217, 445.6, 772, 790, -.01, PE); parede(541, 720, 772, 790, -.01, PE)
+    for a, b in ((75.7, 217), (484, 541), (721, 776)): parede(a, b, 754, 790)                   # fachada
+    parede(447, 471.3, 776, 790); parede(447, 471.3, 754, 776, PADV); parede(217, 447, 754, 790, PADV); parede(541, 721, 754, 790, PADV)
     caixa('teto', 45, 806, 46, 790, H, H + .12, 'teto')
     caixa('soalho', 45, 477, 46, 790, -.1, 0, 'soalho'); caixa('soalho', 477, 598, 202, 313, -.1, 0, 'soalho'); caixa('soalho', 477, 806, 313, 790, -.1, 0, 'soalho'); caixa('flow', 484, 806, 46, 202, -.1, 0, 'specks'); caixa('flow', 598, 776, 202, 243.5, -.1, 0, 'specks')
     # revestimento cerâmico da IS (Specks), 1 cm à frente da parede
@@ -190,8 +192,8 @@ def arquitetura():
     caixa('specks', 486, 583, 200.9, 202, 2.15, H + .01, 'specks')
     # rodapés 70 x 12 mm à cor da parede
     G[0] = 'fixo'
-    for a in ((75.7, 76.9, 424, 754), (75.7, 217, 752.8, 754), (217, 218.2, 754, 776), (470.1, 471.3, 307.5, 776), (470.1, 471.3, 137, 216), (75.7, 76.9, 137, 158), (445.6, 470, 774.8, 776),
-              (484, 485.2, 320, 754), (484, 541, 752.8, 754), (720, 776, 752.8, 754), (774.8, 776, 440, 754), (583.2, 584.4, 226, 300), (586, 597, 320, 321.2)): caixa('rodape', *a, 0, .07, 'lacado', .002, 1)
+    for a in ((75.7, 76.9, 424, 754), (75.7, 217, 752.8, 754), (217, 218.2, 754, 776), (470.1, 471.3, 307.5, 776), (470.1, 471.3, 137, 216), (75.7, 76.9, 137, 158), (447, 470, 774.8, 776),
+              (484, 485.2, 320, 754), (484, 541, 752.8, 754), (721, 776, 752.8, 754), (774.8, 776, 440, 754), (583.2, 584.4, 226, 300), (586, 597, 320, 321.2)): caixa('rodape', *a, 0, .07, 'lacado', .002, 1)
     # guarnições e portas (folha 0,80 x 2,10 lacada à cor da parede)
     def guarn(x0, x1, y0, y1, z1, eixo):
         e = 1.5; l = 6
@@ -211,23 +213,16 @@ def arquitetura():
     for a in ((69, 77.2, 160, 169.5), (69, 77.2, 267.5, 277)): caixa('guarn', *a, 0, 2.18, 'lacado', .002, 1)
     caixa('guarn', 69, 77.2, 169.5, 267.5, 2.10, 2.18, 'lacado', .002, 1); cil('oculo', 0, 0, 0, .01, .008, 'inox', seg=16).matrix_world = Matrix.Translation((.7455, -2.185, 1.52)) @ Matrix.Rotation(math.pi / 2, 4, 'Y')
     # caixilharia: PVC W76 à cor bronze, 1 folha fixa + 1 porta de batente
-    def vao(x0, x1, xm, aberta=False):
-        ini = {k: len(GRUPOS[k]) for k in ('fixo', 'vidro')}
-        y0, y1 = 779.5, 787; a = 5.5
+    def vao(x0, x1, xm):
+        y0, y1, zt = 779.5, 787, 2.20; a = 5.5
         def q(xa, xb, za, zb, y, l, n='caix'):
             caixa(n, xa, xa + l, *y, za, zb, 'bronze', .003, 1); caixa(n, xb - l, xb, *y, za, zb, 'bronze', .003, 1); caixa(n, xa + l, xb - l, *y, za, za + l / 100, 'bronze', .003, 1); caixa(n, xa + l, xb - l, *y, zb - l / 100, zb, 'bronze', .003, 1)
-        q(x0, x1, PE, 2.22, (y0, y1), a); caixa('peit', x0, x1, 770.6, 779.5, PE, PE + .015, 'lacado', .002, 1); caixa('rodape', x0, x1, 770.8, 772, 0, .07, 'lacado', .002, 1); caixa('caix', xm - 3, xm + 3, y0, y1, PE + .055, 2.165, 'bronze', .003, 1); G[0] = 'vidro'; caixa('vidro', x0 + a, xm - 3, 783, 784, PE + .055, 2.165, 'vidro'); G[0] = 'fixo'; ini = {k: len(GRUPOS[k]) for k in ini}
-        q(xm + 1.5, x1 - 3.5, PE + .035, 2.185, (y0 - 2, y1 - 2), 7.5)
-        G[0] = 'vidro'; caixa('vidro', xm + 9, x1 - 11, 781, 782, PE + .11, 2.11, 'vidro'); G[0] = 'fixo'
-        c = Vector(((xm + 5.2) / 100, -7.775, PE + .60)); n = Vector((0, 1, 0))
-        caixa('esc', xm + 3.7, xm + 6.7, 776.7, 777.6, PE + .535, PE + .665, 'inox', .003, 2); tubo('puxj', [c, c + n * .04, c + n * .05 + Vector((0, 0, -.02)), c + n * .05 + Vector((0, 0, -.13))], .009, 'inox')
-        if aberta:
-            px, py = (x1 - 4) / 100, -(y0 - 2) / 100; M = Matrix.Translation((px, py, 0)) @ Matrix.Rotation(math.radians(-88), 4, 'Z') @ Matrix.Translation((-px, -py, 0))
-            for k in ini:
-                for o in GRUPOS[k][ini[k]:]: o.data.transform(M)
-        # estore de rolo bege com guias embutidas, 28 cm descido
-        xf, d = (x1 - 12 if aberta else x1), .27; caixa('estcx', x0, xf, 768.5, 776.5, 2.13, 2.219, 'lacado', .003, 1); caixa('estore', x0 + 2, xf - 2, 773.2, 773.35, 1.86 + d, 2.14, 'estore'); caixa('estb', x0 + 2, xf - 2, 772.6, 774, 1.84 + d, 1.862 + d, 'lacado', .004, 2)
-    vao(217, 445.6, 342); vao(541, 720, 613)
+        q(x0, x1, 0, zt, (y0, y1), a); caixa('caix', xm - 3, xm + 3, y0, y1, .055, zt - .055, 'bronze', .003, 1); caixa('soleira', x0 + 7, x1 - 7, 787, EXT + 2, -.03, .004, 'bronze')
+        q(x0 + 3.5, xm - 1.5, .035, zt - .035, (y0 - 2, y1 - 2), 7.5)
+        G[0] = 'vidro'; caixa('vidro', xm + 3, x1 - a, 783, 784, .055, zt - .055, 'vidro'); caixa('vidro', x0 + 11, xm - 9, 781, 782, .11, zt - .11, 'vidro'); G[0] = 'fixo'
+        c = Vector(((xm - 5.2) / 100, -7.775, 1.03)); n = Vector((0, 1, 0))
+        caixa('esc', xm - 6.7, xm - 3.7, 776.7, 777.6, .965, 1.095, 'inox', .003, 2); tubo('puxj', [c, c + n * .04, c + n * .05 + Vector((-.02, 0, 0)), c + n * .05 + Vector((-.13, 0, 0))], .009, 'inox')
+    for v in VAOS: vao(*v)
     # focos
     for x, y in ((180, 150), (370, 150), (150, 330), (535, 262), (530, 140), (650, 140), (730, 150)):
         torno('foco', x, y, [(.001, H - .012), (.034, H - .012), (.036, H - .002), (.046, H - .003), (.048, H + .001)], 'branco', 32); torno('focol', x, y, [(.001, H - .0125), (.032, H - .0125)], 'luz', 24)
@@ -474,35 +469,48 @@ def mobiliario():
     for k, c_ in enumerate(('livro2', 'papel', 'livro1')): caixa('liv', 602, 622, 446, 474 - k * 2, .745 + k * .022, .766 + k * .022, c_, .0015, 1)
 
 # ---------------------------------------------------------------- varanda e envolvente
-def tapavista(x, y0=791.5, y1=892, z0=.02, z1=2.15, tubo=.04, esp=.003):
-    """separador de varanda em chapa e tubo de aço bronze; topo em quarto de círculo a descer da fachada para a guarda (imagens do cliente)"""
-    a, b = -y0 / 100, -y1 / 100; r = .95
+def tapavista(x, y0=EXT + 1.5, y1=856, z0=.015, z1=2.535):
+    """TP 03 (folha 1011): aro em barra 70 x 10 mm com topo em quarto de círculo, cheio com cantoneiras 50 x 50 x 3 encaixadas a cada 36 mm, cor bronze"""
+    a, b = -y0 / 100, -y1 / 100; r = a - b
     def contorno(d):                                                        # d: recuo para dentro; pontos (y, z)
-        return [(a - d, z0 + d), (b + d, z0 + d), *[(b + r - (r - d) * math.cos(t), z1 - r + (r - d) * math.sin(t)) for t in [math.pi / 2 * i / 24 for i in range(25)]], (a - d, z1 - d)]
-    P, Q = contorno(0), contorno(tubo); n = len(P); bm = bmesh.new()
-    V = [[[bm.verts.new((x / 100 + s * tubo / 2, *p)) for p in L] for s in (-1, 1)] for L in (P, Q)]
+        T = math.acos(d / (r - d)); return [(a - d, z0 + d), (b + d, z0 + d), *[(a - (r - d) * math.cos(t), z1 - r + (r - d) * math.sin(t)) for t in [T * i / 24 for i in range(25)]]]
+    P, Q = contorno(0), contorno(.01); n = len(P); bm = bmesh.new()
+    V = [[[bm.verts.new((x / 100 + s * .035, *p)) for p in L] for s in (-1, 1)] for L in (P, Q)]
     for i in range(n):
         j = (i + 1) % n
         for f in ((V[0][0][i], V[0][0][j], V[1][0][j], V[1][0][i]), (V[0][1][i], V[1][1][i], V[1][1][j], V[0][1][j]), (V[0][0][i], V[0][1][i], V[0][1][j], V[0][0][j]), (V[1][0][i], V[1][0][j], V[1][1][j], V[1][1][i])): bm.faces.new(f)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); novo('tapavista', bm, 'bronze')
-    bm = bmesh.new(); L = contorno(tubo - .004)
-    for s in (-1, 1): f = bm.faces.new([bm.verts.new((x / 100 + s * esp / 2, *p)) for p in (L if s > 0 else L[::-1])])
-    novo('tapachapa', bm, 'bronze')
+    bm = bmesh.new(); h = .034; e = .0042; y = a - .012 - h                 # cantoneiras em V, vistas em planta
+    while y > b + .012:
+        L = [(-h, y + h), (0, y), (h, y + h), (h, y + h + e), (0, y + e), (-h, y + h + e)]; topo = lambda q: z1 - r - .006 + math.sqrt(max(0, (r - .01)**2 - (a - q)**2))
+        B, C = ([bm.verts.new((x / 100 + u, q, z0 + .01 if k else min(topo(q), topo(y)))) for u, q in L] for k in (1, 0))
+        for i in range(6): j = (i + 1) % 6; bm.faces.new((B[i], B[j], C[j], C[i]))
+        for K in (B, C): bm.faces.new((K[0], K[1], K[4], K[5])); bm.faces.new((K[1], K[2], K[3], K[4]))
+        y -= .036
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); novo('tapachapa', bm, 'bronze')
 
 def exterior():
-    """piso 1, frente de rua (planta do piso 01): floreira com muro diante das frações J e K; não há varanda nem tapa-vistas neste piso"""
-    G[0] = 'fora'; x0, x1 = -250, 1500; e0, e1 = 196, 1398                  # e0..e1: extremos da floreira
-    caixa('lajes', x0, x1, 790, 913, 2.70, 3.0, 'betao')                    # varanda do piso 2
-    for a, b in ((x0, 217), (445.6, 541), (720, x1)): caixa('fach', a, b, 790, 791, -.03, 2.70, 'betao')
-    for a, b in ((217, 445.6), (541, 720)):
-        caixa('fach', a, b, 790, 791, 2.22, 2.70, 'betao'); caixa('fach', a, b, 790, 791, -.03, PE, 'betao'); caixa('peitext', a, b, 787, 793, PE, PE + .012, 'bronze')
-    caixa('muro', e0, e1, 881, 901, -.3, .96, 'betao', .004, 1)
-    for a in (e0, e1 - 20): caixa('muro', a, a + 20, 791, 881, -.3, 2.70, 'betao')
-    caixa('solo', e0 + 20, e1 - 20, 791, 881, .5, .84, 'relva')
-    for x in (501, 803, 1105): caixa('pilar', x - 7.5, x + 7.5, 866, 881, .84, 2.70, 'bronze', .003, 1)
-    r = random.Random(8); x = 236
-    while x < 1010:                                                         # vegetação baixa, ilustrativa
-        e = r.uniform(.75, 1.15); folhas('plv', (x / 100, -r.uniform(8.30, 8.62), .90), int(330 * e), .34 * e, .34 * e, .10); x += r.uniform(38, 62)
+    """piso 1, Rua da Igreja: faixa pavimentada de 55 cm, floreira FL 03 diante de J e K (simétricas), muro junto às máquinas de AVAC e tapa-vistas TP 03 ao meio"""
+    G[0] = 'fora'; x0, x1 = -250, 1500; e0, eixo = 215.5, 795.3; Y0, Y1, T = 857, 911, 1.131; esp = lambda a, b: (2 * eixo - b, 2 * eixo - a)
+    caixa('lajes', x0, x1, 790, 913, 2.61, 2.86, 'betao')                   # laje do piso 2
+    bordo = [x0]
+    for a, b, _ in VAOS: bordo += [a + 7, b - 7]; caixa('fach', a + 7, b - 7, 790, EXT, 2.13, 2.61, 'betao')
+    for a, b in zip(bordo[::2], [*bordo[1::2], x1]): caixa('fach', a, b, 790, EXT, -.03, 2.61, 'betao')
+    for lado in (lambda a, b: (a, b), esp):
+        caixa('muro', *lado(e0 - 17.5, e0), EXT, Y1, -.3, 2.61, 'betao')
+        for a, b, f in ((e0, 414, 0), (415, 613.5, 1)):                     # duas peças 3a, junta de 10 mm
+            caixa('muro', *lado(a, b), Y1 - 12, Y1, .03, T, 'betao', .004, 1); caixa('muro', *lado(a, b), Y0, Y0 + 12, .03, T, 'betao', .004, 1); caixa('muro', *lado(*((b - 12, b) if f else (a, a + 12))), Y0 + 12, Y1 - 12, .03, T, 'betao', .004, 1)
+        caixa('funda', *lado(e0, 613.5), Y0, Y1, -.3, .02, 'betao'); caixa('solo', *lado(e0 + 12, 601.5), Y0 + 12, Y1 - 12, .5, .891, 'relva')
+        caixa('muro', *lado(613.5, eixo - .5), Y1 - 12, Y1, -.3, T, 'betao', .004, 1)                                   # peça 3b
+        caixa('avac', *lado(653.8, 783.8), 834, 889, .05, .945, 'bronze', .006, 1)                                     # caixa de ocultação
+    caixa('pav', e0, 2 * eixo - e0, EXT, Y1 - 12, -.15, -.002, 'betao')
+    for x, z in ((500.4, .88), (795.3, -.01), (2 * eixo - 500.4, .88)): caixa('pilar', x - 7.5, x + 7.5, 875.4, 890.4, z, 2.61, 'bronze', .003, 1)
+    tapavista(eixo)
+    r = random.Random(8); bm = bmesh.new()                                  # relva da floreira
+    for i in range(5200):
+        x, y, h, g, w = r.uniform(2.30, 5.99), -r.uniform(8.71, 8.97), r.uniform(.035, .085), r.uniform(0, 6.28), r.uniform(.0025, .004); d = Vector((r.gauss(0, .02), r.gauss(0, .02), h)); u = Vector((math.cos(g) * w, math.sin(g) * w, 0)); p = Vector((x, y, .888))
+        bm.faces.new([bm.verts.new(q) for q in (p - u, p + u, p + d)])
+    novo('relvado', bm, 'folha')
 
 def envolvente():
     """casas, árvores e colinas ilustrativas a sul: servem de vista e devolvem luz para dentro"""
@@ -565,8 +573,8 @@ def luz(cena, sol=(23, 232), fundo=None):
     s.sun_disc = False; s.sun_elevation = math.radians(sol[0]); s.sun_rotation = math.radians(sol[1]); nt.links.new(s.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .42
     l = bpy.data.lights.new('sol', 'SUN'); l.energy = 9.0; l.angle = math.radians(.9); l.color = (1, .86, .69); o = bpy.data.objects.new('sol', l); cena.collection.objects.link(o)
     a, e = math.radians(sol[1]), math.radians(sol[0]); d = Vector((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e))); o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
-    for x0, x1 in ((2.17, 4.456), (5.41, 7.20)):
-        p = bpy.data.lights.new('portal', 'AREA'); p.shape = 'RECTANGLE'; p.size = x1 - x0; p.size_y = 2.2 - PE; p.cycles.is_portal = True; q = bpy.data.objects.new('portal', p); cena.collection.objects.link(q); q.location = ((x0 + x1) / 2, -7.93, (PE + 2.2) / 2); q.rotation_euler = (math.radians(-90), 0, 0)
+    for x0, x1, _ in VAOS:
+        p = bpy.data.lights.new('portal', 'AREA'); p.shape = 'RECTANGLE'; p.size = (x1 - x0) / 100 - .14; p.size_y = 2.12; p.cycles.is_portal = True; q = bpy.data.objects.new('portal', p); cena.collection.objects.link(q); q.location = ((x0 + x1) / 200, -EXT / 100 - .02, 1.07); q.rotation_euler = (math.radians(-90), 0, 0)
     # luz da IS e reforço quente da cozinha (sem janela)
     for x, y, en, t in ((5.75, -1.45, 11, 1.1), (7.2, -1.6, 4, .5), (5.35, -2.62, 4, .3), (2.7, -1.75, 16, 1.4), (6.0, -4.0, 10, .6), (2.6, -4.4, 14, 1.6), (5.9, -5.9, 10, 1.4)):
         p = bpy.data.lights.new('teto', 'AREA'); p.energy = en; p.size = t; p.color = (1, .92, .83); q = bpy.data.objects.new('teto', p); cena.collection.objects.link(q); q.location = (x, y, H - .02)
