@@ -34,7 +34,7 @@ def espacado(d, x, y, txt, font, ls, fill):
 def largura(txt, font, ls): return sum(font.getlength(c) for c in txt) + ls * (len(txt) - 1)
 
 
-def camadas(W, H, tfrac, tcy, FD, topo='BREVEMENTE', linhas=LINHAS):
+def camadas(W, H, tfrac, tcy, FD, topo='BREVEMENTE', linhas=LINHAS, einfo=1):
     """Devolve as camadas de texto (RGBA, tamanho total) — partilhadas pelo post e pelo vídeo."""
     MF, SF = FD + '/Marcellus.ttf', FD + '/InstrumentSans500.ttf'
     f100 = ImageFont.truetype(MF, 100); w100 = largura('TERREA', f100, 12)
@@ -60,10 +60,10 @@ def camadas(W, H, tfrac, tcy, FD, topo='BREVEMENTE', linhas=LINHAS):
     B = ImageFont.truetype(SF, round(sz * 1.32)); bls = 0.30 * sz * 1.32
     brev = novo_l(); espacado(ImageDraw.Draw(brev), (W - largura(topo, B, bls)) / 2, base - capH - 0.30 * fs, topo, B, bls, TERRACOTA + (255,))
     # informação por baixo de ERMESINDE, no mesmo estilo (maiúsculas espaçadas)
-    isz = sz * 0.92; I = ImageFont.truetype(SF, round(isz)); ils = 0.24 * isz; y = sb + 0.42 * fs
+    isz = sz * 0.92 * einfo; I = ImageFont.truetype(SF, round(isz)); ils = 0.24 * isz; y = sb + 0.42 * fs * (1 + (einfo - 1) * .4)
     info = novo_l(); d = ImageDraw.Draw(info)
     for t in linhas:
-        t = t.upper(); espacado(d, (W - largura(t, I, ils)) / 2, y, t, I, ils, INK + (220,)); y += fs * 0.24
+        t = t.upper(); espacado(d, (W - largura(t, I, ils)) / 2, y, t, I, ils, INK + (220,)); y += fs * 0.24 * einfo
     return {'nome': nome, 'ermesinde': erm, 'brevemente': brev, 'info': info, 'k': k}
 
 
