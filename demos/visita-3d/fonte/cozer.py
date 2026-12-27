@@ -5,8 +5,10 @@ import sys, os, math, json, time, random; sys.path.insert(0, os.path.dirname(os.
 import bpy, bmesh, numpy as np; from mathutils import Vector, Matrix; from mathutils.bvhtree import BVHTree
 from PIL import Image, ImageDraw
 fase, W, S = sys.argv[1:4]; sc = None; K = 6.0          # K: irradiância máxima guardada (sRGB 8 bits)
+import importlib; cena = importlib.import_module(os.environ.get('CENA', 'cena')); Y = hasattr(cena, 'DIA')      # CENA=cena_y: fração Y; sem nada: fração J
 NAV = dict(x0=-.4, y0=.3, passo=.025, nx=0, ny=0)
 SONDAS = {'sala': (2.75, -4.7, 1.35), 'quarto': (5.25, -4.75, 1.35), 'is': (6.15, -1.75, 1.35)}
+if Y: SONDAS = cena.SONDAS
 def por_grupo():
     g = {}
     for o in bpy.data.objects:
@@ -20,6 +22,7 @@ def ciclos(am):
 
 def tapar():
     """envolvente opaca, só para o cálculo: as faces invisíveis foram apagadas e sem isto entrava luz do céu pelas juntas"""
+    if Y: return cena.tapar()
     bm = bmesh.new()
     caix = []                                                              # miolo dos perfis: sem ele o sol passava nas frestas entre aro e folha
     for a, b, m in ((2.17, 4.47, 3.17), (5.41, 7.21, 6.21)): caix += [(p, q, 7.815, 7.835, r, s) for p, q, r, s in ((a, a + .107, -.02, 2.19), (m - .087, m + .027, -.02, 2.19), (b - .052, b, -.02, 2.19), (a, m, 2.093, 2.19), (a, m, -.02, .107), (m, b, 2.148, 2.19), (m, b, -.02, .052))]
@@ -30,7 +33,6 @@ def tapar():
     me = bpy.data.meshes.new('tapa'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('tapa', me); bpy.context.scene.collection.objects.link(o)
 
 NOITE = '_n' if os.environ.get('NOITE') else ''
-import cena
 FOCOS = cena.FOCOS                       # focos do projeto de eletricidade
 def normais():
     """normais pesadas pela área: as faces planas ficam mesmo planas e só os bisels arredondam (reflexos e luz corretos)"""
@@ -40,6 +42,7 @@ def normais():
 def amanhecer(fora=False):
     """dia só com luz natural (sol e céu), exposto para o interior; só a instalação sanitária, sem janela, fica com a luz acesa"""
     sc = bpy.context.scene; sc.cycles.sample_clamp_indirect = 4
+    if Y: return cena.amanhecer(sc, fora)
     for o in bpy.data.objects:
         if o.type != 'LIGHT' or o.name.startswith('portal'): continue
         if o.data.type == 'SUN': o.data.energy *= 1 if fora else 2.6
@@ -65,19 +68,20 @@ def anoitecer(rua=False, candeeiros=True):
         o.data.type = 'SPOT'; l = bpy.data.lights[o.data.name]; l.spot_size, l.spot_blend = math.radians(150), .35; o.rotation_euler = (0, math.radians(14), 0); print('cabeceira para baixo', o.name)
     def nova(t, e, p, cor=(1, .86, .70), **k):
         l = bpy.data.lights.new('noite', t); l.energy = e; l.color = cor; [setattr(l, a, b) for a, b in k.items()]; o = bpy.data.objects.new('noite', l); sc.collection.objects.link(o); o.location = p; return o
-    if not rua:
+    if Y and not rua: cena.noturno(nova)
+    elif not rua:
         for x, y, e in FOCOS: nova('SPOT', e, (x / 100, -y / 100, 2.40 - .03), spot_size=math.radians(105), spot_blend=.75, shadow_soft_size=.035)
-    if not rua: nova('AREA', 9, (2.73, -1.0475, 1.592), shape='RECTANGLE', size=2.7, size_y=.02)          # fita de luz sob os móveis altos
-    if not rua:                                                                                            # apliques do projeto
+    if not rua and not Y: nova('AREA', 9, (2.73, -1.0475, 1.592), shape='RECTANGLE', size=2.7, size_y=.02)          # fita de luz sob os móveis altos
+    if not rua and not Y:                                                                                  # apliques do projeto
         for x, y, v in cena.PLP:
             f = lambda d: (x / 100 - d * (v == 'w'), -y / 100 + d * (v == 'n'), 1.75)
             nova('POINT', .28, f(.050), (1, .80, .58), shadow_soft_size=.012)                               # brilho no disco, à volta da esfera
             q = nova('AREA', 4.5, f(.056), shape='DISK', size=.33); q.rotation_euler = (0, math.pi / 2, 0) if v == 'w' else (math.pi / 2, 0, 0); q.visible_camera = False      # luz do disco para a passagem
         for x in cena.PLP_EXT:
             for s, e in ((1, 8), (-1, 22)): q = nova('SPOT', e, (x / 100, -cena.EXT / 100 - .045, 2.0 + s * .085), spot_size=math.radians(115), spot_blend=.8, shadow_soft_size=.03); q.rotation_euler = (math.pi * (s > 0), 0, 0)
-    if not rua: nova('POINT', 70, (2.29, -6.086, 1.875), shadow_soft_size=.03)                             # candeeiro de pé, dentro do refletor
+    if not rua and not Y: nova('POINT', 70, (2.29, -6.086, 1.875), shadow_soft_size=.03)                             # candeeiro de pé, dentro do refletor
     sc.cycles.sample_clamp_indirect = 2
-    for x in (-24, -8, 11, 27) if candeeiros else (): nova('POINT', 260, (x, -18.6, 5.2), (1, .66, .36), shadow_soft_size=.12)
+    for x in (-24, -8, 11, 27) if candeeiros else (): nova('POINT', 260, (x, -18.6, 5.2 - 5.75 * Y), (1, .66, .36), shadow_soft_size=.12)
     for m in bpy.data.materials:
         if m.name.split('@')[0] == 'luz' and m.use_nodes:
             for b in m.node_tree.nodes:
@@ -93,7 +97,7 @@ def anoitecer(rua=False, candeeiros=True):
 if fase == 'preparar':
     bpy.ops.wm.open_mainfile(filepath=f'{W}/r/cena.blend'); sc = bpy.context.scene; g = por_grupo(); os.makedirs(S, exist_ok=True)
     # 1. mapa de circulação: projeção da geometria entre 0,16 e 1,75 m
-    p = NAV['passo']; ox, oy = -2.6, -9.3; nx, ny = int(10.9 / p), int(9.0 / p); im = Image.new('L', (nx, ny), 0); d = ImageDraw.Draw(im)
+    p = NAV['passo']; ox, oy, lx, ly = cena.NAV if Y else (-2.6, -9.3, 10.9, 9.0); nx, ny = int(lx / p), int(ly / p); im = Image.new('L', (nx, ny), 0); d = ImageDraw.Draw(im)
     for k in ('casca', 'fixo', 'movel', 'fora', 'vidro'):
         for o in g[k]:
             if o.name.startswith(('tapete', 'caix')) and o.bound_box[6][2] < .2: continue
@@ -103,8 +107,8 @@ if fase == 'preparar':
                 if q[:, 2].max() < .16 or q[:, 2].min() > 1.75: continue
                 pts = [((x - ox) / p, (y - oy) / p) for x, y, _ in q]; d.polygon(pts, fill=1, outline=1)
     from scipy import ndimage as ndi
-    ocu = np.array(im); livre = ndi.distance_transform_edt(ocu == 0) * p > .17; ini = (int((3.7 - ox) / p), int((-5.4 - oy) / p)); lab, _ = ndi.label(livre); Image.fromarray((livre[::-1] * 200 + ocu[::-1] * 55).astype('uint8')).save(f'{W}/nav.png'); assert livre[ini[1], ini[0]]; livre = lab == lab[ini[1], ini[0]]
-    for n, (x, y) in {'sala': (3.7, -5.4), 'cozinha': (2.7, -2.0), 'is': (6.0, -1.7), 'quarto': (5.2, -5.0)}.items(): print(n, bool(livre[int((y - oy) / p), int((x - ox) / p)]))
+    ocu = np.array(im); livre = ndi.distance_transform_edt(ocu == 0) * p > .17; xi, yi = cena.INI if Y else (3.7, -5.4); ini = (int((xi - ox) / p), int((yi - oy) / p)); lab, _ = ndi.label(livre); Image.fromarray((livre[::-1] * 200 + ocu[::-1] * 55).astype('uint8')).save(f'{W}/nav.png'); assert livre[ini[1], ini[0]]; livre = lab == lab[ini[1], ini[0]]
+    for n, (x, y) in (cena.CHEGADAS if Y else {'sala': (3.7, -5.4), 'cozinha': (2.7, -2.0), 'is': (6.0, -1.7), 'quarto': (5.2, -5.0)}).items(): print(n, bool(livre[int((y - oy) / p), int((x - ox) / p)]))
     json.dump(dict(x0=ox, y0=oy, passo=p, nx=nx, ny=ny, linhas=[''.join('1' if v else '0' for v in l) for l in livre], ele=cena.eletrico()), open(f'{S}/circulacao.json', 'w')); Image.fromarray((livre[::-1] * 200 + ocu[::-1] * 55).astype('uint8')).save(f'{W}/nav.png')
     # 2. simplificar malhas densas
     for k in ('fixo', 'movel', 'fora'):
@@ -120,7 +124,7 @@ if fase == 'preparar':
             if o['mat'] in ('folha', 'vidro', 'veu'): continue
             b = len(vs); vs += [v.co.copy() for v in o.data.vertices]; fs += [[b + i for i in f.vertices] for f in o.data.polygons]
     bvh = BVHTree.FromPolygons(vs, fs); r = random.Random(1); yy, xx = np.nonzero(livre); cams = []
-    for i in r.sample(range(len(yy)), 260): cams.append(Vector((ox + xx[i] * p, oy + yy[i] * p, r.uniform(1.35, 1.75))))
+    for i in r.sample(range(len(yy)), 420 if Y else 260): cams.append(Vector((ox + xx[i] * p, oy + yy[i] * p, r.uniform(1.35, 1.75))))
     def ve(q, n):
         for c in cams:
             v = c - q; L = v.length; v /= L
@@ -129,7 +133,7 @@ if fase == 'preparar':
     tot = ap = 0
     for k in ('casca', 'fixo', 'movel', 'fora'):
         for o in g[k]:
-            if o['mat'] in ('folha', 'veu', 'cortina') or o.name.startswith(('arco', 'edredao', 'manta')): continue      # inteiros: o refletor não pode deixar passar luz e as dobras não podem abrir buracos
+            if o['mat'] in ('folha', 'veu', 'cortina') or o.name.startswith(('arco', 'edredao', 'manta', 'fundo')): continue      # inteiros: o refletor não pode deixar passar luz e as dobras não podem abrir buracos
             bm = bmesh.new(); bm.from_mesh(o.data); mortas = []
             for f in bm.faces:
                 a = f.calc_area(); tot += 1
@@ -147,7 +151,7 @@ if fase == 'preparar':
         for o in g[k]:
             if o not in L: bpy.data.objects.remove(o)
         for o in L:
-            c = sum((Vector(b) for b in o.bound_box), Vector()) / 8; s = 'fora' if k == 'fora' else 'is' if c.x > 4.8 and c.y > -2.12 else 'quarto' if c.x > 4.8 and c.y < -3.1 else 'sala'; m = o['mat']; n = f'{m}@{s}'
+            c = sum((Vector(b) for b in o.bound_box), Vector()) / 8; s = 'fora' if k == 'fora' else cena.interior(c.x * 100, -c.y * 100) if Y else 'is' if c.x > 4.8 and c.y > -2.12 else 'quarto' if c.x > 4.8 and c.y < -3.1 else 'sala'; m = o['mat']; n = f'{m}@{s}'
             mt = bpy.data.materials.get(n)
             if not mt: mt = bpy.data.materials[m].copy(); mt.name = n
             o.data = o.data.copy() if o.data.users > 1 else o.data
@@ -172,7 +176,6 @@ if fase == 'preparar':
             for f in me.polygons: q = u[list(f.loop_indices)]; x, y = q.T; a2 += abs(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1))) / 2
             print(k, 'uv', u.min(0), u.max(0), 'tri', tri(o), 'area m2', round(a3), 'ocupação', round(a2, 2), 'px/m @2048', round(2048 * (a2 / a3)**.5))
     normais(); bpy.ops.wm.save_as_mainfile(filepath=f'{W}/r/pronta.blend')
-    import cena
     ex = {'folha': {'side': 2}, 'lencol': {'side': 2}, 'manta': {'side': 2}, 'papel': {'side': 2}, 'cortina': {'side': 2}, 'veu': {'side': 2, 'transparent': True, 'opacity': .74, 'depthWrite': False}, 'estore': {'side': 2}, 'luz': {'emissive': [5, 4.2, 3.2]}, 'vidro': {'transparent': True, 'opacity': .07, 'depthWrite': False}}
     usados = {m.name.split('@')[0] for m in bpy.data.materials if '@' in m.name}; json.dump({n: [d[0], d[1], d[3], d[4], d[5], ex.get(n, {})] for n, d in cena.DEF.items() if n in usados}, open(f'{S}/materiais.json', 'w'))
     from pathlib import Path; Path(f'{S}/tex').mkdir(exist_ok=True)
@@ -202,7 +205,7 @@ elif fase == 'pano':
         for o in bpy.data.objects:
             if o.get('grupo', 'longe') != 'longe' or o.type == 'LIGHT' and o.data.type == 'AREA': o.hide_render = True
     else: tapar()
-    cam = bpy.data.objects.new('pc', bpy.data.cameras.new('pc')); sc.collection.objects.link(cam); sc.camera = cam; cam.location = (3.5, -8.4, 1.5) if v == 'fora' else SONDAS[v]; cam.rotation_euler = (math.pi / 2, 0, 0); cam.data.type = 'PANO'; cam.data.panorama_type = 'EQUIRECTANGULAR'; cam.data.clip_start = .02
+    cam = bpy.data.objects.new('pc', bpy.data.cameras.new('pc')); sc.collection.objects.link(cam); sc.camera = cam; cam.location = (cena.FORA if Y else (3.5, -8.4, 1.5)) if v == 'fora' else SONDAS[v]; cam.rotation_euler = (math.pi / 2, 0, 0); cam.data.type = 'PANO'; cam.data.panorama_type = 'EQUIRECTANGULAR'; cam.data.clip_start = .02
     sc.render.resolution_x, sc.render.resolution_y = res, res // 2; sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.filepath = f'{W}/r/pano_{v}.exr'; t = time.time(); bpy.ops.render.render(write_still=True); print(v, round(time.time() - t))
     im = bpy.data.images.load(f'{W}/r/pano_{v}.exr'); a = np.array(im.pixels[:]).reshape(res // 2, res, im.channels)[::-1, :, :3]; print(v, 'mediana', np.median(a), 'p99', np.percentile(a, 99)); a = np.roll(a, -res // 4, axis=1); grava_webp(srgb(a / K), 'pano_' + v + NOITE, 86)
 sys.stdout.flush(); os._exit(0)
