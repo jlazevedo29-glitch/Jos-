@@ -27,7 +27,7 @@ def tapar():
 
 if fase == 'preparar':
     bpy.ops.wm.open_mainfile(filepath=f'{W}/r/cena.blend'); sc = bpy.context.scene; g = por_grupo(); os.makedirs(S, exist_ok=True)
-    # 1. mapa de circulação: projeção da geometria entre 0,16 e 1,75 m (varanda incluída)
+    # 1. mapa de circulação: projeção da geometria entre 0,16 e 1,75 m
     p = NAV['passo']; ox, oy = -2.6, -9.3; nx, ny = int(10.9 / p), int(9.0 / p); im = Image.new('L', (nx, ny), 0); d = ImageDraw.Draw(im)
     for k in ('casca', 'fixo', 'movel', 'fora', 'vidro'):
         for o in g[k]:
@@ -39,7 +39,7 @@ if fase == 'preparar':
                 pts = [((x - ox) / p, (y - oy) / p) for x, y, _ in q]; d.polygon(pts, fill=1, outline=1)
     from scipy import ndimage as ndi
     ocu = np.array(im); livre = ndi.distance_transform_edt(ocu == 0) * p > .17; ini = (int((3.7 - ox) / p), int((-5.4 - oy) / p)); lab, _ = ndi.label(livre); Image.fromarray((livre[::-1] * 200 + ocu[::-1] * 55).astype('uint8')).save(f'{W}/nav.png'); assert livre[ini[1], ini[0]]; livre = lab == lab[ini[1], ini[0]]
-    for n, (x, y) in {'sala': (3.7, -5.4), 'cozinha': (2.7, -2.0), 'is': (6.0, -1.7), 'quarto': (5.2, -5.0), 'varanda': (3.6, -8.4)}.items(): print(n, bool(livre[int((y - oy) / p), int((x - ox) / p)]))
+    for n, (x, y) in {'sala': (3.7, -5.4), 'cozinha': (2.7, -2.0), 'is': (6.0, -1.7), 'quarto': (5.2, -5.0)}.items(): print(n, bool(livre[int((y - oy) / p), int((x - ox) / p)]))
     json.dump(dict(x0=ox, y0=oy, passo=p, nx=nx, ny=ny, linhas=[''.join('1' if v else '0' for v in l) for l in livre]), open(f'{S}/circulacao.json', 'w')); Image.fromarray((livre[::-1] * 200 + ocu[::-1] * 55).astype('uint8')).save(f'{W}/nav.png')
     # 2. simplificar malhas densas
     for k in ('fixo', 'movel', 'fora'):

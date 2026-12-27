@@ -170,6 +170,7 @@ def uv_metros(o):
             uv.data[l].uv = ((u + des) / ex, (v + des * 1.7) / ey)
 
 # ---------------------------------------------------------------- arquitetura
+PE = 1.00   # peitoril dos vãos do piso 1: VE 11 com 1,20 m de altura, padieira a 2,20 m (mapa de quantidades 1.12.2.1.5)
 def arquitetura():
     G[0] = 'casca'; P = 'parede'
     def parede(x0, x1, y0, y1, z0=-.01, z1=H + .01, m=P): return caixa('parede', x0, x1, y0, y1, z0, z1, m)
@@ -181,7 +182,7 @@ def arquitetura():
     parede(584.4, 598, 218, 307.5); parede(598, 776, 243.5, 261)
     parede(484, 489, 307.5, 320); parede(580, 598, 307.5, 320); parede(489, 580, 307.5, 320, 2.12)
     for a, b in ((75.7, 217), (484, 541), (720, 776)): parede(a, b, 754, 790)                   # fachada
-    parede(445.6, 471.3, 776, 790); parede(217, 445.6, 772, 790, 2.22); parede(541, 720, 772, 790, 2.22)
+    parede(445.6, 471.3, 776, 790); parede(217, 445.6, 772, 790, 2.22); parede(541, 720, 772, 790, 2.22); parede(217, 445.6, 772, 790, -.01, PE); parede(541, 720, 772, 790, -.01, PE)
     caixa('teto', 45, 806, 46, 790, H, H + .12, 'teto')
     caixa('soalho', 45, 477, 46, 790, -.1, 0, 'soalho'); caixa('soalho', 477, 598, 202, 313, -.1, 0, 'soalho'); caixa('soalho', 477, 806, 313, 790, -.1, 0, 'soalho'); caixa('flow', 484, 806, 46, 202, -.1, 0, 'specks'); caixa('flow', 598, 776, 202, 243.5, -.1, 0, 'specks')
     # revestimento cerâmico da IS (Specks), 1 cm à frente da parede
@@ -215,18 +216,18 @@ def arquitetura():
         y0, y1 = 779.5, 787; a = 5.5
         def q(xa, xb, za, zb, y, l, n='caix'):
             caixa(n, xa, xa + l, *y, za, zb, 'bronze', .003, 1); caixa(n, xb - l, xb, *y, za, zb, 'bronze', .003, 1); caixa(n, xa + l, xb - l, *y, za, za + l / 100, 'bronze', .003, 1); caixa(n, xa + l, xb - l, *y, zb - l / 100, zb, 'bronze', .003, 1)
-        q(x0, x1, 0, 2.22, (y0, y1), a); caixa('caix', xm - 3, xm + 3, y0, y1, .055, 2.165, 'bronze', .003, 1); G[0] = 'vidro'; caixa('vidro', x0 + a, xm - 3, 783, 784, .055, 2.165, 'vidro'); G[0] = 'fixo'; ini = {k: len(GRUPOS[k]) for k in ini}
-        q(xm + 1.5, x1 - 3.5, .035, 2.185, (y0 - 2, y1 - 2), 7.5)
-        G[0] = 'vidro'; caixa('vidro', xm + 9, x1 - 11, 781, 782, .11, 2.11, 'vidro'); G[0] = 'fixo'
-        c = Vector(((xm + 5.2) / 100, -7.775, 1.05)); n = Vector((0, 1, 0))
-        caixa('esc', xm + 3.7, xm + 6.7, 776.7, 777.6, .985, 1.115, 'inox', .003, 2); tubo('puxj', [c, c + n * .04, c + n * .05 + Vector((0, 0, -.02)), c + n * .05 + Vector((0, 0, -.13))], .009, 'inox')
+        q(x0, x1, PE, 2.22, (y0, y1), a); caixa('peit', x0, x1, 770.6, 779.5, PE, PE + .015, 'lacado', .002, 1); caixa('rodape', x0, x1, 770.8, 772, 0, .07, 'lacado', .002, 1); caixa('caix', xm - 3, xm + 3, y0, y1, PE + .055, 2.165, 'bronze', .003, 1); G[0] = 'vidro'; caixa('vidro', x0 + a, xm - 3, 783, 784, PE + .055, 2.165, 'vidro'); G[0] = 'fixo'; ini = {k: len(GRUPOS[k]) for k in ini}
+        q(xm + 1.5, x1 - 3.5, PE + .035, 2.185, (y0 - 2, y1 - 2), 7.5)
+        G[0] = 'vidro'; caixa('vidro', xm + 9, x1 - 11, 781, 782, PE + .11, 2.11, 'vidro'); G[0] = 'fixo'
+        c = Vector(((xm + 5.2) / 100, -7.775, PE + .60)); n = Vector((0, 1, 0))
+        caixa('esc', xm + 3.7, xm + 6.7, 776.7, 777.6, PE + .535, PE + .665, 'inox', .003, 2); tubo('puxj', [c, c + n * .04, c + n * .05 + Vector((0, 0, -.02)), c + n * .05 + Vector((0, 0, -.13))], .009, 'inox')
         if aberta:
             px, py = (x1 - 4) / 100, -(y0 - 2) / 100; M = Matrix.Translation((px, py, 0)) @ Matrix.Rotation(math.radians(-88), 4, 'Z') @ Matrix.Translation((-px, -py, 0))
             for k in ini:
                 for o in GRUPOS[k][ini[k]:]: o.data.transform(M)
         # estore de rolo bege com guias embutidas, 28 cm descido
         xf, d = (x1 - 12 if aberta else x1), .27; caixa('estcx', x0, xf, 768.5, 776.5, 2.13, 2.219, 'lacado', .003, 1); caixa('estore', x0 + 2, xf - 2, 773.2, 773.35, 1.86 + d, 2.14, 'estore'); caixa('estb', x0 + 2, xf - 2, 772.6, 774, 1.84 + d, 1.862 + d, 'lacado', .004, 2)
-    vao(217, 445.6, 342, True); vao(541, 720, 613)
+    vao(217, 445.6, 342); vao(541, 720, 613)
     # focos
     for x, y in ((180, 150), (370, 150), (150, 330), (535, 262), (530, 140), (650, 140), (730, 150)):
         torno('foco', x, y, [(.001, H - .012), (.034, H - .012), (.036, H - .002), (.046, H - .003), (.048, H + .001)], 'branco', 32); torno('focol', x, y, [(.001, H - .0125), (.032, H - .0125)], 'luz', 24)
@@ -489,28 +490,27 @@ def tapavista(x, y0=791.5, y1=892, z0=.02, z1=2.15, tubo=.04, esp=.003):
     novo('tapachapa', bm, 'bronze')
 
 def exterior():
-    G[0] = 'fora'; x0, x1 = -250, 1100; y0, y1 = 790, 905
-    caixa('laje', x0, x1, y0, y1, -.30, -.03, 'betao'); caixa('lajes', x0, x1, y0, y1 + 8, 2.70, 3.0, 'betao')
+    """piso 1, frente de rua (planta do piso 01): floreira com muro diante das frações J e K; não há varanda nem tapa-vistas neste piso"""
+    G[0] = 'fora'; x0, x1 = -250, 1500; e0, e1 = 196, 1398                  # e0..e1: extremos da floreira
+    caixa('lajes', x0, x1, 790, 913, 2.70, 3.0, 'betao')                    # varanda do piso 2
     for a, b in ((x0, 217), (445.6, 541), (720, x1)): caixa('fach', a, b, 790, 791, -.03, 2.70, 'betao')
-    for a, b in ((217, 445.6), (541, 720)): caixa('fach', a, b, 790, 791, 2.22, 2.70, 'betao')
-    for x in (-190, 40, 330 + 160, 806, 1040): caixa('pilar', x - 7.5, x + 7.5, 882, 898, -.03, 2.70, 'betao', .004, 1)
-    caixa('guarda', x0, x1, 893, 897, 1.05, 1.08, 'bronze'); caixa('guarda', x0, x1, 894, 896, .06, .085, 'bronze')
-    bm = bmesh.new()
-    for i in range(int((x1 - x0) / 11)):
-        r = bmesh.ops.create_cube(bm, size=1); 
-        for v in r['verts']: v.co = Vector((x0 / 100 + .11 * i + v.co.x * .02, -8.95 + v.co.y * .02, .565 + v.co.z * .97))
-    novo('balaustres', bm, 'bronze')
-    for x in (60, 791): tapavista(x)                                        # limites da fração: patamar de entrada e fração K
-    for x, e in ((520, .8), (150, 1.0)):                                    # vasos na varanda
-        torno('vasov', x, 858, [(.001, -.03), (.13 * e, -.03), (.19 * e, .30 * e), (.175 * e, .30 * e), (.001, .27 * e)], 'terracota', 40); folhas('plv', (x / 100, -8.58, .40 * e), 380, .30 * e, .55 * e, .085)
+    for a, b in ((217, 445.6), (541, 720)):
+        caixa('fach', a, b, 790, 791, 2.22, 2.70, 'betao'); caixa('fach', a, b, 790, 791, -.03, PE, 'betao'); caixa('peitext', a, b, 787, 793, PE, PE + .012, 'bronze')
+    caixa('muro', e0, e1, 881, 901, -.3, .96, 'betao', .004, 1)
+    for a in (e0, e1 - 20): caixa('muro', a, a + 20, 791, 881, -.3, 2.70, 'betao')
+    caixa('solo', e0 + 20, e1 - 20, 791, 881, .5, .84, 'relva')
+    for x in (501, 803, 1105): caixa('pilar', x - 7.5, x + 7.5, 866, 881, .84, 2.70, 'bronze', .003, 1)
+    r = random.Random(8); x = 236
+    while x < 1010:                                                         # vegetação baixa, ilustrativa
+        e = r.uniform(.75, 1.15); folhas('plv', (x / 100, -r.uniform(8.30, 8.62), .90), int(330 * e), .34 * e, .34 * e, .10); x += r.uniform(38, 62)
 
 def envolvente():
     """casas, árvores e colinas ilustrativas a sul: servem de vista e devolvem luz para dentro"""
-    G[0] = 'longe'; r = random.Random(3); Z = -3.9
+    G[0] = 'longe'; r = random.Random(3); Z = -.15
     def bloco(n, x, y, z0, l, p, a, m, ang=0):
         o = caixa(n, -l * 50, l * 50, -p * 50, p * 50, z0, z0 + a, m); o.data.transform(Matrix.Translation((x, y, 0)) @ Matrix.Rotation(ang, 4, 'Z')); return o
-    bloco('chao', 0, -200, Z - .5, 700, 500, .5, 'relva'); bloco('rua', 0, -19, Z - .1, 400, 6.5, .12, 'asfalto'); 
-    for y in (-14.8, -23.2): bloco('passeio', 0, y, Z - .1, 400, 1.8, .22, 'betao')
+    bloco('chao', 0, -200, Z - .5, 700, 500, .5, 'relva'); bloco('rua', 0, -15, Z - .1, 400, 6.6, .12, 'asfalto')
+    for y, p in ((-10.35, 2.66), (-19.2, 1.8)): bloco('passeio', 0, y, Z - .1, 400, p, .22, 'betao')
     def casa(x, y, l, p, a, ang, m):
         T = Matrix.Translation((x, y, Z)) @ Matrix.Rotation(ang, 4, 'Z'); bloco('casa', x, y, Z, l, p, a, m, ang)
         bm = bmesh.new(); b = .4; h = p * .21; v = [bm.verts.new(T @ Vector(q)) for q in ((-l/2-b,-p/2-b,a),(l/2+b,-p/2-b,a),(l/2+b,p/2+b,a),(-l/2-b,p/2+b,a),(-l/2+p*.3,0,a+h),(l/2-p*.3,0,a+h))]
@@ -535,7 +535,7 @@ def envolvente():
     for i in range(110):
         o = base[i] if i < 3 else base[i % 3].copy()
         if i >= 3: bpy.context.collection.objects.link(o); GRUPOS['longe'].append(o)
-        y = -14.8 if i < 12 else -27.5 - (i - 12) * 1.25 - r.uniform(0, 4); x = (i - 6) * 8.5 + r.uniform(-1.5, 1.5) if i < 12 else r.uniform(-90, 90); s = r.uniform(.55, .8) if i < 12 else r.uniform(.8, 1.5)
+        y = -19.2 if i < 12 else -27.5 - (i - 12) * 1.25 - r.uniform(0, 4); x = (i - 6) * 8.5 + r.uniform(-1.5, 1.5) if i < 12 else r.uniform(-90, 90); s = r.uniform(.55, .8) if i < 12 else r.uniform(.8, 1.5)
         o.location = (x, y, Z); o.scale = (s, s, s * r.uniform(.9, 1.15)); o.rotation_euler = (0, 0, r.uniform(0, 6))
     for k, (y, h) in enumerate(((-260, 13), (-380, 24))):
         bm = bmesh.new(); a = []
@@ -566,7 +566,7 @@ def luz(cena, sol=(23, 232), fundo=None):
     l = bpy.data.lights.new('sol', 'SUN'); l.energy = 9.0; l.angle = math.radians(.9); l.color = (1, .86, .69); o = bpy.data.objects.new('sol', l); cena.collection.objects.link(o)
     a, e = math.radians(sol[1]), math.radians(sol[0]); d = Vector((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e))); o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
     for x0, x1 in ((2.17, 4.456), (5.41, 7.20)):
-        p = bpy.data.lights.new('portal', 'AREA'); p.shape = 'RECTANGLE'; p.size = x1 - x0; p.size_y = 2.2; p.cycles.is_portal = True; q = bpy.data.objects.new('portal', p); cena.collection.objects.link(q); q.location = ((x0 + x1) / 2, -7.93, 1.1); q.rotation_euler = (math.radians(-90), 0, 0)
+        p = bpy.data.lights.new('portal', 'AREA'); p.shape = 'RECTANGLE'; p.size = x1 - x0; p.size_y = 2.2 - PE; p.cycles.is_portal = True; q = bpy.data.objects.new('portal', p); cena.collection.objects.link(q); q.location = ((x0 + x1) / 2, -7.93, (PE + 2.2) / 2); q.rotation_euler = (math.radians(-90), 0, 0)
     # luz da IS e reforço quente da cozinha (sem janela)
     for x, y, en, t in ((5.75, -1.45, 11, 1.1), (7.2, -1.6, 4, .5), (5.35, -2.62, 4, .3), (2.7, -1.75, 16, 1.4), (6.0, -4.0, 10, .6), (2.6, -4.4, 14, 1.6), (5.9, -5.9, 10, 1.4)):
         p = bpy.data.lights.new('teto', 'AREA'); p.energy = en; p.size = t; p.color = (1, .92, .83); q = bpy.data.objects.new('teto', p); cena.collection.objects.link(q); q.location = (x, y, H - .02)
