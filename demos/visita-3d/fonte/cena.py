@@ -234,15 +234,15 @@ def arquitetura():
 FOCOS = ((543, 381, 28), (660, 381, 28), (536, 161, 20), (636, 161, 20))                # L1 quarto (g), L2 IS (f): x, y, W
 PLP = ((471.3, 382, 'w'), (584.4, 262, 'w'), (187.8, 754, 'n'))                         # apliques a, a, c
 PLP_EXT = (496, 752)                                                                    # apliques i, na fachada da varanda
-PLT = (305.4, 611.9)                                                                    # ponto de teto d
+# o ponto de teto d, na zona de estar (305.4, 611.9), fica por equipar: é só previsão para os proprietários e não faz parte do conceito (decisão do cliente)
 _c = 'Posição do projeto de eletricidade. Modelo e altura ilustrativos.'
 _I, _E, _T = 'Interruptor', 'Comando de estore', 'Tomada'
 # (tipo, x, y, z, vira a, título, texto)
 APARELHOS = (
     ('i2', 75.7, 147, 1.10, 'e', _I, 'Comutador de escada duplo: candeeiro da mesa e apliques da sala.'),
-    ('i2', 75.7, 451, 1.10, 'e', _I, 'Comutador de escada duplo: candeeiro da mesa e apliques da sala.'), ('i2', 75.7, 458.1, 1.10, 'e', _I, 'Comutador de escada duplo: luz de teto e aplique da zona de estar.'),
+    ('i2', 75.7, 451, 1.10, 'e', _I, 'Comutador de escada duplo: candeeiro da mesa e apliques da sala.'), ('i2', 75.7, 458.1, 1.10, 'e', _I, 'Comutador de escada duplo: aplique da zona de estar e ponto de teto, deixado por equipar.'),
     ('t', 75.7, 465, .30, 'e', _T, 'Tomada Schuko com alvéolos protegidos.'),
-    ('i2', 471.3, 460.6, 1.10, 'w', _I, 'Comutador de escada duplo: luz de teto e aplique da zona de estar.'), ('i1', 471.3, 765, 1.10, 'w', _I, 'Comutador de escada: luzes da varanda.'),
+    ('i2', 471.3, 460.6, 1.10, 'w', _I, 'Comutador de escada duplo: aplique da zona de estar e ponto de teto, deixado por equipar.'), ('i1', 471.3, 765, 1.10, 'w', _I, 'Comutador de escada: luzes da varanda.'),
     ('e', 471.3, 388.5, 1.10, 'w', _E, 'Comando local do estore da sala.'),
     *(('t', 471.3, 608 + k * 7.1, .30, 'w', _T, 'Conjunto de três tomadas Schuko, para a televisão.') for k in (-1, 0, 1)),
     ('i1', 147, 77.7, 1.10, 's', _I, 'Interruptor simples: luz da bancada.'), *(('t', 165 + k * 7.1, 77.7, 1.10, 's', _T, 'Conjunto de duas tomadas Schuko na bancada, IP21.') for k in (-.5, .5)),
@@ -262,7 +262,7 @@ def eletrico():
     for x, y, _ in FOCOS: l(x, y, 2.40, .075, 'Foco de teto', 'Foco encastrado no teto falso.')
     for x, y, v in PLP: l(x - 4 * (v == 'w'), y - 4 * (v == 'n'), 1.75, .13, 'Aplique', 'Ponto de luz de parede, com luz para cima e para baixo.')
     for x in PLP_EXT: l(x, EXT + 4, 2.0, .15, 'Aplique da varanda', 'Ponto de luz de parede exterior.')
-    l(*PLT, 2.36, .26, 'Luz de teto', 'Ponto de luz de teto da zona de estar.'); l(358, 377, 1.80, .40, 'Candeeiro da mesa', 'Ponto de luz de teto sobre a mesa de refeições.')
+    l(358, 377, 1.80, .40, 'Candeeiro da mesa', 'Ponto de luz de teto sobre a mesa de refeições.')
     for y in (530, 712): l(760, y, 1.40, .20, 'Aplique de cabeceira', 'Ponto de luz de parede.')
     l(575, 82, 2.10, .32, 'Aplique do espelho', 'Ponto de luz de parede sobre o espelho.')
     for x, y, v, n in UIS:
@@ -319,7 +319,6 @@ def eletricidade():
         for o in g[n0:]: o.data.transform(M)
     for x, y, v in PLP: caixilho('plp', x, y, 1.75, v, 5.5, 8, .065, 'branco')
     for x, y, v, _ in UIS: maquina(x, y, v)
-    x, y = PLT; torno('plafb', x, y, [(.19, H + .001), (.19, H - .012), (.001, H - .012)], 'branco', 64); torno('plaf', x, y, [(.19, H - .012), (.212, H - .02), (.218, H - .045), (.21, H - .068), (.17, H - .080), (.001, H - .084)], 'papel', 72)
     G[0] = 'fora'
     for x in PLP_EXT: caixilho('plp', x, EXT, 2.0, 's', 5, 8, .08, 'bronze')
     G[0] = 'fixo'

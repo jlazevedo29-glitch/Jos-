@@ -66,13 +66,12 @@ def anoitecer(rua=False, candeeiros=True):
     if not rua:
         for x, y, e in FOCOS: nova('SPOT', e, (x / 100, -y / 100, 2.40 - .03), spot_size=math.radians(105), spot_blend=.75, shadow_soft_size=.035)
     if not rua: nova('AREA', 9, (2.73, -1.0475, 1.592), shape='RECTANGLE', size=2.7, size_y=.02)          # fita de luz sob os móveis altos
-    if not rua:                                                                                            # apliques e luz de teto do projeto
+    if not rua:                                                                                            # apliques do projeto
         for x, y, v in cena.PLP:
             p = (x / 100 - .04 * (v == 'w'), -y / 100 + .04 * (v == 'n'))
             for s in (1, -1): q = nova('SPOT', 11, (*p, 1.75 + s * .07), spot_size=math.radians(110), spot_blend=.8, shadow_soft_size=.03); q.rotation_euler = (math.pi * (s > 0), 0, 0)
         for x in cena.PLP_EXT:
             for s, e in ((1, 8), (-1, 22)): q = nova('SPOT', e, (x / 100, -cena.EXT / 100 - .045, 2.0 + s * .085), spot_size=math.radians(115), spot_blend=.8, shadow_soft_size=.03); q.rotation_euler = (math.pi * (s > 0), 0, 0)
-        nova('POINT', 42, (cena.PLT[0] / 100, -cena.PLT[1] / 100, 2.352), shadow_soft_size=.02)
     if not rua: nova('POINT', 70, (2.29, -6.086, 1.875), shadow_soft_size=.03)                             # candeeiro de pé, dentro do refletor
     sc.cycles.sample_clamp_indirect = 2
     for x in (-24, -8, 11, 27) if candeeiros else (): nova('POINT', 260, (x, -18.6, 5.2), (1, .66, .36), shadow_soft_size=.12)
