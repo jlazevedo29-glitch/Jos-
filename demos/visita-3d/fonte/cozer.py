@@ -61,6 +61,8 @@ def anoitecer(rua=False, candeeiros=True):
         if o.type != 'LIGHT': continue
         if o.data.type == 'SUN' or o.name.startswith(('teto', 'portal')): o.hide_render = True
         elif o.name.startswith('ponto'): o.data.color = (1, .85, .68); z = o.location.z; o.data.energy, o.data.shadow_soft_size = (15, .03) if z < 1.5 else (46, .15) if z < 2 else (7, .05)
+    for o in [o for o in bpy.data.objects if o.name.startswith('ponto') and o.location.z < 1.5]:           # cabeceira: o cone é aberto em cima, por isso a luz só sai para baixo
+        o.data.type = 'SPOT'; l = bpy.data.lights[o.data.name]; l.spot_size, l.spot_blend = math.radians(150), .35; o.rotation_euler = (0, math.radians(14), 0); print('cabeceira para baixo', o.name)
     def nova(t, e, p, cor=(1, .86, .70), **k):
         l = bpy.data.lights.new('noite', t); l.energy = e; l.color = cor; [setattr(l, a, b) for a, b in k.items()]; o = bpy.data.objects.new('noite', l); sc.collection.objects.link(o); o.location = p; return o
     if not rua:
