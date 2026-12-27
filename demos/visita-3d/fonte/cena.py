@@ -12,6 +12,7 @@ random.seed(5); RN = np.random.default_rng(5)
 # ---------------------------------------------------------------- materiais: nome -> (cor, textura, m por repetição, rugosidade, metal, normal)
 DEF = {
  'parede':   ((.86,.81,.735), None, 1, .85, 0, None), 'teto': ((.88,.85,.80), None, 1, .9, 0, None),
+ 'greige':   ((.604,.558,.485), None, 1, .5, 0, None),      # lacado mate bege/greige: armários da cozinha e roupeiros (amostra do cliente)
  'lacado':   ((.86,.81,.735), None, 1, .38, 0, None), 'soalho': (None,'soalho',(1.84,3.66),.42,0,'soalho_n'),
  'carvalho': (None,'carvalho',(.9,1.4),.48,0,None), 'branco': ((.84,.83,.80),None,1,.42,0,None),
  'pedra':  (None,'pedra',(1.6,1.6),.62,0,None), 'estremoz': (None,'estremoz',(1.2,1.2),.45,0,None),
@@ -245,11 +246,11 @@ def frentes(x0, x1, y, z0, z1, cortes, m, veio=0, esp=2.1, folga=.15, lado='s'):
 def cozinha():
     G[0] = 'fixo'
     # corpos
-    caixa('corpo', 75.7, 134.8, 76.5, 133.4, .1, 2.392, 'branco'); caixa('corpo', 411.7, 471.3, 76.5, 133.4, .1, 2.392, 'branco'); caixa('corpo', 135, 411.5, 76.5, 132.5, .1, .868, 'junta')
-    caixa('rodacoz', 75.7, 471.3, 76.5, 128, 0, .1, 'branco')
+    caixa('corpo', 75.7, 134.8, 76.5, 133.4, .1, 2.392, 'greige'); caixa('corpo', 411.7, 471.3, 76.5, 133.4, .1, 2.392, 'greige'); caixa('corpo', 135, 411.5, 76.5, 132.5, .1, .868, 'junta')
+    caixa('rodacoz', 75.7, 471.3, 76.5, 128, 0, .1, 'greige')
     # colunas brancas (frigorífico à esquerda, despensa à direita)
     for a, b, px in ((75.7, 135, 129), (411.5, 471.3, 417.5)):
-        frentes(a, b, 135.4, .1, .88, [], 'branco'); frentes(a, b, 135.4, .88, 2.392, [], 'branco')
+        frentes(a, b, 135.4, .1, .88, [], 'greige'); frentes(a, b, 135.4, .88, 2.392, [], 'greige')
         for z in (.80, .97): puxador(px, 135.4, z, 0, 1)
     # módulos inferiores em carvalho: 45 (máq. loiça), 60 (forno), 60, 60, resto
     cort = [186, 246, 306, 366]; xs = [135, *cort, 411.5]
@@ -272,22 +273,22 @@ def cozinha():
     x, y = 3.37, -.815; cil('tor', 337, 81.5, .888, .90, .026, 'cromado', bisel=.003); tubo('tor', [(x, y, .89), (x, y, 1.12), (x, y, 1.27), (x, y - .05, 1.315), (x, y - .13, 1.315), (x, y - .185, 1.27), (x, y - .19, 1.17)], .0115, 'cromado', res=16); tubo('tor', [(x + .02, y, .955), (x + .075, y, .985)], .007, 'cromado', suave=False)
     caixa('placa', 187, 245, 81, 132, .888, .8925, 'preto', .002, 2)
     # módulos superiores brancos, com exaustor telescópico sobre a placa
-    caixa('corpos', 135, 411.5, 76.5, 109.5, 1.60, 2.392, 'branco'); frentes(135, 411.5, 111.5, 1.60, 2.392, cort, 'branco')
+    caixa('corpos', 135, 411.5, 76.5, 109.5, 1.60, 2.392, 'greige'); frentes(135, 411.5, 111.5, 1.60, 2.392, cort, 'greige')
     for x in (180, 252, 360, 372): puxador(x, 111.5, 1.665, 0, 1)
     caixa('exaustor', 186.5, 245.5, 79, 114, 1.572, 1.60, 'inox', .002, 1)
     caixa('led', 137, 409, 104, 105.5, 1.594, 1.5995, 'luz')
 def roupeiros():
     G[0] = 'fixo'
     # entrada/sala (planta: x 75,7–135; y 271–424)
-    caixa('roup', 75.7, 133.1, 277.7, 423.8, 0, 2.392, 'lacado')
+    caixa('roup', 75.7, 133.1, 277.7, 423.8, 0, 2.392, 'greige')
     for a, b in ((277.5, 322), (322, 373), (373, 424)):
-        caixa('frente', 133, 135, a + .15, b - .15, .07, 2.390, 'lacado', .0015, 1)
+        caixa('frente', 133, 135, a + .15, b - .15, .07, 2.390, 'greige', .0015, 1)
     for y in (317, 368, 378): puxador(135, y, 1.05, 1, 0, 'inox')
     
     # quarto: roupeiro norte + roupeiro nascente (em L)
-    caixa('roup', 598, 776, 261, 318, 0, 2.392, 'lacado'); frentes(598, 716.6, 320, .07, 2.390, [657], 'lacado'); puxador(652, 320, 1.05, 0, 1, 'inox'); puxador(662, 320, 1.05, 0, 1, 'inox')
-    caixa('roup', 718.5, 776, 318, 438.8, 0, 2.392, 'lacado')
-    for a, b in ((320, 379.5), (379.5, 439)): caixa('frente', 716.6, 718.6, a + .15, b - .15, .07, 2.390, 'lacado', .0015, 1)
+    caixa('roup', 598, 776, 261, 318, 0, 2.392, 'greige'); frentes(598, 716.6, 320, .07, 2.390, [657], 'greige'); puxador(652, 320, 1.05, 0, 1, 'inox'); puxador(662, 320, 1.05, 0, 1, 'inox')
+    caixa('roup', 718.5, 776, 318, 438.8, 0, 2.392, 'greige')
+    for a, b in ((320, 379.5), (379.5, 439)): caixa('frente', 716.6, 718.6, a + .15, b - .15, .07, 2.390, 'greige', .0015, 1)
     for y in (374.5, 384.5): puxador(716.6, y, 1.05, -1, 0, 'inox')
     
 def sanitaria():

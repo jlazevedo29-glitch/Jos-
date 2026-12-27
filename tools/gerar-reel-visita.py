@@ -13,12 +13,12 @@ spec = importlib.util.spec_from_file_location('post', os.path.join(aqui, 'gerar-
 W, H, FPS, INK, CREME, ACC = 1080, 1920, 24, (59, 23, 8), (255, 246, 232), (168, 97, 63)
 ease = lambda x: (lambda t: t * t * (3 - 2 * t))(max(0, min(1, x)))
 # plano, segundos, fusão com o anterior (s), texto, cor, toque (segundo, x, y)
-REEL = [('entrada', 3.2, 0, ('Entre.', 'A casa ainda não existe.'), INK, None), ('sala', 3.4, .3, ('Ande por', 'cada divisão'), INK, None),
-        ('cozinha', 3.4, .3, ('Toque e veja', 'os acabamentos'), INK, (1.0, .5, .5)), ('dia', 2.4, .3, ('De dia', ''), INK, (1.65, .5, .697)),
-        ('noite', 3.0, .6, ('De dia', 'e de noite'), CREME, None), ('quarto', 2.2, .3, None, CREME, None), ('fecho', 3.4, .5, ('VISITA VIRTUAL', ('T1 em 3D', 'Link na bio')), INK, None)]
-STORY = [('entrada', 3.2, 0, ('Entre.', 'A casa ainda não existe.'), INK, None), ('dia', 2.4, .3, ('De dia', ''), INK, (1.65, .5, .697)), ('noite', 3.0, .6, ('De dia', 'e de noite'), CREME, None),
-         ('fecho', 5.0, .5, ('VISITA VIRTUAL', ('T1 em 3D', 'Toque no link')), INK, None)]
-FN = ImageFont.truetype(FONTES + '/InstrumentSans-Medium.ttf', 28)
+REEL = [('entrada', 2.6, 0, ('Entre.', 'A casa ainda não existe.'), INK, None), ('sala', 2.6, .3, ('Ande por', 'cada divisão'), INK, None), ('quartodia', 2.0, .3, None, INK, None),
+        ('cozinha', 2.9, .3, ('Toque e veja', 'os acabamentos'), INK, (.9, .6, .79)), ('is', 1.8, .3, None, INK, None), ('dia', 2.0, .3, ('De dia', ''), INK, (1.25, .5, .697)),
+        ('noite', 3.0, .6, ('De dia', 'e de noite'), CREME, None), ('fecho', 3.0, .4, ('VISITA VIRTUAL', ('T1 em 3D', 'Link na bio')), INK, None)]
+STORY = [('entrada', 2.6, 0, ('Entre.', 'A casa ainda não existe.'), INK, None), ('quartodia', 2.0, .3, None, INK, None), ('dia', 2.0, .3, ('De dia', ''), INK, (1.25, .5, .697)), ('noite', 3.0, .6, ('De dia', 'e de noite'), CREME, None),
+         ('fecho', 4.5, .4, ('VISITA VIRTUAL', ('T1 em 3D', 'Toque no link')), INK, None)]
+
 
 
 def texto(linhas, cor):
@@ -28,15 +28,6 @@ def texto(linhas, cor):
     for i, t in enumerate(linhas):
         for D, c in ((som, halo + (190,)), (L, cor + (255,))): ImageDraw.Draw(D).text((W / 2, 130 + i * 112), t, font=F, fill=c, anchor='ms')
     s = som.filter(ImageFilter.GaussianBlur(26)); s.alpha_composite(L); return s
-
-
-def nota():
-    L = Image.new('RGBA', (W, 80), (0, 0, 0, 0)); t = 'Imagens ilustrativas · Fração J, T1'
-    ImageDraw.Draw(L).text((W / 2, 50), t, font=FN, fill=(40, 22, 10, 255), anchor='ms'); L = L.filter(ImageFilter.GaussianBlur(5)); L.alpha_composite(L.copy()); L.alpha_composite(L.copy())
-    ImageDraw.Draw(L).text((W / 2, 50), t, font=FN, fill=(255, 250, 242, 255), anchor='ms'); return L
-
-
-NOTA = nota()
 
 
 def alfa(L, a):
@@ -65,10 +56,9 @@ def gerar(planos, origem, saida, nome, ED):
             img = fundo.copy()
             for c, at in (('nome', .15), ('ermesinde', .5), ('brevemente', .7), ('info', 1.0)): img.alpha_composite(alfa(C[c], ease((s - at) / .6)))
             return img
-        img = Image.open(f'{planos}/{n}_{min(round(s * FPS), cont[n] - 1):04d}.jpg').convert('RGBA')
+        img = Image.open(f'{planos}/{n}_{min(round(s * FPS), cont[n] - 1):04d}.jpg').resize((W, H), Image.LANCZOS).convert('RGBA')
         if tx:
             ent = 1 if n == 'noite' else ease((s - fus - .05) / .4); sai = 1 if n == 'dia' else 1 - ease((s - dur + .3) / .28); img.alpha_composite(alfa(T[k], ent * sai), (0, 290))
-        if n != 'cozinha': img.alpha_composite(NOTA, (0, H - 470))
         if tq: dedo(img, s - tq[0], *tq[1:])
         return img
     cont = {n: len([f for f in os.listdir(planos) if f.startswith(n + '_')]) for n, *_ in ED}; T = {k: texto(e[3], e[4]) for k, e in enumerate(ED) if e[3] and e[0] != 'fecho'}

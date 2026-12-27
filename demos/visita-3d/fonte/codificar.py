@@ -25,6 +25,7 @@ for g in sys.argv[3:] or ['casca', 'fixo', 'movel', 'fora']:
         q = lab0[s] == i; b = m[s] & q; f = q & ~b
         if f.any() and b.any(): near = ndi.distance_transform_edt(~b, return_distances=False, return_indices=True); out[s][f] = out[s][tuple(near)][f]
     near = ndi.distance_transform_edt(~m0, return_distances=False, return_indices=True); d = out[tuple(near)]
+    if not N and g != 'fora': y = d.mean(-1, keepdims=True); d = y + (d - y) * .5      # equilíbrio de brancos: a luz devolvida pelo carvalho não pode alaranjar os materiais
     e = np.sqrt(np.clip(d / K, 0, 1));                 # raiz: mais detalhe nas sombras; a página eleva ao quadrado
     e = np.where(e <= .0031308, e * 12.92, 1.055 * e**(1 / 2.4) - .055); e = e * 255 + np.random.default_rng(0).random(e.shape) - .5
-    Image.fromarray(e.clip(0, 255).astype('uint8')).save(f'{S}/luz_{g}{N}.webp', quality=96, method=5); print(g, 'ilhas', n, np.median(d[m]))
+    Image.fromarray(e.clip(0, 255).astype('uint8')).save(f'{S}/luz_{g}{N}.webp', **(dict(lossless=True, quality=60, method=4) if g in ('casca', 'fixo') else dict(quality=96, method=5)))      # paredes, tetos e armários sem perdas: superfícies lisas mostram qualquer mancha; print(g, 'ilhas', n, np.median(d[m]))

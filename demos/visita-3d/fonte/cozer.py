@@ -31,6 +31,11 @@ def tapar():
 
 NOITE = '_n' if os.environ.get('NOITE') else ''
 FOCOS = ((180, 150, 32), (370, 150, 32), (150, 330, 30), (535, 262, 24), (530, 140, 13), (650, 140, 13), (730, 150, 16))   # x, y (cm), W: focos de teto do modelo; trocar pela iluminação do projeto
+def normais():
+    """normais pesadas pela área: as faces planas ficam mesmo planas e só os bisels arredondam (reflexos e luz corretos)"""
+    for k in ('casca', 'fixo', 'movel', 'fora'):
+        o = bpy.data.objects['G_' + k]; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+        m = o.modifiers.new('n', 'WEIGHTED_NORMAL'); m.mode = 'FACE_AREA'; m.weight = 100; m.keep_sharp = True; bpy.ops.object.modifier_apply(modifier='n')
 def amanhecer(fora=False):
     """dia só com luz natural (sol e céu), exposto para o interior; só a instalação sanitária, sem janela, fica com a luz acesa"""
     sc = bpy.context.scene; sc.cycles.sample_clamp_indirect = 4
@@ -39,7 +44,10 @@ def amanhecer(fora=False):
         if o.data.type == 'SUN': o.data.energy *= 1 if fora else 2.6
         elif not (o.location.x > 4.9 and o.location.y > -2.4): o.hide_render = True
     if not fora:
-        nt = sc.world.node_tree; n = nt.nodes['Background']; n.inputs[1].default_value *= 9; de = n.inputs[0].links[0].from_socket; mx = nt.nodes.new('ShaderNodeVectorMath'); mx.operation = 'MULTIPLY'; mx.inputs[1].default_value = (1.16, .97, .76)   # balanço de brancos de interior
+        # reforço da luz das janelas (refletor de fotógrafo, invisível): o fundo da sala lê-se sem acender candeeiros
+        for x, larg, e in ((3.2, 2.6, 78), (6.2, 1.7, 20)):
+            l = bpy.data.lights.new('reforco', 'AREA'); l.shape = 'RECTANGLE'; l.size = larg; l.size_y = 1.9; l.energy = e; l.color = (1, .95, .87); o = bpy.data.objects.new('reforco', l); sc.collection.objects.link(o); o.location = (x, -7.42, 1.2); o.rotation_euler = (math.radians(90), 0, 0); o.visible_camera = o.visible_glossy = False
+        nt = sc.world.node_tree; n = nt.nodes['Background']; n.inputs[1].default_value *= 7; de = n.inputs[0].links[0].from_socket; mx = nt.nodes.new('ShaderNodeVectorMath'); mx.operation = 'MULTIPLY'; mx.inputs[1].default_value = (1.16, .97, .76)   # balanço de brancos de interior
         nt.links.new(de, mx.inputs[0]); nt.links.new(mx.outputs[0], n.inputs[0])
     for m in bpy.data.materials:
         if m.name.split('@')[0] == 'luz' and m.name != 'luz@is' and m.use_nodes:
@@ -152,9 +160,9 @@ if fase == 'preparar':
             me = o.data; lm = me.uv_layers['LM']; u = np.empty(len(me.loops) * 2); lm.data.foreach_get('uv', u); u = u.reshape(-1, 2); a3 = sum(f.area for f in me.polygons); a2 = 0
             for f in me.polygons: q = u[list(f.loop_indices)]; x, y = q.T; a2 += abs(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1))) / 2
             print(k, 'uv', u.min(0), u.max(0), 'tri', tri(o), 'area m2', round(a3), 'ocupação', round(a2, 2), 'px/m @2048', round(2048 * (a2 / a3)**.5))
-    bpy.ops.wm.save_as_mainfile(filepath=f'{W}/r/pronta.blend')
+    normais(); bpy.ops.wm.save_as_mainfile(filepath=f'{W}/r/pronta.blend')
     import cena
-    ex = {'folha': {'side': 2}, 'papel': {'side': 2}, 'cortina': {'side': 2}, 'veu': {'side': 2, 'transparent': True, 'opacity': .74, 'depthWrite': False}, 'estore': {'side': 2}, 'luz': {'emissive': [5, 4.2, 3.2]}, 'vidro': {'transparent': True, 'opacity': .07, 'depthWrite': False}}
+    ex = {'folha': {'side': 2}, 'lencol': {'side': 2}, 'manta': {'side': 2}, 'papel': {'side': 2}, 'cortina': {'side': 2}, 'veu': {'side': 2, 'transparent': True, 'opacity': .74, 'depthWrite': False}, 'estore': {'side': 2}, 'luz': {'emissive': [5, 4.2, 3.2]}, 'vidro': {'transparent': True, 'opacity': .07, 'depthWrite': False}}
     usados = {m.name.split('@')[0] for m in bpy.data.materials if '@' in m.name}; json.dump({n: [d[0], d[1], d[3], d[4], d[5], ex.get(n, {})] for n, d in cena.DEF.items() if n in usados}, open(f'{S}/materiais.json', 'w'))
     from pathlib import Path; Path(f'{S}/tex').mkdir(exist_ok=True)
     for n in {t for u in usados for t in (cena.DEF[u][1], cena.DEF[u][5]) if t}: Image.open(f'{W}/tex/{n}.jpg').save(f'{S}/tex/{n}.webp', quality=82 if n.endswith('_n') else 86, method=6)
