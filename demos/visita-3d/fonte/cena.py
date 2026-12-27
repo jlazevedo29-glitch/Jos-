@@ -232,17 +232,18 @@ def arquitetura():
 # ---------------------------------------------------------------- eletricidade (projeto 1697, peças ELE-401, 441, 501 e 601 do piso 1, fração 2.1 = J)
 # x, y em cm lidos do PDF à escala 1:100; alturas não cotadas no projeto: 1,10 m comandos, 0,30 m tomadas, 1,75 m apliques
 FOCOS = ((543, 381, 28), (660, 381, 28), (536, 161, 20), (636, 161, 20))                # L1 quarto (g), L2 IS (f): x, y, W
-PLP = ((471.3, 382, 'w'), (584.4, 262, 'w'), (187.8, 754, 'n'))                         # apliques a, a, c
+PLP = ((584.4, 262, 'w'),)                                                              # aplique a, na passagem
+# os apliques da sala, a (471.3, 382, 'w') e c (187.8, 754, 'n'), ficam por equipar: decisão do cliente
 PLP_EXT = (496, 752)                                                                    # apliques i, na fachada da varanda
 # o ponto de teto d, na zona de estar (305.4, 611.9), fica por equipar: é só previsão para os proprietários e não faz parte do conceito (decisão do cliente)
 _c = 'Posição do projeto de eletricidade. Modelo e altura ilustrativos.'
 _I, _E, _T = 'Interruptor', 'Comando de estore', 'Tomada'
 # (tipo, x, y, z, vira a, título, texto)
 APARELHOS = (
-    ('i2', 75.7, 147, 1.10, 'e', _I, 'Comutador de escada duplo: candeeiro da mesa e apliques da sala.'),
-    ('i2', 75.7, 451, 1.10, 'e', _I, 'Comutador de escada duplo: candeeiro da mesa e apliques da sala.'), ('i2', 75.7, 458.1, 1.10, 'e', _I, 'Comutador de escada duplo: aplique da zona de estar e ponto de teto, deixado por equipar.'),
+    ('i2', 75.7, 147, 1.10, 'e', _I, 'Comutador de escada duplo: candeeiro da mesa e aplique da passagem.'),
+    ('i2', 75.7, 451, 1.10, 'e', _I, 'Comutador de escada duplo: candeeiro da mesa e aplique da passagem.'), ('i2', 75.7, 458.1, 1.10, 'e', _I, 'Comutador de escada duplo: pontos de luz de parede e de teto da zona de estar, deixados por equipar.'),
     ('t', 75.7, 465, .30, 'e', _T, 'Tomada Schuko com alvéolos protegidos.'),
-    ('i2', 471.3, 460.6, 1.10, 'w', _I, 'Comutador de escada duplo: aplique da zona de estar e ponto de teto, deixado por equipar.'), ('i1', 471.3, 765, 1.10, 'w', _I, 'Comutador de escada: luzes da varanda.'),
+    ('i2', 471.3, 460.6, 1.10, 'w', _I, 'Comutador de escada duplo: pontos de luz de parede e de teto da zona de estar, deixados por equipar.'), ('i1', 471.3, 765, 1.10, 'w', _I, 'Comutador de escada: luzes da varanda.'),
     ('e', 471.3, 388.5, 1.10, 'w', _E, 'Comando local do estore da sala.'),
     *(('t', 471.3, 608 + k * 7.1, .30, 'w', _T, 'Conjunto de três tomadas Schuko, para a televisão.') for k in (-1, 0, 1)),
     ('i1', 147, 77.7, 1.10, 's', _I, 'Interruptor simples: luz da bancada.'), *(('t', 165 + k * 7.1, 77.7, 1.10, 's', _T, 'Conjunto de duas tomadas Schuko na bancada, IP21.') for k in (-.5, .5)),
