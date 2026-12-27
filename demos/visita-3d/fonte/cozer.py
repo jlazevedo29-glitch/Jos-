@@ -31,6 +31,20 @@ def tapar():
 
 NOITE = '_n' if os.environ.get('NOITE') else ''
 FOCOS = ((180, 150, 32), (370, 150, 32), (150, 330, 30), (535, 262, 24), (530, 140, 13), (650, 140, 13), (730, 150, 16))   # x, y (cm), W: focos de teto do modelo; trocar pela iluminação do projeto
+def amanhecer(fora=False):
+    """dia só com luz natural (sol e céu), exposto para o interior; só a instalação sanitária, sem janela, fica com a luz acesa"""
+    sc = bpy.context.scene; sc.cycles.sample_clamp_indirect = 4
+    for o in bpy.data.objects:
+        if o.type != 'LIGHT' or o.name.startswith('portal'): continue
+        if o.data.type == 'SUN': o.data.energy *= 1 if fora else 2.6
+        elif not (o.location.x > 4.9 and o.location.y > -2.4): o.hide_render = True
+    if not fora:
+        nt = sc.world.node_tree; n = nt.nodes['Background']; n.inputs[1].default_value *= 9; de = n.inputs[0].links[0].from_socket; mx = nt.nodes.new('ShaderNodeVectorMath'); mx.operation = 'MULTIPLY'; mx.inputs[1].default_value = (1.16, .97, .76)   # balanço de brancos de interior
+        nt.links.new(de, mx.inputs[0]); nt.links.new(mx.outputs[0], n.inputs[0])
+    for m in bpy.data.materials:
+        if m.name.split('@')[0] == 'luz' and m.name != 'luz@is' and m.use_nodes:
+            for b in m.node_tree.nodes:
+                if b.type == 'BSDF_PRINCIPLED': b.inputs['Emission Strength'].default_value = 0
 def anoitecer(rua=False, candeeiros=True):
     """céu noturno, sol apagado, focos de teto, candeeiro, apliques e fita LED acesos; candeeiros de rua e janelas das casas em frente"""
     sc = bpy.context.scene; w = bpy.data.worlds.new('noite'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.10, .15, .30, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .05; sc.world = w
@@ -151,7 +165,7 @@ if fase == 'preparar':
         if o.name.startswith('G_') or o.name.startswith('espelho'): o.select_set(True); [o.data.uv_layers.__setattr__('active', o.data.uv_layers[0])]
     bpy.ops.export_scene.gltf(filepath=f'{W}/r/bruto.glb', use_selection=True, export_image_format='NONE', export_yup=True, export_apply=False, export_animations=False, export_tangents=False)
 elif fase == 'luz':
-    k, am, res = sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); bpy.ops.wm.open_mainfile(filepath=f'{W}/r/pronta.blend'); sc = bpy.context.scene; ciclos(am); tapar(); NOITE and anoitecer(candeeiros=k == 'fora'); o = bpy.data.objects['G_' + k]
+    k, am, res = sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); bpy.ops.wm.open_mainfile(filepath=f'{W}/r/pronta.blend'); sc = bpy.context.scene; ciclos(am); tapar(); anoitecer(candeeiros=k == 'fora') if NOITE else amanhecer(k == 'fora'); o = bpy.data.objects['G_' + k]
     im = bpy.data.images.new('lm', res, res, float_buffer=True, alpha=True); im.generated_color = (0, 0, 0, 0)
     for m in o.data.materials:
         nt = m.node_tree; n = nt.nodes.new('ShaderNodeTexImage'); n.image = im; nt.nodes.active = n
@@ -164,7 +178,7 @@ elif fase == 'luz':
     t = time.time(); bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=0, use_clear=True); print(k, 'cozido', round(time.time() - t))
     a = np.array(im.pixels[:], dtype='float32').reshape(res, res, 4)[::-1]; np.save(f'{W}/r/lm_{k}{NOITE}.npy', a)
 elif fase == 'pano':
-    v, am, res = sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); bpy.ops.wm.open_mainfile(filepath=f'{W}/r/' + ('cena' if v == 'fora' else 'pronta') + '.blend'); sc = bpy.context.scene; ciclos(am); sc.cycles.use_denoising = True; NOITE and anoitecer(v == 'fora')
+    v, am, res = sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); bpy.ops.wm.open_mainfile(filepath=f'{W}/r/' + ('cena' if v == 'fora' else 'pronta') + '.blend'); sc = bpy.context.scene; ciclos(am); sc.cycles.use_denoising = True; anoitecer(v == 'fora') if NOITE else amanhecer(v == 'fora')
     if v == 'fora':
         for o in bpy.data.objects:
             if o.get('grupo', 'longe') != 'longe' or o.type == 'LIGHT' and o.data.type == 'AREA': o.hide_render = True
