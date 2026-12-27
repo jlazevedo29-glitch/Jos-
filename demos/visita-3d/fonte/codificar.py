@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Limpa o ruído dos mapas de luz ilha a ilha (para não misturar superfícies), preenche margens e grava em WebP sRGB.
 Uso: codificar.py <trabalho> <saída> [grupos]"""
-import sys, numpy as np, pyoidn; from PIL import Image; from scipy import ndimage as ndi
-W, S = sys.argv[1:3]; K = 2.5
+import sys, os, numpy as np, pyoidn; from PIL import Image; from scipy import ndimage as ndi
+W, S = sys.argv[1:3]; K = 2.5; N = '_n' if os.environ.get('NOITE') else ''
 def suave(c, m, s):
     w = np.maximum(ndi.gaussian_filter(m.astype('float32'), s, truncate=4), 1e-6)[..., None]; return ndi.gaussian_filter(c * m[..., None], (s, s, 0), truncate=4) / w
 for g in sys.argv[3:] or ['casca', 'fixo', 'movel', 'fora']:
-    a = np.load(f'{W}/r/lm_{g}.npy'); m = a[..., 3] > .5; m0 = m.copy(); c = np.nan_to_num(a[..., :3]); t = 9 if g == 'casca' else 3; m &= ndi.uniform_filter(c.sum(2), t) > .012          # texels tapados por outra peça
+    a = np.load(f'{W}/r/lm_{g}{N}.npy'); m = a[..., 3] > .5; m0 = m.copy(); c = np.nan_to_num(a[..., :3]); t = 9 if g == 'casca' else 3; m &= ndi.uniform_filter(c.sum(2), t) > .012          # texels tapados por outra peça
     if g == 'casca': m = ndi.binary_erosion(ndi.binary_opening(ndi.binary_closing(m, iterations=2), iterations=2), iterations=1)
     out = np.zeros_like(c)
     lab, n = ndi.label(m, np.ones((3, 3)))
@@ -26,4 +26,4 @@ for g in sys.argv[3:] or ['casca', 'fixo', 'movel', 'fora']:
         if f.any() and b.any(): near = ndi.distance_transform_edt(~b, return_distances=False, return_indices=True); out[s][f] = out[s][tuple(near)][f]
     near = ndi.distance_transform_edt(~m0, return_distances=False, return_indices=True); d = out[tuple(near)]
     e = np.clip(d / K, 0, 1); e = np.where(e <= .0031308, e * 12.92, 1.055 * e**(1 / 2.4) - .055); e = e * 255 + np.random.default_rng(0).random(e.shape) - .5
-    Image.fromarray(e.clip(0, 255).astype('uint8')).save(f'{S}/luz_{g}.webp', quality=95, method=5); print(g, 'ilhas', n, np.median(d[m]))
+    Image.fromarray(e.clip(0, 255).astype('uint8')).save(f'{S}/luz_{g}{N}.webp', quality=95, method=5); print(g, 'ilhas', n, np.median(d[m]))
