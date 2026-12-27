@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Terrea, visita 3D à fração J</title>
 <meta name="claude:search" content="Visita virtual em 3D a um apartamento T1 do empreendimento Terrea (fração J, 47,2 m²). A pessoa anda pela sala, cozinha, quarto, instalação sanitária e varanda na primeira pessoa, com rato, teclado ou toque, como numa visita Matterport. Luz natural realista, planta com a posição e atalhos por divisão.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Instrument+Sans:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#f4efe7;--paper:#fbf8f3;--ink:#2f2a24;--mute:#6d6255;--line:#e3d9cb;--acc:#a8613f}
 *{box-sizing:border-box}
@@ -14,7 +14,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 canvas.arrasta{cursor:grabbing}
 .painel{background:var(--paper);border-radius:10px;box-shadow:0 6px 24px rgba(60,45,30,.16)}
 #ficha{position:fixed;left:16px;top:16px;padding:12px 16px 11px;max-width:min(330px,calc(100vw - 180px))}
-#ficha h1{font:400 27px/1.05 'Instrument Serif',Georgia,serif;margin:0 0 3px}
+#ficha h1{font:400 24px/1.1 'Marcellus','Times New Roman',serif;letter-spacing:.02em;color:#3b1708;margin:0 0 4px}
 #ficha p{margin:0;font-size:14px;color:var(--mute)}
 .so{display:none;font-size:13px!important}
 #mapa{position:fixed;right:16px;top:16px;width:150px;padding:8px;line-height:0}
@@ -33,14 +33,15 @@ button:focus-visible,#mapa .caixa:focus-visible{outline:3px solid var(--acc);out
 #alav{position:fixed;left:22px;bottom:92px;width:104px;height:104px;border-radius:50%;background:rgba(251,248,243,.42);border:2px solid rgba(255,255,255,.75);display:none;touch-action:none}
 #alav i{position:absolute;left:30px;top:30px;width:40px;height:40px;border-radius:50%;background:var(--paper);box-shadow:0 2px 8px rgba(0,0,0,.3)}
 #carga{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;transition:opacity .7s;z-index:5}
-#carga h2{font:400 46px/1.02 'Instrument Serif',Georgia,serif;margin:0 0 10px}
+#carga h2{font:400 clamp(56px,11vw,104px)/1 'Marcellus','Times New Roman',serif;letter-spacing:.035em;margin:0 -.035em 14px 0;color:#3b1708}
+#carga .local{font-weight:500;font-size:13px;letter-spacing:.46em;margin:0 -.46em 40px 0;text-transform:uppercase;color:#3b1708;opacity:.82}
 #carga p{margin:0 0 22px;color:var(--mute);max-width:36ch}
 #barra{width:min(280px,70vw);height:4px;background:var(--line);border-radius:2px;overflow:hidden}
 #barra i{display:block;height:100%;width:0;background:var(--acc)}
 #estado{margin-top:10px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 @media(pointer:coarse){#alav{display:block}#nota{display:none}.so{display:block}#ajuda{bottom:210px}}
 @media(max-width:900px){#nota{display:none}.so{display:block}}
-@media(max-width:600px){#ficha{left:10px;top:10px;padding:10px 13px}#ficha h1{font-size:23px}#mapa{right:10px;top:10px;width:122px;padding:6px}#salas{bottom:12px;justify-content:flex-start}button{padding:0 12px}#alav{bottom:78px;left:14px}#ajuda{bottom:194px}}
+@media(max-width:600px){#ficha{left:10px;top:10px;padding:10px 13px}#ficha h1{font-size:21px}#mapa{right:10px;top:10px;width:122px;padding:6px}#salas{bottom:12px;justify-content:flex-start}button{padding:0 12px}#alav{bottom:78px;left:14px}#ajuda{bottom:194px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -53,7 +54,7 @@ button:focus-visible,#mapa .caixa:focus-visible{outline:3px solid var(--acc);out
 <div id="ajuda" class="painel"></div>
 <div id="alav" aria-hidden="true"><i></i></div>
 <nav id="salas" class="painel" aria-label="Divisões"></nav>
-<div id="carga"><h2>Terrea</h2><p>A preparar a visita à fração J</p><div id="barra"><i></i></div><div id="estado">0%</div></div>
+<div id="carga"><h2>TERREA</h2><p class="local">Ermesinde</p><p>A preparar a visita à fração J</p><div id="barra"><i></i></div><div id="estado">0%</div></div>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
