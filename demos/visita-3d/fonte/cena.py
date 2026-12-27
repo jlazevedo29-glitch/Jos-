@@ -473,6 +473,21 @@ def mobiliario():
     for k, c_ in enumerate(('livro2', 'papel', 'livro1')): caixa('liv', 602, 622, 446, 474 - k * 2, .745 + k * .022, .766 + k * .022, c_, .0015, 1)
 
 # ---------------------------------------------------------------- varanda e envolvente
+def tapavista(x, y0=791.5, y1=892, z0=.02, z1=2.15, tubo=.04, esp=.003):
+    """separador de varanda em chapa e tubo de aço bronze; topo em quarto de círculo a descer da fachada para a guarda (imagens do cliente)"""
+    a, b = -y0 / 100, -y1 / 100; r = .95
+    def contorno(d):                                                        # d: recuo para dentro; pontos (y, z)
+        return [(a - d, z0 + d), (b + d, z0 + d), *[(b + r - (r - d) * math.cos(t), z1 - r + (r - d) * math.sin(t)) for t in [math.pi / 2 * i / 24 for i in range(25)]], (a - d, z1 - d)]
+    P, Q = contorno(0), contorno(tubo); n = len(P); bm = bmesh.new()
+    V = [[[bm.verts.new((x / 100 + s * tubo / 2, *p)) for p in L] for s in (-1, 1)] for L in (P, Q)]
+    for i in range(n):
+        j = (i + 1) % n
+        for f in ((V[0][0][i], V[0][0][j], V[1][0][j], V[1][0][i]), (V[0][1][i], V[1][1][i], V[1][1][j], V[0][1][j]), (V[0][0][i], V[0][1][i], V[0][1][j], V[0][0][j]), (V[1][0][i], V[1][0][j], V[1][1][j], V[1][1][i])): bm.faces.new(f)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); novo('tapavista', bm, 'bronze')
+    bm = bmesh.new(); L = contorno(tubo - .004)
+    for s in (-1, 1): f = bm.faces.new([bm.verts.new((x / 100 + s * esp / 2, *p)) for p in (L if s > 0 else L[::-1])])
+    novo('tapachapa', bm, 'bronze')
+
 def exterior():
     G[0] = 'fora'; x0, x1 = -250, 1100; y0, y1 = 790, 905
     caixa('laje', x0, x1, y0, y1, -.30, -.03, 'betao'); caixa('lajes', x0, x1, y0, y1 + 8, 2.70, 3.0, 'betao')
@@ -485,6 +500,7 @@ def exterior():
         r = bmesh.ops.create_cube(bm, size=1); 
         for v in r['verts']: v.co = Vector((x0 / 100 + .11 * i + v.co.x * .02, -8.95 + v.co.y * .02, .565 + v.co.z * .97))
     novo('balaustres', bm, 'bronze')
+    for x in (60, 791): tapavista(x)                                        # limites da fração: patamar de entrada e fração K
     for x, e in ((520, .8), (150, 1.0)):                                    # vasos na varanda
         torno('vasov', x, 858, [(.001, -.03), (.13 * e, -.03), (.19 * e, .30 * e), (.175 * e, .30 * e), (.001, .27 * e)], 'terracota', 40); folhas('plv', (x / 100, -8.58, .40 * e), 380, .30 * e, .55 * e, .085)
 
