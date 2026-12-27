@@ -28,7 +28,7 @@ DEF = {
  'cortina': ((.80,.73,.62),'linho',(.2,.2),.95,0,None), 'veu': ((.92,.88,.80),'linho',(.12,.12),.95,0,None),
  'madeira':  ((1,.97,.93),'carvalho',(.7,1.1),.45,0,None), 'terracota': (None,'terracota',(.5,.5),.8,0,None),
  'folha':    ((.085,.135,.05),None,1,.5,0,None), 'terra': ((.05,.035,.025),None,1,1,0,None), 'ramo': ((.17,.115,.075),None,1,.85,0,None),
- 'betao':    (None,'betao',(1.6,1.6),.85,0,None), 'aparelho': ((.86,.855,.84),None,1,.35,0,None), 'alveolo': ((.66,.655,.64),None,1,.45,0,None), 'quadro': (None,'quadro','uv',.8,0,None), 'papel': ((.88,.84,.76),None,1,.9,0,None),
+ 'betao':    (None,'betao',(1.6,1.6),.85,0,None), 'disco': ((.80,.66,.52),'linho',(.3,.3),.9,0,None), 'cobre': ((.62,.33,.17),None,1,.32,1,None), 'aparelho': ((.86,.855,.84),None,1,.35,0,None), 'alveolo': ((.66,.655,.64),None,1,.45,0,None), 'quadro': (None,'quadro','uv',.8,0,None), 'papel': ((.88,.84,.76),None,1,.9,0,None),
  'livro1':   ((.42,.20,.13),None,1,.7,0,None), 'livro2': ((.72,.66,.56),None,1,.7,0,None), 'livro3': ((.16,.19,.17),None,1,.7,0,None),
  'estore':   ((.80,.74,.63),'linho',(.12,.12),.95,0,None),
  'relva': ((.10,.13,.05),None,1,1,0,None), 'asfalto': ((.13,.125,.12),None,1,.9,0,None), 'telha': ((.42,.17,.09),None,1,.9,0,None), 'cal': ((.80,.78,.74),None,1,.9,0,None), 'creme': ((.72,.62,.47),None,1,.9,0,None),
@@ -261,7 +261,7 @@ def eletrico():
     """pontos tocáveis da página: [x, y, z (m, eixos da página), raio, título, texto]"""
     L = [[x / 100, z, y / 100, .055, t, f'{d} {_c}'] for _, x, y, z, _, t, d in APARELHOS]; l = lambda x, y, z, r, t, d: L.append([x / 100, z, y / 100, r, t, f'{d} Posição do projeto de eletricidade. Modelo de luminária ilustrativo.'])
     for x, y, _ in FOCOS: l(x, y, 2.40, .075, 'Foco de teto', 'Foco encastrado no teto falso.')
-    for x, y, v in PLP: l(x - 4 * (v == 'w'), y - 4 * (v == 'n'), 1.75, .13, 'Aplique', 'Ponto de luz de parede, com luz para cima e para baixo.')
+    for x, y, v in PLP: l(x - 4 * (v == 'w'), y - 4 * (v == 'n'), 1.75, .18, 'Aplique', 'Ponto de luz de parede, com disco em tecido e esfera em latão.')
     for x in PLP_EXT: l(x, EXT + 4, 2.0, .15, 'Aplique da varanda', 'Ponto de luz de parede exterior.')
     l(358, 377, 1.80, .40, 'Candeeiro da mesa', 'Ponto de luz de teto sobre a mesa de refeições.')
     for y in (530, 712): l(760, y, 1.40, .20, 'Aplique de cabeceira', 'Ponto de luz de parede.')
@@ -318,7 +318,7 @@ def eletricidade():
         for s in (-1, 1): caixa(n + 'l', -l + 1, l - 1, 1, p - 1, s * h - .0006, s * h + .0006, 'luz')
         M = _vira(v, x, y, z)
         for o in g[n0:]: o.data.transform(M)
-    for x, y, v in PLP: caixilho('plp', x, y, 1.75, v, 5.5, 8, .065, 'branco')
+    for x, y, v in PLP: aplique_disco(x, y, 1.75, v)
     for x, y, v, _ in UIS: maquina(x, y, v)
     G[0] = 'fora'
     for x in PLP_EXT: caixilho('plp', x, EXT, 2.0, 's', 5, 8, .08, 'bronze')
@@ -466,6 +466,12 @@ def cortina(x0, x1, y, m, onda, amp, z0=.015, z1=2.385):
     for i in range(n):
         for j in range(nz): bm.faces.new((g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]))
     return novo('cortina', bm, m, True)
+def aplique_disco(x, y, z, v):
+    """aplique de parede da passagem, segundo a imagem do cliente: disco de tecido com aro acobreado, anel de luz e esfera de latão; medidas estimadas pela fotografia"""
+    M = _vira(v, x, y, z) @ Matrix.Rotation(math.pi / 2, 4, 'X')      # o eixo do torno passa a apontar para fora da parede
+    esf = [(max(.001, .026 * math.sin(a)), .080 - .026 * math.cos(a)) for a in (math.pi * i / 14 for i in range(15))]
+    for n, p, m, sg in (('dbase', [(.001, .001), (.055, .001), (.055, .027), (.001, .027)], 'latao', 40), ('disco', [(.016, .034), (.09, .035), (.14, .039), (.1695, .045), (.1695, .040), (.14, .034), (.09, .030), (.016, .028)], 'disco', 72),
+                        ('daro', [(.1685, .037), (.175, .037), (.175, .049), (.1685, .049), (.1685, .037)], 'cobre', 72), ('danel', [(.017, .033), (.017, .060)], 'luz', 32), ('desf', esf, 'latao', 36)): torno(n, 0, 0, p, m, sg).data.transform(M)
 def aplique(y, z):
     """aplique de parede em latão, cone virado para baixo"""
     X = 7.752; Y = -y / 100; o = cil('apl', 0, 0, 0, .018, .042, 'latao', seg=40, bisel=.003); o.matrix_world = Matrix.Translation((X + .008, Y, z)) @ Matrix.Rotation(-math.pi / 2, 4, 'Y')

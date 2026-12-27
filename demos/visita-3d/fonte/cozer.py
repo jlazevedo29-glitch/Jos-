@@ -70,8 +70,9 @@ def anoitecer(rua=False, candeeiros=True):
     if not rua: nova('AREA', 9, (2.73, -1.0475, 1.592), shape='RECTANGLE', size=2.7, size_y=.02)          # fita de luz sob os móveis altos
     if not rua:                                                                                            # apliques do projeto
         for x, y, v in cena.PLP:
-            p = (x / 100 - .04 * (v == 'w'), -y / 100 + .04 * (v == 'n'))
-            for s in (1, -1): q = nova('SPOT', 11, (*p, 1.75 + s * .07), spot_size=math.radians(110), spot_blend=.8, shadow_soft_size=.03); q.rotation_euler = (math.pi * (s > 0), 0, 0)
+            f = lambda d: (x / 100 - d * (v == 'w'), -y / 100 + d * (v == 'n'), 1.75)
+            nova('POINT', .28, f(.050), (1, .80, .58), shadow_soft_size=.012)                               # brilho no disco, à volta da esfera
+            q = nova('AREA', 4.5, f(.056), shape='DISK', size=.33); q.rotation_euler = (0, math.pi / 2, 0) if v == 'w' else (math.pi / 2, 0, 0); q.visible_camera = False      # luz do disco para a passagem
         for x in cena.PLP_EXT:
             for s, e in ((1, 8), (-1, 22)): q = nova('SPOT', e, (x / 100, -cena.EXT / 100 - .045, 2.0 + s * .085), spot_size=math.radians(115), spot_blend=.8, shadow_soft_size=.03); q.rotation_euler = (math.pi * (s > 0), 0, 0)
     if not rua: nova('POINT', 70, (2.29, -6.086, 1.875), shadow_soft_size=.03)                             # candeeiro de pé, dentro do refletor
