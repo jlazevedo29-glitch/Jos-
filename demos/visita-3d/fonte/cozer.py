@@ -30,23 +30,28 @@ def tapar():
     me = bpy.data.meshes.new('tapa'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('tapa', me); bpy.context.scene.collection.objects.link(o)
 
 NOITE = '_n' if os.environ.get('NOITE') else ''
-FOCOS = ((180, 150, 34), (370, 150, 34), (150, 330, 30), (535, 262, 26), (530, 140, 22), (650, 140, 22), (730, 150, 26))   # x, y (cm), W: focos de teto do modelo; trocar pela iluminação do projeto
-def anoitecer(rua=False):
+FOCOS = ((180, 150, 32), (370, 150, 32), (150, 330, 30), (535, 262, 24), (530, 140, 13), (650, 140, 13), (730, 150, 16))   # x, y (cm), W: focos de teto do modelo; trocar pela iluminação do projeto
+def anoitecer(rua=False, candeeiros=True):
     """céu noturno, sol apagado, focos de teto, candeeiro, apliques e fita LED acesos; candeeiros de rua e janelas das casas em frente"""
     sc = bpy.context.scene; w = bpy.data.worlds.new('noite'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.10, .15, .30, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .05; sc.world = w
     for o in bpy.data.objects:
         if o.type != 'LIGHT': continue
         if o.data.type == 'SUN' or o.name.startswith(('teto', 'portal')): o.hide_render = True
-        elif o.name.startswith('ponto'): o.data.energy *= 2.6
-    def nova(t, e, p, cor=(1, .74, .47), **k):
+        elif o.name.startswith('ponto'): o.data.color = (1, .85, .68); z = o.location.z; o.data.energy, o.data.shadow_soft_size = (15, .03) if z < 1.5 else (46, .15) if z < 2 else (7, .05)
+    def nova(t, e, p, cor=(1, .86, .70), **k):
         l = bpy.data.lights.new('noite', t); l.energy = e; l.color = cor; [setattr(l, a, b) for a, b in k.items()]; o = bpy.data.objects.new('noite', l); sc.collection.objects.link(o); o.location = p
     if not rua:
-        for x, y, e in FOCOS: nova('SPOT', e, (x / 100, -y / 100, cena.H - .03), spot_size=math.radians(105), spot_blend=.75, shadow_soft_size=.035)
-    for x in (-24, -8, 11, 27): nova('POINT', 260, (x, -18.6, 5.2), (1, .66, .36), shadow_soft_size=.12)
+        for x, y, e in FOCOS: nova('SPOT', e, (x / 100, -y / 100, 2.40 - .03), spot_size=math.radians(105), spot_blend=.75, shadow_soft_size=.035)
+    if not rua: nova('AREA', 9, (2.73, -1.0475, 1.592), shape='RECTANGLE', size=2.7, size_y=.02)          # fita de luz sob os móveis altos
+    sc.cycles.sample_clamp_indirect = 2
+    for x in (-24, -8, 11, 27) if candeeiros else (): nova('POINT', 260, (x, -18.6, 5.2), (1, .66, .36), shadow_soft_size=.12)
     for m in bpy.data.materials:
         if m.name.split('@')[0] == 'luz' and m.use_nodes:
             for b in m.node_tree.nodes:
-                if b.type == 'BSDF_PRINCIPLED': b.inputs['Emission Strength'].default_value = 9
+                if b.type == 'BSDF_PRINCIPLED': b.inputs['Emission Strength'].default_value = 3
+            # as cúpulas veem-se acesas mas não iluminam nem tapam: a luz vem das fontes acima (sem grão no cálculo)
+            nt = m.node_tree; o = next(x for x in nt.nodes if x.type == 'OUTPUT_MATERIAL'); a = o.inputs['Surface'].links[0].from_socket; tr = nt.nodes.new('ShaderNodeBsdfTransparent'); lp = nt.nodes.new('ShaderNodeLightPath'); mx = nt.nodes.new('ShaderNodeMixShader')
+            nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(a, mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs['Surface']); m.cycles.emission_sampling = 'NONE'
     if rua:
         import random; r = random.Random(4); m = bpy.data.materials.new('acesa'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (1, .62, .30, 1); b.inputs['Emission Strength'].default_value = 1.1
         for o in bpy.data.objects:
@@ -146,7 +151,7 @@ if fase == 'preparar':
         if o.name.startswith('G_') or o.name.startswith('espelho'): o.select_set(True); [o.data.uv_layers.__setattr__('active', o.data.uv_layers[0])]
     bpy.ops.export_scene.gltf(filepath=f'{W}/r/bruto.glb', use_selection=True, export_image_format='NONE', export_yup=True, export_apply=False, export_animations=False, export_tangents=False)
 elif fase == 'luz':
-    k, am, res = sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); bpy.ops.wm.open_mainfile(filepath=f'{W}/r/pronta.blend'); sc = bpy.context.scene; ciclos(am); tapar(); NOITE and anoitecer(); o = bpy.data.objects['G_' + k]
+    k, am, res = sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); bpy.ops.wm.open_mainfile(filepath=f'{W}/r/pronta.blend'); sc = bpy.context.scene; ciclos(am); tapar(); NOITE and anoitecer(candeeiros=k == 'fora'); o = bpy.data.objects['G_' + k]
     im = bpy.data.images.new('lm', res, res, float_buffer=True, alpha=True); im.generated_color = (0, 0, 0, 0)
     for m in o.data.materials:
         nt = m.node_tree; n = nt.nodes.new('ShaderNodeTexImage'); n.image = im; nt.nodes.active = n
