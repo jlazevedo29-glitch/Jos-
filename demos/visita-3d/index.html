@@ -133,7 +133,7 @@ function material(chave, grupo, env) {
       varying vec3 vMundo; uniform vec3 sP, sA, sB;
       vec3 naCaixa( vec3 d ) { vec3 q = clamp( vMundo, sA + .01, sB - .01 ), m = max( ( sA - q ) / d, ( sB - q ) / d ); return q + d * min( m.x, min( m.y, m.z ) ) - sP; }`)
       .replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace('reflectVec = inverseTransformDirection( reflectVec, viewMatrix );', s === 'fora' ? '$&' : '$& reflectVec = normalize( naCaixa( reflectVec ) );'))
-      .replace('#include <lights_fragment_maps>', THREE.ShaderChunk.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );', '')
+      .replace('#include <lights_fragment_maps>', THREE.ShaderChunk.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );', '').replace('vec3 lightMapIrradiance', 'lightMapTexel.rgb *= lightMapTexel.rgb; vec3 lightMapIrradiance')
         + (grupo !== 'vidro' ? `\nradiance *= clamp( dot( lightMapTexel.rgb, vec3( ${(KL * 1.6).toFixed(2)} ) ) + ${met > .9 ? '.55' : '.06'}, 0., 1. );` : ''));
   };
   m.customProgramCacheKey = () => (s === 'fora') + grupo.slice(0, 2) + (met > .9);
@@ -215,14 +215,16 @@ $('verimg').addEventListener('click', () => { const m = $('imagem'), i = m.query
 $('imagem').addEventListener('click', e => { if (e.target.tagName !== 'IMG') $('imagem').close(); });
 
 /* Dia e noite: troca os mapas de luz e os reflexos; os ficheiros da noite só são pedidos no primeiro toque */
-const EXPO = { dia: 1.9, noite: 1.6 }, LUZ = {}; let modo = 'dia', brilho = 1, brilhoAlvo = 1;
+const EXPO = { dia: 2.5, noite: 1.6 }, LUZ = {}; let modo = 'dia', brilho = 1, brilhoAlvo = 1, olho = 1;
 const NOITE = ['luz_casca', 'luz_fixo', 'luz_movel', 'luz_fora', 'pano_fora', 'pano_sala', 'pano_quarto', 'pano_is'];
 function sondas(suf) { const pm = new THREE.PMREMGenerator(R), env = {}; for (const s of ['sala', 'quarto', 'is', 'fora']) env[s] = pm.fromEquirectangular(dados['pano_' + s + suf]).texture; pm.dispose(); return env; }
 function aplica(m) {
   const suf = m === 'noite' ? '_n' : ''; modo = m;
-  for (const o of tudo) { const [n, s] = o.material.name.split('@'), g = o.userData.g; if (g === 'especial' || !SONDAS[s]) continue; o.material.envMap = LUZ[m][s]; if (g !== 'vidro') o.material.lightMap = dados['luz_' + g + suf]; }
+  for (const o of tudo) { const [n, s] = o.material.name.split('@'), g = o.userData.g; if (g === 'especial' || !SONDAS[s]) continue; o.material.envMap = LUZ[m][s]; if (g !== 'vidro') o.material.lightMap = dados['luz_' + g + suf]; luzes(o.material, m); }
   cena.background = dados['pano_fora' + suf]; document.body.classList.toggle('noite', m === 'noite'); $('dianoite').lastElementChild.textContent = m === 'noite' ? 'Ver de dia' : 'Ver de noite';
 }
+/* De dia só a instalação sanitária, sem janela, tem a luz acesa */
+function luzes(mt, m) { const [n, s] = mt.name.split('@'); if (n === 'luz') mt.emissiveIntensity = m === 'noite' || s === 'is' ? 1 : 0; }
 const espera = ms => new Promise(r => setTimeout(r, ms));
 $('dianoite').addEventListener('click', async () => {
   const b = $('dianoite'), tx = b.lastElementChild; if (b.getAttribute('aria-busy') === 'true' || !LUZ.dia) return; b.setAttribute('aria-busy', 'true'); const m = modo === 'dia' ? 'noite' : 'dia';
@@ -291,7 +293,7 @@ function desenha() {
 function ciclo(t) {
   const dt = Math.min(.05, (t - ult) / 1000 || .016); 
   if (ult && !document.hidden) { quadros = quadros * .96 + (t - ult) * .04; if (quadros > 34 && dpr > 1 && t > 6000) { dpr = Math.max(1, dpr - .25); R.setPixelRatio(dpr); tamanho(); quadros = 16; } }
-  ult = t; brilho += (brilhoAlvo - brilho) * (1 - Math.exp(-dt * 14)); R.toneMappingExposure = EXPO[modo] * brilho; anda(dt); desenha(); requestAnimationFrame(ciclo);
+  ult = t; brilho += (brilhoAlvo - brilho) * (1 - Math.exp(-dt * 14)); olho += ((modo === 'dia' && pos.x < 4.72 ? 1 + Math.max(0, Math.cos(yaw)) * (.4 + 1.9 * Math.min(1, Math.max(0, (5 - pos.y) / 2.2))) : modo === 'dia' && pos.y < 2.45 ? .72 : 1) - olho) * (1 - Math.exp(-dt * 2)); R.toneMappingExposure = EXPO[modo] * brilho * olho; anda(dt); desenha(); requestAnimationFrame(ciclo);
 }
 (async () => {
   try {
@@ -303,7 +305,7 @@ function ciclo(t) {
     cena.background = dados.pano_fora; cena.backgroundIntensity = K;
     const g = await new GLTFLoader().parseAsync(Uint8Array.from(atob(dados['apartamento.json'].glb), c => c.charCodeAt(0)).buffer, ''); parede = [];
     g.scene.traverse(o => { if (!o.isMesh) return; let q = o; while (q && !/^G_/.test(q.name)) q = q.parent; const n = o.material.name; o.userData = { n: n.split('@')[0], g: q ? q.name.slice(2) : 'especial' }; tudo.push(o); if (n === 'espelho') { o.material = new THREE.MeshBasicMaterial({ color: 0xb9ac9a }); espFixo = o; return; }
-      const nomeG = q.name.slice(2); o.material = material(n, nomeG, env); o.material.name = n; if (nomeG === 'vidro') o.renderOrder = 2; else if (nomeG === 'casca') parede.push(o); o.updateMatrixWorld(true); });
+      const nomeG = q.name.slice(2); o.material = material(n, nomeG, env); o.material.name = n; luzes(o.material, 'dia'); if (nomeG === 'vidro') o.renderOrder = 2; else if (nomeG === 'casca') parede.push(o); o.updateMatrixWorld(true); });
     cena.add(g.scene);
     const sombra = { ...Reflector.ReflectorShader, fragmentShader: Reflector.ReflectorShader.fragmentShader.replace('blendOverlay( base.rgb, color )', 'base.rgb * color' ) };
     espelho = new Reflector(new THREE.CircleGeometry(.392, 96), { textureWidth: 1024, textureHeight: 1024, multisample: 4, color: 0xf2f2f0, shader: sombra }); espelho.position.set(5.75, 1.55, .818); cena.add(espelho);

@@ -34,7 +34,7 @@ def espacado(d, x, y, txt, font, ls, fill):
 def largura(txt, font, ls): return sum(font.getlength(c) for c in txt) + ls * (len(txt) - 1)
 
 
-def camadas(W, H, tfrac, tcy, FD):
+def camadas(W, H, tfrac, tcy, FD, topo='BREVEMENTE', linhas=LINHAS):
     """Devolve as camadas de texto (RGBA, tamanho total) — partilhadas pelo post e pelo vídeo."""
     MF, SF = FD + '/Marcellus.ttf', FD + '/InstrumentSans500.ttf'
     f100 = ImageFont.truetype(MF, 100); w100 = largura('TERREA', f100, 12)
@@ -58,11 +58,11 @@ def camadas(W, H, tfrac, tcy, FD):
     erm = novo_l(); espacado(ImageDraw.Draw(erm), xs[2], sb, 'ERMESINDE', SFn, 0.32 * sz, INK + (209,))
     # BREVEMENTE por cima do nome (mesma família, cor terracota)
     B = ImageFont.truetype(SF, round(sz * 1.32)); bls = 0.30 * sz * 1.32
-    brev = novo_l(); espacado(ImageDraw.Draw(brev), (W - largura('BREVEMENTE', B, bls)) / 2, base - capH - 0.30 * fs, 'BREVEMENTE', B, bls, TERRACOTA + (255,))
+    brev = novo_l(); espacado(ImageDraw.Draw(brev), (W - largura(topo, B, bls)) / 2, base - capH - 0.30 * fs, topo, B, bls, TERRACOTA + (255,))
     # informação por baixo de ERMESINDE, no mesmo estilo (maiúsculas espaçadas)
     isz = sz * 0.92; I = ImageFont.truetype(SF, round(isz)); ils = 0.24 * isz; y = sb + 0.42 * fs
     info = novo_l(); d = ImageDraw.Draw(info)
-    for t in LINHAS:
+    for t in linhas:
         t = t.upper(); espacado(d, (W - largura(t, I, ils)) / 2, y, t, I, ils, INK + (220,)); y += fs * 0.24
     return {'nome': nome, 'ermesinde': erm, 'brevemente': brev, 'info': info, 'k': k}
 

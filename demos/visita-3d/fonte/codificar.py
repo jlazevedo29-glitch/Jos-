@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Limpa o ruído dos mapas de luz ilha a ilha (para não misturar superfícies), preenche margens e grava em WebP sRGB.
+"""Limpa o ruído dos mapas de luz ilha a ilha (para não misturar superfícies), preenche margens e grava em WebP sRGB (raiz quadrada da luz).
 Uso: codificar.py <trabalho> <saída> [grupos]"""
 import sys, os, numpy as np, pyoidn; from PIL import Image; from scipy import ndimage as ndi
 W, S = sys.argv[1:3]; K = 2.5; N = '_n' if os.environ.get('NOITE') else ''
@@ -9,13 +9,13 @@ for g in sys.argv[3:] or ['casca', 'fixo', 'movel', 'fora']:
     a = np.load(f'{W}/r/lm_{g}{N}.npy'); m = a[..., 3] > .5; m0 = m.copy(); c = np.nan_to_num(a[..., :3]); t = 9 if g == 'casca' else 3; m &= ndi.uniform_filter(c.sum(2), t) > .012          # texels tapados por outra peça
     if g == 'casca': m = ndi.binary_erosion(ndi.binary_opening(ndi.binary_closing(m, iterations=2), iterations=2), iterations=1)
     out = np.zeros_like(c)
-    lab, n = ndi.label(m, np.ones((3, 3)))
+    lab, n = ndi.label(m, np.ones((3, 3))); tom = c[m].mean(0); tom = tom / tom.mean(); mistura = lambda v: v * .2 + v.mean(-1, keepdims=True) * tom * .8     # faces pequenas: poucas amostras, a cor vem da média do grupo
     for i, (sy, sx) in enumerate(ndi.find_objects(lab), 1):
         P = 24; y0, x0 = max(sy.start - P, 0), max(sx.start - P, 0); cx = np.s_[y0:sy.stop + P, x0:sx.stop + P]; q = lab[cx] == i; v = c[cx]; ar = q.sum()
-        if ar < 20: out[cx][q] = np.median(v[q], axis=0); continue
+        if ar < 20: w = v[q]; out[cx][q] = mistura(np.minimum(w, np.median(w, axis=0) * 3).mean(0)); continue
         med = suave(v, q, 4.0); v = np.where((v.sum(2) > med.sum(2) * 6)[..., None] & (med.sum(2) < .9)[..., None], med, v)         # pirilampos
         esp = 2 * ndi.distance_transform_edt(q).max()
-        if esp < 14 or ar < 500: d = suave(v, q, 3.5 if ar < 500 else 2.5)
+        if esp < 14 or ar < 500: d = suave(v, q, 3.5 if ar < 500 else 2.5); d = mistura(d) if ar < 500 else d
         else:
             near = ndi.distance_transform_edt(~q, return_distances=False, return_indices=True); b = suave(v, q, 2.5); f = np.where(q[..., None], v, b[tuple(near)])
             d = pyoidn.denoise(np.ascontiguousarray(f, dtype='float32'), hdr=True, filter_type='RTLightmap')
@@ -25,5 +25,6 @@ for g in sys.argv[3:] or ['casca', 'fixo', 'movel', 'fora']:
         q = lab0[s] == i; b = m[s] & q; f = q & ~b
         if f.any() and b.any(): near = ndi.distance_transform_edt(~b, return_distances=False, return_indices=True); out[s][f] = out[s][tuple(near)][f]
     near = ndi.distance_transform_edt(~m0, return_distances=False, return_indices=True); d = out[tuple(near)]
-    e = np.clip(d / K, 0, 1); e = np.where(e <= .0031308, e * 12.92, 1.055 * e**(1 / 2.4) - .055); e = e * 255 + np.random.default_rng(0).random(e.shape) - .5
-    Image.fromarray(e.clip(0, 255).astype('uint8')).save(f'{S}/luz_{g}{N}.webp', quality=95, method=5); print(g, 'ilhas', n, np.median(d[m]))
+    e = np.sqrt(np.clip(d / K, 0, 1));                 # raiz: mais detalhe nas sombras; a página eleva ao quadrado
+    e = np.where(e <= .0031308, e * 12.92, 1.055 * e**(1 / 2.4) - .055); e = e * 255 + np.random.default_rng(0).random(e.shape) - .5
+    Image.fromarray(e.clip(0, 255).astype('uint8')).save(f'{S}/luz_{g}{N}.webp', quality=96, method=5); print(g, 'ilhas', n, np.median(d[m]))
