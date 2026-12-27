@@ -58,7 +58,7 @@ def gerar(planos, origem, saida, nome, ED):
             return img
         img = Image.open(f'{planos}/{n}_{min(round(s * FPS), cont[n] - 1):04d}.jpg').resize((W, H), Image.LANCZOS).convert('RGBA')
         if tx:
-            ent = 1 if n == 'noite' else ease((s - fus - .05) / .4); sai = 1 if n == 'dia' else 1 - ease((s - dur + .3) / .28); img.alpha_composite(alfa(T[k], ent * sai), (0, 190 if n in ('dia', 'noite') else 290))
+            ent = 1 if n == 'noite' else ease((s - fus - .05) / .4); sai = 1 if n == 'dia' else 1 - ease((s - dur + .3) / .28); img.alpha_composite(alfa(T[k], ent * sai), (0, 190 if n in ('entrada', 'dia', 'noite') else 290))
         if tq: dedo(img, s - tq[0], *tq[1:])
         return img
     cont = {n: len([f for f in os.listdir(planos) if f.startswith(n + '_')]) for n, *_ in ED}; T = {k: texto(e[3], e[4]) for k, e in enumerate(ED) if e[3] and e[0] != 'fecho'}

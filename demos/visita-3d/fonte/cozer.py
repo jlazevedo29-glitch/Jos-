@@ -65,6 +65,7 @@ def anoitecer(rua=False, candeeiros=True):
     if not rua:
         for x, y, e in FOCOS: nova('SPOT', e, (x / 100, -y / 100, 2.40 - .03), spot_size=math.radians(105), spot_blend=.75, shadow_soft_size=.035)
     if not rua: nova('AREA', 9, (2.73, -1.0475, 1.592), shape='RECTANGLE', size=2.7, size_y=.02)          # fita de luz sob os móveis altos
+    if not rua: nova('POINT', 70, (2.29, -6.086, 1.875), shadow_soft_size=.03)                             # candeeiro de pé, dentro do refletor
     sc.cycles.sample_clamp_indirect = 2
     for x in (-24, -8, 11, 27) if candeeiros else (): nova('POINT', 260, (x, -18.6, 5.2), (1, .66, .36), shadow_soft_size=.12)
     for m in bpy.data.materials:
@@ -118,7 +119,7 @@ if fase == 'preparar':
     tot = ap = 0
     for k in ('casca', 'fixo', 'movel', 'fora'):
         for o in g[k]:
-            if o['mat'] in ('folha', 'veu', 'cortina'): continue
+            if o['mat'] in ('folha', 'veu', 'cortina') or o.name.startswith(('arco', 'edredao', 'manta')): continue      # inteiros: o refletor não pode deixar passar luz e as dobras não podem abrir buracos
             bm = bmesh.new(); bm.from_mesh(o.data); mortas = []
             for f in bm.faces:
                 a = f.calc_area(); tot += 1

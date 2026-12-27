@@ -20,6 +20,12 @@ for g in sys.argv[3:] or ['casca', 'fixo', 'movel', 'fora']:
             near = ndi.distance_transform_edt(~q, return_distances=False, return_indices=True); b = suave(v, q, 2.5); f = np.where(q[..., None], v, b[tuple(near)])
             d = pyoidn.denoise(np.ascontiguousarray(f, dtype='float32'), hdr=True, filter_type='RTLightmap')
         out[cx][q] = d[q]
+    if g == 'casca':                                               # arestas: a faixa meio tapada por outra superfície (escura) recebe a média suave da luz ao lado, sem traço nem riscos
+        l_, n_ = ndi.label(m0, np.ones((3, 3))); nuc = ndi.binary_erosion(ndi.binary_opening(ndi.binary_closing(ndi.uniform_filter(c.sum(2), 5) > .012, iterations=2) & m0, iterations=2), iterations=5) & m
+        for i, r in enumerate(ndi.find_objects(l_), 1):
+            q = l_[r] == i; b = nuc[r] & q; f = q & ~b
+            if b.sum() < 200: continue
+            near = ndi.distance_transform_edt(~b, return_distances=False, return_indices=True); v = suave(out[r], b, 6.0)[tuple(near)]; v = suave(v, q, 2.0); out[r][f] = v[f]; m[r] |= q
     lab0, n0 = ndi.label(m0, np.ones((3, 3)))                      # texels tapados: preencher só com luz da própria superfície
     for i, s in enumerate(ndi.find_objects(lab0), 1):
         q = lab0[s] == i; b = m[s] & q; f = q & ~b
@@ -28,4 +34,5 @@ for g in sys.argv[3:] or ['casca', 'fixo', 'movel', 'fora']:
     if not N and g != 'fora': y = d.mean(-1, keepdims=True); d = y + (d - y) * .5      # equilíbrio de brancos: a luz devolvida pelo carvalho não pode alaranjar os materiais
     e = np.sqrt(np.clip(d / K, 0, 1));                 # raiz: mais detalhe nas sombras; a página eleva ao quadrado
     e = np.where(e <= .0031308, e * 12.92, 1.055 * e**(1 / 2.4) - .055); e = e * 255 + np.random.default_rng(0).random(e.shape) - .5
-    Image.fromarray(e.clip(0, 255).astype('uint8')).save(f'{S}/luz_{g}{N}.webp', **(dict(lossless=True, quality=60, method=4) if g in ('casca', 'fixo') else dict(quality=96, method=5)))      # paredes, tetos e armários sem perdas: superfícies lisas mostram qualquer mancha; print(g, 'ilhas', n, np.median(d[m]))
+    Image.fromarray(e.clip(0, 255).astype('uint8')).save(f'{S}/luz_{g}{N}.webp', **(dict(lossless=True, quality=60, method=4) if g in ('casca', 'fixo') else dict(quality=96, method=5)))      # paredes, tetos e armários sem perdas: superfícies lisas mostram qualquer mancha
+    print(g, 'ilhas', n, np.median(d[m]))

@@ -17,6 +17,7 @@ DEF = {
  'carvalho': (None,'carvalho',(.9,1.4),.48,0,None), 'branco': ((.84,.83,.80),None,1,.42,0,None),
  'pedra':  (None,'pedra',(1.6,1.6),.62,0,None), 'estremoz': (None,'estremoz',(1.2,1.2),.45,0,None),
  'specks':   (None,'specks',(1.2,1.2),.45,0,None), 'flowstone': (None,'flowstone',(.9,.9),.5,0,None),
+ 'carrara': (None,'estremoz',(.9,.9),.22,0,None),            # base do candeeiro de pé
  'bronze':   ((.105,.075,.052),None,1,.38,.55,None), 'cromado': ((.86,.86,.86),None,1,.09,1,None),
  'inox':     ((.55,.54,.52),None,1,.28,1,None), 'preto': ((.012,.012,.013),None,1,.12,0,None),
  'ceramica': ((.88,.87,.85),None,1,.12,0,None), 'junta': ((.05,.045,.04),None,1,.8,0,None),
@@ -400,6 +401,20 @@ def folhas(nome, base, n, raio, alt, tam, m='folha', copa=None):
         v = [bm.verts.new(q) for q in pts]; a, b = bm.verts.new(c1), bm.verts.new(c2)
         for f in ((v[0], v[1], a), (v[1], v[2], b, a), (v[2], v[3], b), (v[3], v[4], b), (v[4], v[5], a, b), (v[5], v[0], a)): bm.faces.new(f)
     return novo(nome, bm, m, True)
+def arco(b, alvo, alt=2.32, alc=1.80):
+    """candeeiro de pé tipo Arco (Flos): base em mármore branco 55 x 24 cm, haste telescópica em aço, refletor em alumínio; na altura mínima (2,32 m) para o pé-direito de 2,40"""
+    u = (Vector(alvo) - Vector(b)).normalized(); p = lambda s, z: Vector((b[0] + u.x * s, b[1] + u.y * s, z)); M = Matrix.Translation((*b, 0)) @ Matrix.Rotation(math.atan2(u.y, u.x), 4, 'Z')
+    o = caixa('arcob', -9, 9, -12, 12, 0, .55, 'carrara', .012, 3); f = cil('arcof', 0, 0, -.2, .2, .0125, 'preto', seg=24); GRUPOS['movel'].remove(f); f.data.transform(Matrix.Translation((.035, 0, .40)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+    modif(o, 'BOOLEAN', object=f, operation='DIFFERENCE', solver='EXACT'); aplicar(o); bpy.data.objects.remove(f); o.data.transform(M)
+    z0, c = 1.26, 1.02; b_ = alt - .012 - z0; fim = math.pi - math.acos((alc - c) / c); arc = [p(c - c * math.cos(t), z0 + b_ * math.sin(t)) for t in np.linspace(0, fim, 49)]
+    tubo('arcoh', [p(0, .53), p(0, .9), p(0, z0)] + arc[1:17], .0155, 'cromado', suave=False); tubo('arcoh', arc[16:34], .0125, 'cromado', suave=False); tubo('arcoh', arc[33:], .0095, 'cromado', suave=False)
+    cil('arcoc', b[0] * 100, -b[1] * 100, .55, .575, .024, 'cromado', seg=32, bisel=.003); e = arc[-1]; x, y, z = e.x * 100, -e.y * 100, e.z
+    dome = lambda k, dz: [(.012 + (.160 - .012) * math.sin(t) * k if t else .001, z - .022 - dz - .185 * (1 - math.cos(t))) for t in np.linspace(0, math.pi / 2, 20)]
+    torno('arcor', x, y, dome(1, 0), 'cromado', 64); torno('arcoi', x, y, dome(.985, .003), 'papel', 64); cil('arcoc', x, y, z - .03, z + .006, .018, 'cromado', seg=28, bisel=.003)
+    for r in (.045, .06, .075):                              # furos da calote
+        t = math.asin((r - .012) / .148); h = z - .022 - .185 * (1 - math.cos(t))
+        for k in range(16): a = 2 * math.pi * (k + (r == .06) * .5) / 16; cil('arcop', x + 100 * r * math.cos(a), y + 100 * r * math.sin(a), h - .001, h + .0012, .0035, 'preto', seg=8)
+    torno('arcol', x, y, [(.001, z - .155), (.026, z - .148), (.034, z - .12), (.026, z - .092), (.001, z - .085)], 'luz', 28); print('arco: refletor em', round(x), round(y), 'aro a', round(z - .207, 2), 'topo', round(max(q.z for q in arc) + .0125, 3))
 def mobiliario():
     G[0] = 'movel'
     caixa('tapete', 118, 338, 500, 738, .0, .018, 'tapete', .008, 3)
@@ -436,9 +451,7 @@ def mobiliario():
         t = math.pi * (i / 60 - .5) * .97; p.append((.30 * math.cos(t)**.8 + .05 - .0022 * (i % 2), 1.80 + .115 * math.sin(t)))
     torno('cand', x, y, p, 'papel', 72); torno('candi', x, y, [(q[0] - .004, q[1]) for q in p[::-1]], 'papel', 48) if False else None
     tubo('cabo', [(x / 100, -y / 100, 1.63), (x / 100, -y / 100, H)], .003, 'preto', suave=False); cil('floreta', x, y, H - .03, H, .06, 'preto', bisel=.004); torno('lamp', x, y, [(.001, 1.75), (.03, 1.76), (.045, 1.80), (.03, 1.84), (.001, 1.85)], 'luz', 24)
-    # oliveira junto ao roupeiro
-    px, py = 103, 474; torno('vasog', px, py, [(.001, 0), (.14, 0), (.165, .03), (.175, .20), (.168, .33), (.155, .33), (.155, .30), (.001, .295)], 'betao', 56); torno('terra', px, py, [(.001, .305), (.156, .30)], 'terra', 40)
-    tubo('tronco', [(px / 100, -py / 100, .28), (px / 100 - .02, -py / 100 + .02, .6), (px / 100 + .02, -py / 100 + .03, .95), (px / 100 - .01, -py / 100 + .03, 1.18)], .013, 'ramo'); folhas('copa', (px / 100 - .01, -py / 100 + .03, 1.18), 820, .32, .62, .062)
+    arco((1.03, -4.80), (2.40, -6.20))
     # cozinha: apontamentos
     caixa('tabua', 263, 287, 78.4, 80.4, .89, 1.22, 'nogueira', .03, 4); caixa('tabuac', 272.5, 277.5, 78.4, 80.4, 1.21, 1.33, 'nogueira', .01, 3); o = cil('tabuar', 0, 0, 0, .014, .125, 'papel', seg=56, bisel=.003); o.matrix_world = Matrix.Translation((2.53, -.83, 1.013)) @ Matrix.Rotation(math.radians(82), 4, 'X')
     torno('pote', 296, 90, [(.001, .888), (.045, .888), (.05, .90), (.05, .985), (.046, 1.0), (.001, 1.0)], 'papel', 40)

@@ -170,6 +170,7 @@ const PAV = z => z === 'Inst. sanitária' ? 'cerâmico Aleluia Specks' : 'multic
 const DECOR = ['Mobiliário e decoração', 'Elemento ilustrativo, não incluído na fração.'];
 function acabamento(n, g, { x, y, z }) {
   const is = x > 4.8 && z < 2.1 || x > 5.98 && z < 2.44, coz = x < 4.72 && z < 1.42;
+  if (g === 'movel' && x > .8 && x < 2.6 && z > 4.6 && z < 6.4 && (['carrara', 'cromado'].includes(n) || y > 1.6)) return ['Candeeiro de pé Arco', 'Flos, com base em mármore branco. Elemento ilustrativo, não incluído na fração.'];
   if (g === 'movel') return DECOR;
   if (g === 'fora') return n === 'relva' || n === 'folha' ? ['Floreira', 'Terra vegetal com relva.'] : n === 'bronze' ? ['Aço à cor bronze', 'Tapa-vistas, pilares e caixa da máquina de ar condicionado em aço lacado.'] : ['Betão', 'Floreira e painéis de fachada em betão pré-fabricado à vista, pigmentado à cor bege.'];
   if (z > 7.68 && ['bronze', 'vidro', 'inox'].includes(n)) return ['Janela', 'Caixilho em PVC Caixiave W76 com película à cor bronze e vidro duplo. Uma folha fixa e uma de abrir.'];
