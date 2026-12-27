@@ -30,7 +30,8 @@ def tapar():
     me = bpy.data.meshes.new('tapa'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('tapa', me); bpy.context.scene.collection.objects.link(o)
 
 NOITE = '_n' if os.environ.get('NOITE') else ''
-FOCOS = ((180, 150, 32), (370, 150, 32), (150, 330, 30), (535, 262, 24), (530, 140, 13), (650, 140, 13), (730, 150, 16))   # x, y (cm), W: focos de teto do modelo; trocar pela iluminação do projeto
+import cena
+FOCOS = cena.FOCOS                       # focos do projeto de eletricidade
 def normais():
     """normais pesadas pela área: as faces planas ficam mesmo planas e só os bisels arredondam (reflexos e luz corretos)"""
     for k in ('casca', 'fixo', 'movel', 'fora'):
@@ -61,10 +62,17 @@ def anoitecer(rua=False, candeeiros=True):
         if o.data.type == 'SUN' or o.name.startswith(('teto', 'portal')): o.hide_render = True
         elif o.name.startswith('ponto'): o.data.color = (1, .85, .68); z = o.location.z; o.data.energy, o.data.shadow_soft_size = (15, .03) if z < 1.5 else (46, .15) if z < 2 else (7, .05)
     def nova(t, e, p, cor=(1, .86, .70), **k):
-        l = bpy.data.lights.new('noite', t); l.energy = e; l.color = cor; [setattr(l, a, b) for a, b in k.items()]; o = bpy.data.objects.new('noite', l); sc.collection.objects.link(o); o.location = p
+        l = bpy.data.lights.new('noite', t); l.energy = e; l.color = cor; [setattr(l, a, b) for a, b in k.items()]; o = bpy.data.objects.new('noite', l); sc.collection.objects.link(o); o.location = p; return o
     if not rua:
         for x, y, e in FOCOS: nova('SPOT', e, (x / 100, -y / 100, 2.40 - .03), spot_size=math.radians(105), spot_blend=.75, shadow_soft_size=.035)
     if not rua: nova('AREA', 9, (2.73, -1.0475, 1.592), shape='RECTANGLE', size=2.7, size_y=.02)          # fita de luz sob os móveis altos
+    if not rua:                                                                                            # apliques e luz de teto do projeto
+        for x, y, v in cena.PLP:
+            p = (x / 100 - .04 * (v == 'w'), -y / 100 + .04 * (v == 'n'))
+            for s in (1, -1): q = nova('SPOT', 11, (*p, 1.75 + s * .07), spot_size=math.radians(110), spot_blend=.8, shadow_soft_size=.03); q.rotation_euler = (math.pi * (s > 0), 0, 0)
+        for x in cena.PLP_EXT:
+            for s, e in ((1, 8), (-1, 22)): q = nova('SPOT', e, (x / 100, -cena.EXT / 100 - .045, 2.0 + s * .085), spot_size=math.radians(115), spot_blend=.8, shadow_soft_size=.03); q.rotation_euler = (math.pi * (s > 0), 0, 0)
+        nova('POINT', 42, (cena.PLT[0] / 100, -cena.PLT[1] / 100, 2.352), shadow_soft_size=.02)
     if not rua: nova('POINT', 70, (2.29, -6.086, 1.875), shadow_soft_size=.03)                             # candeeiro de pé, dentro do refletor
     sc.cycles.sample_clamp_indirect = 2
     for x in (-24, -8, 11, 27) if candeeiros else (): nova('POINT', 260, (x, -18.6, 5.2), (1, .66, .36), shadow_soft_size=.12)
@@ -95,7 +103,7 @@ if fase == 'preparar':
     from scipy import ndimage as ndi
     ocu = np.array(im); livre = ndi.distance_transform_edt(ocu == 0) * p > .17; ini = (int((3.7 - ox) / p), int((-5.4 - oy) / p)); lab, _ = ndi.label(livre); Image.fromarray((livre[::-1] * 200 + ocu[::-1] * 55).astype('uint8')).save(f'{W}/nav.png'); assert livre[ini[1], ini[0]]; livre = lab == lab[ini[1], ini[0]]
     for n, (x, y) in {'sala': (3.7, -5.4), 'cozinha': (2.7, -2.0), 'is': (6.0, -1.7), 'quarto': (5.2, -5.0)}.items(): print(n, bool(livre[int((y - oy) / p), int((x - ox) / p)]))
-    json.dump(dict(x0=ox, y0=oy, passo=p, nx=nx, ny=ny, linhas=[''.join('1' if v else '0' for v in l) for l in livre]), open(f'{S}/circulacao.json', 'w')); Image.fromarray((livre[::-1] * 200 + ocu[::-1] * 55).astype('uint8')).save(f'{W}/nav.png')
+    json.dump(dict(x0=ox, y0=oy, passo=p, nx=nx, ny=ny, linhas=[''.join('1' if v else '0' for v in l) for l in livre], ele=cena.eletrico()), open(f'{S}/circulacao.json', 'w')); Image.fromarray((livre[::-1] * 200 + ocu[::-1] * 55).astype('uint8')).save(f'{W}/nav.png')
     # 2. simplificar malhas densas
     for k in ('fixo', 'movel', 'fora'):
         for o in g[k]:

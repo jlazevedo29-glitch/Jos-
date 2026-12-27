@@ -169,6 +169,8 @@ function irPara(nome) { const d = DIV[nome]; rota = caminho(d[0], d[1]); const [
 const PAV = z => z === 'Inst. sanitária' ? 'cerâmico Aleluia Specks' : 'multicamada LICO Wood Longus, Cortina Oak Alabaster';
 const DECOR = ['Mobiliário e decoração', 'Elemento ilustrativo, não incluído na fração.'];
 function acabamento(n, g, { x, y, z }) {
+  // aparelhagem, luminárias e ar condicionado: o mais próximo do ponto tocado (posições vindas dos projetos de especialidade)
+  let e = null, m = 1; for (const q of nav.ele || []) { const d = Math.hypot(x - q[0], y - q[1], z - q[2]) / q[3]; if (d < m) { m = d; e = q; } } if (e) return [e[4], e[5]];
   const is = x > 4.8 && z < 2.1 || x > 5.98 && z < 2.44, coz = x < 4.72 && z < 1.42;
   if (g === 'movel' && x > .8 && x < 2.6 && z > 4.6 && z < 6.4 && (['carrara', 'cromado'].includes(n) || y > 1.6)) return ['Candeeiro de pé Arco', 'Flos, com base em mármore branco. Elemento ilustrativo, não incluído na fração.'];
   if (g === 'movel') return DECOR;
@@ -234,7 +236,7 @@ $('dianoite').addEventListener('click', async () => {
     if (!LUZ[m]) { tx.textContent = 'A acender…'; await Promise.all(NOITE.filter(n => !dados[n + '_n']).map(n => buscar(n + '_n.webp'))); LUZ[m] = sondas('_n'); }
     if (!matchMedia('(prefers-reduced-motion:reduce)').matches) { brilhoAlvo = .04; await espera(260); }
     aplica(m); fechaAcab(); brilhoAlvo = 1;
-    if (m === 'noite') { const [t, p, pe] = $('acab').children; t.textContent = 'De noite'; p.textContent = 'Focos, candeeiro, apliques e luz da bancada acesos.'; pe.textContent = 'Iluminação ilustrativa, a ajustar ao projeto de iluminação.'; $('acab').hidden = false; $('ajuda').hidden = sumiu = true; }
+    if (m === 'noite') { const [t, p, pe] = $('acab').children; t.textContent = 'De noite'; p.textContent = 'Luzes de teto, apliques e luz da bancada acesos, nas posições do projeto de eletricidade.'; pe.textContent = 'Modelos de luminária e intensidade ilustrativos. O candeeiro de pé é decorativo.'; $('acab').hidden = false; $('ajuda').hidden = sumiu = true; }
   } catch (e) { console.error(e); brilhoAlvo = 1; tx.textContent = 'Tentar outra vez'; }
   b.removeAttribute('aria-busy');
 });

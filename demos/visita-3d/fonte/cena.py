@@ -28,7 +28,7 @@ DEF = {
  'cortina': ((.80,.73,.62),'linho',(.2,.2),.95,0,None), 'veu': ((.92,.88,.80),'linho',(.12,.12),.95,0,None),
  'madeira':  ((1,.97,.93),'carvalho',(.7,1.1),.45,0,None), 'terracota': (None,'terracota',(.5,.5),.8,0,None),
  'folha':    ((.085,.135,.05),None,1,.5,0,None), 'terra': ((.05,.035,.025),None,1,1,0,None), 'ramo': ((.17,.115,.075),None,1,.85,0,None),
- 'betao':    (None,'betao',(1.6,1.6),.85,0,None), 'quadro': (None,'quadro','uv',.8,0,None), 'papel': ((.88,.84,.76),None,1,.9,0,None),
+ 'betao':    (None,'betao',(1.6,1.6),.85,0,None), 'aparelho': ((.86,.855,.84),None,1,.35,0,None), 'alveolo': ((.66,.655,.64),None,1,.45,0,None), 'quadro': (None,'quadro','uv',.8,0,None), 'papel': ((.88,.84,.76),None,1,.9,0,None),
  'livro1':   ((.42,.20,.13),None,1,.7,0,None), 'livro2': ((.72,.66,.56),None,1,.7,0,None), 'livro3': ((.16,.19,.17),None,1,.7,0,None),
  'estore':   ((.80,.74,.63),'linho',(.12,.12),.95,0,None),
  'relva': ((.10,.13,.05),None,1,1,0,None), 'asfalto': ((.13,.125,.12),None,1,.9,0,None), 'telha': ((.42,.17,.09),None,1,.9,0,None), 'cal': ((.80,.78,.74),None,1,.9,0,None), 'creme': ((.72,.62,.47),None,1,.9,0,None),
@@ -211,8 +211,8 @@ def arquitetura():
     caixa('folha', 492.5, 496.5, 322, 402, .008, 2.085, 'lacado', .002, 1); macaneta(496.5, 396, 1.05, 1, 0, 0, -1)         # quarto, aberta
     # porta de entrada (fechada)
     caixa('pentrada', 68, 74.5, 171, 266, .006, 2.095, 'lacado', .003, 1)
-    tubo('bola', [(.745, -1.78, 1.05), (.751, -1.78, 1.05)], .026, 'inox', suave=False); tubo('bola', [(.75, -1.78, 1.05), (.79, -1.78, 1.05)], .009, 'inox')
-    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=18, radius=.026, matrix=Matrix.Translation((.805, -1.78, 1.05))); novo('bola', bm, 'inox', True)
+    tubo('bola', [(.745, -2.59, 1.05), (.751, -2.59, 1.05)], .026, 'inox', suave=False); tubo('bola', [(.75, -2.59, 1.05), (.79, -2.59, 1.05)], .009, 'inox')
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=18, radius=.026, matrix=Matrix.Translation((.805, -2.59, 1.05))); novo('bola', bm, 'inox', True)
     caixa('junta', 60, 67, 166, 271, 0, 2.12, 'junta')
     for a in ((69, 77.2, 160, 169.5), (69, 77.2, 267.5, 277)): caixa('guarn', *a, 0, 2.18, 'lacado', .002, 1)
     caixa('guarn', 69, 77.2, 169.5, 267.5, 2.10, 2.18, 'lacado', .002, 1); cil('oculo', 0, 0, 0, .01, .008, 'inox', seg=16).matrix_world = Matrix.Translation((.7455, -2.185, 1.52)) @ Matrix.Rotation(math.pi / 2, 4, 'Y')
@@ -227,12 +227,102 @@ def arquitetura():
         c = Vector(((xm - 5.2) / 100, -7.775, 1.03)); n = Vector((0, 1, 0))
         caixa('esc', xm - 6.7, xm - 3.7, 776.7, 777.6, .965, 1.095, 'inox', .003, 2); tubo('puxj', [c, c + n * .04, c + n * .05 + Vector((-.02, 0, 0)), c + n * .05 + Vector((-.13, 0, 0))], .009, 'inox')
     for v in VAOS: vao(*v)
-    # focos
-    for x, y in ((180, 150), (370, 150), (150, 330), (535, 262), (530, 140), (650, 140), (730, 150)):
+    eletricidade()
+
+# ---------------------------------------------------------------- eletricidade (projeto 1697, peças ELE-401, 441, 501 e 601 do piso 1, fração 2.1 = J)
+# x, y em cm lidos do PDF à escala 1:100; alturas não cotadas no projeto: 1,10 m comandos, 0,30 m tomadas, 1,75 m apliques
+FOCOS = ((543, 381, 28), (660, 381, 28), (536, 161, 20), (636, 161, 20))                # L1 quarto (g), L2 IS (f): x, y, W
+PLP = ((471.3, 382, 'w'), (584.4, 262, 'w'), (187.8, 754, 'n'))                         # apliques a, a, c
+PLP_EXT = (496, 752)                                                                    # apliques i, na fachada da varanda
+PLT = (305.4, 611.9)                                                                    # ponto de teto d
+_c = 'Posição do projeto de eletricidade. Modelo e altura ilustrativos.'
+_I, _E, _T = 'Interruptor', 'Comando de estore', 'Tomada'
+# (tipo, x, y, z, vira a, título, texto)
+APARELHOS = (
+    ('i2', 75.7, 147, 1.10, 'e', _I, 'Comutador de escada duplo: candeeiro da mesa e apliques da sala.'),
+    ('i2', 75.7, 451, 1.10, 'e', _I, 'Comutador de escada duplo: candeeiro da mesa e apliques da sala.'), ('i2', 75.7, 458.1, 1.10, 'e', _I, 'Comutador de escada duplo: luz de teto e aplique da zona de estar.'),
+    ('t', 75.7, 465, .30, 'e', _T, 'Tomada Schuko com alvéolos protegidos.'),
+    ('i2', 471.3, 460.6, 1.10, 'w', _I, 'Comutador de escada duplo: luz de teto e aplique da zona de estar.'), ('i1', 471.3, 765, 1.10, 'w', _I, 'Comutador de escada: luzes da varanda.'),
+    ('e', 471.3, 388.5, 1.10, 'w', _E, 'Comando local do estore da sala.'),
+    *(('t', 471.3, 608 + k * 7.1, .30, 'w', _T, 'Conjunto de três tomadas Schuko, para a televisão.') for k in (-1, 0, 1)),
+    ('i1', 147, 77.7, 1.10, 's', _I, 'Interruptor simples: luz da bancada.'), *(('t', 165 + k * 7.1, 77.7, 1.10, 's', _T, 'Conjunto de duas tomadas Schuko na bancada, IP21.') for k in (-.5, .5)),
+    ('i2', 477, 216, 1.10, 's', _I, 'Comutador de lustre: aplique do espelho e focos da instalação sanitária.'), ('t', 584.4, 262, .30, 'w', _T, 'Tomada Schuko com alvéolos protegidos.'),
+    ('t', 485.1, 100, 1.10, 'e', _T, 'Tomada Schuko junto ao lavatório.'), ('t', 485.1, 187, .30, 'e', _T, 'Alimentação do toalheiro elétrico.'),
+    ('i2', 591.4, 320, 1.10, 's', _I, 'Comutador de escada duplo: focos e apliques do quarto.'), ('e', 591.4, 320, 1.171, 's', _E, 'Comando local do estore do quarto.'), ('t', 591.4, 320, .30, 's', _T, 'Tomada Schuko com alvéolos protegidos.'),
+    *(('t', 484, 636 + k * 7.1, .30, 'e', _T, 'Conjunto de duas tomadas Schuko, para a televisão.') for k in (-.5, .5)),
+    ('i1', 772.4, 507, .78, 'w', _I, 'Inversor: focos do quarto.'), ('i1', 772.4, 514.1, .78, 'w', _I, 'Inversor: apliques do quarto.'), ('t', 772.4, 525.6, .78, 'w', _T, 'Tomada Schuko à cabeceira.'),
+    ('i2', 772.4, 701, .78, 'w', _I, 'Comutador de escada duplo: focos e apliques do quarto.'), ('t', 772.4, 711, .78, 'w', _T, 'Tomada Schuko à cabeceira.'),
+    ('i1', 721, 765, 1.10, 'w', _I, 'Comutador de escada: luzes da varanda.'),
+    *(('t', 686 + k * 7.1, 479, .745, 'c', _T, 'Conjunto de duas tomadas montado na secretária.') for k in (-.5, .5)))
+# unidades interiores murais (projeto 1697, peças MCL-161 e MVE-131 do piso 1): x, y do eixo na parede, vira a, nome
+UIS = ((141.3, 754, 'n', 'UI 2.1.2'), (484, 691.5, 'e', 'UI 2.1.1')); UI_L, UI_H, UI_P, UI_Z = 81.2, 29.9, 19.9, 1.95     # Midea CB1-09HRFN8-I; topo a 15 cm do teto (altura não cotada)
+def eletrico():
+    """pontos tocáveis da página: [x, y, z (m, eixos da página), raio, título, texto]"""
+    L = [[x / 100, z, y / 100, .055, t, f'{d} {_c}'] for _, x, y, z, _, t, d in APARELHOS]; l = lambda x, y, z, r, t, d: L.append([x / 100, z, y / 100, r, t, f'{d} Posição do projeto de eletricidade. Modelo de luminária ilustrativo.'])
+    for x, y, _ in FOCOS: l(x, y, 2.40, .075, 'Foco de teto', 'Foco encastrado no teto falso.')
+    for x, y, v in PLP: l(x - 4 * (v == 'w'), y - 4 * (v == 'n'), 1.75, .13, 'Aplique', 'Ponto de luz de parede, com luz para cima e para baixo.')
+    for x in PLP_EXT: l(x, EXT + 4, 2.0, .15, 'Aplique da varanda', 'Ponto de luz de parede exterior.')
+    l(*PLT, 2.36, .26, 'Luz de teto', 'Ponto de luz de teto da zona de estar.'); l(358, 377, 1.80, .40, 'Candeeiro da mesa', 'Ponto de luz de teto sobre a mesa de refeições.')
+    for y in (530, 712): l(760, y, 1.40, .20, 'Aplique de cabeceira', 'Ponto de luz de parede.')
+    l(575, 82, 2.10, .32, 'Aplique do espelho', 'Ponto de luz de parede sobre o espelho.')
+    for x, y, v, n in UIS:
+        for k in (-27, 0, 27): L.append([(x + (k if v == 'n' else 12)) / 100, UI_Z + .15, (y + (k if v == 'e' else -12)) / 100, .23, 'Ar condicionado', f'Unidade interior mural Midea CB1-09HRFN8-I ({n}), 81 × 30 × 20 cm. Posição do projeto de AVAC. Altura ilustrativa.'])
+    return L
+def _vira(v, x, y, z):
+    R = Matrix.Rotation(-math.pi / 2, 4, 'X') if v == 'c' else Matrix.Rotation({'s': 0, 'e': math.pi / 2, 'n': math.pi, 'w': -math.pi / 2}[v], 4, 'Z'); return Matrix.Translation((x / 100, -y / 100, z)) @ R
+def aparelho(t, x, y, z, v):
+    """módulo de 71 mm com espelho branco; origem na parede, a sair para sul"""
+    g = GRUPOS[G[0]]; n0 = len(g); b = 3.52
+    caixa('ap', -b, b, 0, .75, -b / 100, b / 100, 'aparelho', .0012, 1)
+    if t == 't':
+        def disco(n, r, y0, y1, m, seg=24, dx=0, dz=0): o = cil(n, 0, 0, y0 / 100, y1 / 100, r / 100, m, seg=seg); o.data.transform(Matrix.Translation((dx / 100, 0, dz / 100)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+        disco('apa', 2.12, .5, .84, 'aparelho'); disco('apa', 1.93, .5, .86, 'alveolo')
+        for k in (-.95, .95): disco('apf', .26, .5, .885, 'preto', 10, k)
+        for k in (-1.72, 1.72): caixa('apt', -.22, .22, .5, .92, k / 100 - .0016, k / 100 + .0016, 'inox')
+    else:
+        d = 2.72
+        for a, c in ((-d, d),) if t == 'i1' else ((-d, -.05), (.05, d)): caixa('apt', a, c, .6, 1.02, -d / 100, d / 100, 'aparelho', .0009, 1)
+        if t == 'e':
+            for k, q in ((-1.38, 1), (1.38, -1)):
+                bm = bmesh.new(); bm.faces.new([bm.verts.new((p / 100, -.01035, h * q / 100)) for p, h in ((k - .5, -.35), (k + .5, -.35), (k, .5))][::q]); novo('apf', bm, 'preto')
+    M = _vira(v, x, y, z)
+    for o in g[n0:]: o.data.transform(M)
+def maquina(x, y, v):
+    """unidade interior mural: corpo branco de cantos macios, lâmina de saída de ar em baixo e grelha de retorno em cima"""
+    g = GRUPOS[G[0]]; n0 = len(g); z0 = UI_Z
+    def extr(n, pts, l, m, suave=True):
+        bm = bmesh.new(); A = [[bm.verts.new((sx * l / 200, -d / 100, z0 + z / 100)) for d, z in pts] for sx in (-1, 1)]
+        for i in range(len(pts)): j = (i + 1) % len(pts); bm.faces.new((A[0][i], A[0][j], A[1][j], A[1][i]))
+        bm.faces.new(A[0][::-1]); bm.faces.new(A[1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = novo(n, bm, m, suave)
+        if suave: o.data.set_sharp_from_angle(angle=math.radians(38))
+    curva = [(8.5, 0), (12.2, .7), (15.2, 2.4), (17.4, 5), (18.9, 8.4), (19.6, 12)]
+    extr('ac', [(0, 0), *curva, (UI_P, 16), (UI_P, 26.8), (19.5, 28.6), (18.4, 29.6), (17, UI_H), (0, UI_H)], UI_L, 'aparelho')
+    def lam(i0, i1, e): c = curva[i0:i1]; return c + [(d + e * .8, z - e * .6) for d, z in c[::-1]]
+    extr('acf', lam(0, 5, .12), UI_L - 5, 'preto'); extr('acl', lam(0, 5, .42), UI_L - 6, 'aparelho')
+    for k in range(7): caixa('acg', -UI_L / 2 + 4, UI_L / 2 - 4, 3 + k * 2, 3.9 + k * 2, z0 + .2991, z0 + .2996, 'junta')
+    M = _vira(v, x, y, 0)
+    for o in g[n0:]: o.data.transform(M)
+def eletricidade():
+    G[0] = 'fixo'
+    for a in APARELHOS:
+        if a[1] != 772.4 and a[4] != 'c': aparelho(*a[:5])
+    G[0] = 'movel'
+    for a in APARELHOS:                                    # na cabeceira e na secretária
+        if a[1] == 772.4 or a[4] == 'c': aparelho(*a[:5])
+    G[0] = 'fixo'
+    for x, y, _ in FOCOS:
         torno('foco', x, y, [(.001, H - .012), (.034, H - .012), (.036, H - .002), (.046, H - .003), (.048, H + .001)], 'branco', 32); torno('focol', x, y, [(.001, H - .0125), (.032, H - .0125)], 'luz', 24)
-    # interruptores / tomadas
-    for x0, x1, y0, y1, z in ((75.7, 76.5, 283 - 170, 283 - 162, 1.02),): pass
-    caixa('int', 470.5, 471.3, 326, 334, 1.05, 1.13, 'branco', .004, 2); caixa('tom', 470.5, 471.3, 640, 656, .27, .35, 'branco', .004, 2); caixa('int', 484, 484.8, 408, 416, 1.05, 1.13, 'branco', .004, 2)
+    def caixilho(n, x, y, z, v, l, p, h, m):               # aplique de caixa, aberto em cima e em baixo
+        g = GRUPOS[G[0]]; n0 = len(g); caixa(n, -l, l, 0, p, -h, h, m, .003, 2)
+        for s in (-1, 1): caixa(n + 'l', -l + 1, l - 1, 1, p - 1, s * h - .0006, s * h + .0006, 'luz')
+        M = _vira(v, x, y, z)
+        for o in g[n0:]: o.data.transform(M)
+    for x, y, v in PLP: caixilho('plp', x, y, 1.75, v, 5.5, 8, .065, 'branco')
+    for x, y, v, _ in UIS: maquina(x, y, v)
+    x, y = PLT; torno('plafb', x, y, [(.19, H + .001), (.19, H - .012), (.001, H - .012)], 'branco', 64); torno('plaf', x, y, [(.19, H - .012), (.212, H - .02), (.218, H - .045), (.21, H - .068), (.17, H - .080), (.001, H - .084)], 'papel', 72)
+    G[0] = 'fora'
+    for x in PLP_EXT: caixilho('plp', x, EXT, 2.0, 's', 5, 8, .08, 'bronze')
+    G[0] = 'fixo'
 
 # ---------------------------------------------------------------- cozinha, roupeiros, instalação sanitária
 def puxador(x, y, z, sx, sy, m='madeira', r=.021):
@@ -437,10 +527,10 @@ def mobiliario():
     # tela encostada à parede nascente, pousada no chão
     n0 = len(GRUPOS['movel']); caixa('moldura', -3.4, 0, -58, 58, 0, 2.04, 'madeira', .002, 1); bm = bmesh.new(); f = bm.faces.new([bm.verts.new(v) for v in ((-.0345, -.565, .015), (-.0345, .565, .015), (-.0345, .565, 2.025), (-.0345, -.565, 2.025))][::-1]); uvl = bm.loops.layers.uv.new('UVMap')
     for l in f.loops: l[uvl].uv = (.5 - l.vert.co.y / 1.13, (l.vert.co.z - .015) / 2.01)
-    novo('tela', bm, 'quadro'); M = Matrix.Translation((4.60, -5.72, .004)) @ Matrix.Rotation(math.radians(2.7), 4, 'Y')
+    novo('tela', bm, 'quadro'); M = Matrix.Translation((4.60, -5.34, .004)) @ Matrix.Rotation(math.radians(2.7), 4, 'Y')
     for o in GRUPOS['movel'][n0:]: o.data.transform(M)
     # mesa redonda de 1 m com pé cónico + 4 cadeiras (lugares da planta)
-    x, y = 372, 372; torno('mj', x, y, [(.001, .712), (.45, .712), (.492, .724), (.50, .736), (.498, .746), (.49, .75), (.001, .75)], 'madeira', 96); torno('mjp', x, y, [(.001, 0), (.225, 0), (.23, .01), (.20, .30), (.155, .712)], 'madeira', 72)
+    x, y = 358, 377; torno('mj', x, y, [(.001, .712), (.45, .712), (.492, .724), (.50, .736), (.498, .746), (.49, .75), (.001, .75)], 'madeira', 96); torno('mjp', x, y, [(.001, 0), (.225, 0), (.23, .01), (.20, .30), (.155, .712)], 'madeira', 72)
     for sx, sy in ((-1, -1), (1, -1), (-1, 1), (1, 1)): cadeira(x + sx * 47, y + sy * 47, math.atan2(sy, -sx) - math.pi / 2)
     torno('prato', x - 12, y + 8, [(.001, .753), (.10, .753), (.135, .77), (.137, .776), (.10, .762), (.001, .76)], 'nogueira', 56)
     for a, d, h in ((.3, .042, 0), (2.4, .042, 0), (4.5, .042, 0), (1.2, .005, .055)): torno('fruta', x - 12 + 100 * d * math.cos(a), y + 8 + 100 * d * math.sin(a), [(.001, 0), (.02, .003), (.034, .018), (.038, .036), (.034, .055), (.02, .068), (.001, .071)], 'laranja', 28, .762 + h)
@@ -459,8 +549,8 @@ def mobiliario():
     torno('potep', 382, 90, [(.001, .888), (.052, .888), (.062, .92), (.060, .985), (.052, .985), (.05, .97), (.001, .968)], 'papel', 40); folhas('erva', (3.82, -.90, 1.02), 260, .11, .17, .04)
     for k in range(3): torno('pratos', 148, 100, [(.001, .888), (.06, .888), (.10, .899), (.10, .902), (.001, .895)], 'papel', 48, .008 * k)
     # cortinas: véu e linho opaco
-    cortina(214, 338, 748, 'veu', .085, .030); cortina(150, 212, 747, 'cortina', .075, .036); cortina(556, 640, 748, 'veu', .085, .030); cortina(498, 556, 747, 'cortina', .075, .036); cortina(690, 733, 747, 'cortina', .07, .036)
-    for a, b in ((78, 440), (487, 774)): caixa('calha', a, b, 745, 750, 2.385, 2.40, 'branco')
+    cortina(262, 372, 748, 'veu', .085, .030); cortina(203, 260, 747, 'cortina', .075, .036); cortina(556, 640, 748, 'veu', .085, .030); cortina(498, 556, 747, 'cortina', .075, .036); cortina(690, 733, 747, 'cortina', .07, .036)
+    for a, b in ((201, 440), (487, 774)): caixa('calha', a, b, 745, 750, 2.385, 2.40, 'branco')
     # quarto: cama com painel de cabeceira em carvalho a toda a largura
     for a, b in ((440.5, 517), (517.4, 621), (621.4, 725), (725.4, 743)): o = caixa('painel', 772.4, 775.8, a, b, .07, 1.06, 'carvalho', .001, 1); o['veio'] = 1; o['desl'] = a * .017
     caixa('painelt', 771.6, 775.8, 440.5, 743, 1.06, 1.075, 'carvalho')['veio'] = 1
@@ -596,5 +686,5 @@ def luz(cena, sol=(23, 232), fundo=None):
     # luz da IS e reforço quente da cozinha (sem janela)
     for x, y, en, t in ((5.75, -1.45, 11, 1.1), (7.2, -1.6, 4, .5), (5.35, -2.62, 4, .3), (2.7, -1.75, 16, 1.4), (6.0, -4.0, 10, .6), (2.6, -4.4, 14, 1.6), (5.9, -5.9, 10, 1.4)):
         p = bpy.data.lights.new('teto', 'AREA'); p.energy = en; p.size = t; p.color = (1, .92, .83); q = bpy.data.objects.new('teto', p); cena.collection.objects.link(q); q.location = (x, y, H - .02)
-    for p0, en, r_ in (((7.52, -5.30, 1.33), 3.0, .03), ((7.52, -7.12, 1.33), 3.0, .03), ((3.72, -3.72, 1.8), 16, .05), ((5.75, -.86, 2.06), 4, .05)):
+    for p0, en, r_ in (((7.52, -5.30, 1.33), 3.0, .03), ((7.52, -7.12, 1.33), 3.0, .03), ((3.58, -3.77, 1.8), 16, .05), ((5.75, -.86, 2.06), 4, .05)):
         p = bpy.data.lights.new('ponto', 'POINT'); p.energy = en; p.shadow_soft_size = r_; p.color = (1, .80, .57); q = bpy.data.objects.new('ponto', p); cena.collection.objects.link(q); q.location = p0
