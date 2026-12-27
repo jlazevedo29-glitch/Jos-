@@ -215,7 +215,7 @@ $('verimg').addEventListener('click', () => { const m = $('imagem'), i = m.query
 $('imagem').addEventListener('click', e => { if (e.target.tagName !== 'IMG') $('imagem').close(); });
 
 /* Dia e noite: troca os mapas de luz e os reflexos; os ficheiros da noite só são pedidos no primeiro toque */
-const EXPO = { dia: 1.9, noite: 1.9 }, LUZ = {}; let modo = 'dia', brilho = 1, brilhoAlvo = 1;
+const EXPO = { dia: 1.9, noite: 1.6 }, LUZ = {}; let modo = 'dia', brilho = 1, brilhoAlvo = 1;
 const NOITE = ['luz_casca', 'luz_fixo', 'luz_movel', 'luz_fora', 'pano_fora', 'pano_sala', 'pano_quarto', 'pano_is'];
 function sondas(suf) { const pm = new THREE.PMREMGenerator(R), env = {}; for (const s of ['sala', 'quarto', 'is', 'fora']) env[s] = pm.fromEquirectangular(dados['pano_' + s + suf]).texture; pm.dispose(); return env; }
 function aplica(m) {
