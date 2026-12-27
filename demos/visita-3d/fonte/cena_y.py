@@ -195,7 +195,8 @@ APARELHOS = [
     ('i2', 489, 535.8, 1.10, 'n', _I, 'Comutador duplo: focos e apliques da suite.'), ('e', 489, 535.8, 1.171, 'n', _E, 'Comando local dos estores da suite.'), ('i2', 466, 375.8, 1.10, 's', _I, 'Comutador de lustre: espelho e focos da instalação sanitária.'), *par(489, 535.8, .30, 'n', 1, _t, 'x'), *par(861.1, 142, .30, 'w', 2, 'Conjunto de duas tomadas Schuko, para a televisão.', 'y'), ('i1', 861.1, 440, 1.10, 'w', _I, 'Comutador: focos da suite.'), ('i1', 861.1, 165, 1.10, 'w', _I, 'Comutador: luzes da varanda.'),
     ('i2', 497.4, 656, 1.10, 'e', _I, 'Comutador duplo: focos e apliques do quarto.'), ('e', 497.4, 656, 1.171, 'e', _E, 'Comando local do estore do quarto.'), *par(497.4, 656, .30, 'e', 1, _t, 'y'), *par(690, 547.8, .30, 's', 2, 'Conjunto de duas tomadas Schuko, para a televisão.', 'x'), ('i1', 846, 547.8, 1.10, 's', _I, 'Comutador: luzes da varanda.')]
 def loc(v, x, y, u, d=0): p = _vira(v, x, y, 0) @ Vector((u / 100, -d / 100, 0)); return p.x * 100, -p.y * 100     # u ao longo da parede, d para fora
-DISCOS = [(x, y, v, 1.75) for x, y, v in (*PLP, CAIXA_L)] + [(*loc(v, x, y, u), v, 1.42) for v, x, y in CAMAS for u in (-93, 93)]      # apliques interiores: o disco escolhido pelo cliente para o pequeno hall
+DISCOS = [(x, y, v, 1.75) for x, y, v in (*PLP, CAIXA_L)]                     # hall e pilar da sala: o disco escolhido pelo cliente; nos quartos ficam os cones em latão da J
+ARCO = ((436, 1140), (580, 1250))                                      # candeeiro de pé: base e projeção do refletor
 CAB = []
 for _v, _x, _y in CAMAS:                                             # comandos e tomadas nas cabeceiras, junto às mesas
     for _u, _s in ((-93, 1), (95, -1)):
@@ -207,6 +208,8 @@ def eletrico():
     for x, y, v, z in DISCOS: l(*loc(v, x, y, 0, 4), z, .18, 'Aplique', 'Ponto de luz de parede, com disco em tecido e esfera em latão.')
     l(*MESA, 1.72, .42, 'Candeeiro da mesa', 'Candeeiro de papel sobre a mesa de refeições.')
     for k in (-66, 0, 66): L.append([LINHA[0] / 100, LINHA[3] + .02, (LINHA[1] + k) / 100, .34, 'Candeeiro da ilha', 'Candeeiro linear suspenso, centrado com a ilha. Proposta de decoração: ponto de luz a acrescentar ao projeto de eletricidade. Modelo e altura ilustrativos.'])
+    for v, x, y in CAMAS:
+        for u in (-93, 93): l(*loc(v, x, y, u, 15), 1.40, .2, 'Aplique de cabeceira', 'Ponto de luz de parede.')
     for x, y, v in ESPELHOS: l(*loc(v, x, y, 0, 4), 2.10, .32, 'Aplique do espelho', 'Ponto de luz de parede sobre o espelho.')
     for x, y, v in PLP_EXT: l(*loc(v, x, y, 0, 4), 2.0, .15, 'Aplique da varanda', 'Ponto de luz de parede exterior.')
     for x, y, v, n, e in UIS:
@@ -256,8 +259,8 @@ def cama(L, v, x, y, tons):
     M0 = _vira('w', 776, 621, 0).inverted(); W = _vira(v, x, y, 0); r = copia(L)
     for o in r:
         a = base(o); u = (M0 @ Vector((meio(o)[0] / 100, -meio(o)[1] / 100, 0))).x * 100; d = 0
-        if a in ('apl', 'aplc', 'lamp'): tira([o]); continue
-        if abs(u) > 78 and a not in ('tapeteq', 'edredao', 'manta'): d = 13 if u < 0 else -8
+        if a in ('apl', 'aplc', 'lamp'): d = -2 if u < 0 else 2
+        elif abs(u) > 78 and a not in ('tapeteq', 'edredao', 'manta'): d = 13 if u < 0 else -8
         if o['mat'] in tons: k = tons[o['mat']]; J.mat(k); o['mat'] = k; o.data.materials.clear(); o.data.materials.append(J.mat(k))
         poe(W @ T(d, 0) @ M0, [o])
     def painel():
@@ -281,6 +284,7 @@ def sala():
     torno('tabuleiro', x - 8, y - 6, [(.001, .393), (.175, .393), (.178, .418), (.188, .418), (.188, .387), (.18, .385), (.001, .385)], 'nogueira', 64)
     torno('vasinho', x - 13, y - 1, [(.001, .394), (.045, .394), (.058, .43), (.052, .48), (.030, .52), (.033, .535), (.028, .535), (.001, .51)], 'papel', 40); ramos((x - 13) / 100, -(y - 1) / 100, .52, 9, .20, .13, 'areia', .006)
     torno('jarro', x - 3, y - 14, [(.001, .394), (.044, .394), (.05, .41), (.048, .475), (.040, .488), (.001, .49)], 'papel', 40); torno('taca', x + 24, y + 14, [(.001, .386), (.03, .386), (.07, .41), (.078, .43), (.074, .43), (.06, .41), (.001, .394)], 'terracota', 40)
+    J.arco(*((p[0] / 100, -p[1] / 100) for p in ARCO))
     # mesa de refeições 220 x 95 e oito cadeiras
     x, y = MESA; caixa('mj', x - 110, x + 110, y - 47.5, y + 47.5, .715, .75, 'madeira', .008, 3)['veio'] = 1
     for s in (-1, 1):
@@ -454,6 +458,9 @@ def noturno(nova):
     for x, y, v in PLP_EXT:
         for s, e in ((1, 8), (-1, 22)): q = nova('SPOT', e, R(v, x, y, 4, 2.0 + s * .085), spot_size=math.radians(115), spot_blend=.8, shadow_soft_size=.03); q.rotation_euler = (math.pi * (s > 0), 0, 0)
     nova('POINT', 62, (MESA[0] / 100, -MESA[1] / 100, 1.72), (1, .85, .68), shadow_soft_size=.15)
+    for v, x, y in CAMAS:
+        for u in (-93, 93): q = nova('SPOT', 15, R(v, x, y, 23.5, 1.33, u), (1, .85, .68), spot_size=math.radians(150), spot_blend=.35, shadow_soft_size=.03)
+    a, b = (Vector((p[0] / 100, -p[1] / 100)) for p in ARCO); p = a + (b - a).normalized() * 1.80; nova('POINT', 70, (p.x, p.y, 1.875), shadow_soft_size=.03)      # candeeiro de pé, dentro do refletor
     for x, y, v in ESPELHOS: nova('POINT', 7, R(v, x, y, 9, 2.06), (1, .85, .68), shadow_soft_size=.05)
 def interior(x, y):                                                   # divisão de um ponto (cm), para sondas e luz de dia
     if x < 92 and y > 1285: return 'lav'
