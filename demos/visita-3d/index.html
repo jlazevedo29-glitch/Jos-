@@ -172,21 +172,22 @@ function acabamento(n, g, { x, y, z }) {
   if (n === 'parede') return ['Parede', 'Gesso cartonado com pintura acrílica mate.'];
   if (n === 'teto') return ['Teto', 'Teto falso em gesso cartonado, com pintura mate branca.'];
   if (n === 'specks') return ['Parede da instalação sanitária', 'Revestimento cerâmico Aleluia Specks.'];
-  if (n === 'pedra') return ['Bancada e parede da cozinha', 'Pedra sinterizada com 12 mm de espessura.'];
+  if (n === 'pedra') return ['Bancada e parede da cozinha', 'Pedra sinterizada Neolith Dorset Mist, com 12 mm de espessura.'];
   if (coz) {
-    if (n === 'carvalho' || n === 'madeira') return ['Móveis inferiores da cozinha', 'Termolaminado a imitar madeira de carvalho, com gavetas de fecho amortecido.'];
+    if (n === 'branco' && y < 2.39 || n === 'madeira' && (y > 1.6 || y > .75 && (x < 1.35 || x > 4.115))) return y < .1 ? ['Rodapé da cozinha', 'Termolaminado branco.'] : ['Móveis altos da cozinha', 'Colunas e módulos superiores em termolaminado branco, com puxador circular em carvalho.'];
+    if (n === 'carvalho' || n === 'madeira') return ['Móveis inferiores da cozinha', 'Termolaminado a imitar madeira de carvalho, com puxador circular e fecho amortecido.'];
     if (n === 'preto') return y > .87 ? ['Placa de indução', 'Teka IBC 64000 TTC, 60 cm, 4 zonas.'] : ['Forno', 'Forno compacto com micro-ondas Teka HLC 844 C.'];
     if (n === 'cromado' || n === 'inox') return y > 1.4 ? ['Exaustor', 'Teka CNL 6415, 60 cm.'] : y > .885 ? ['Torneira da cozinha', 'Bruma Ginger, com chuveiro extraível, cromada.'] : ['Lava-loiça', 'Rodi Laguna, em aço inoxidável.'];
-    if (n === 'lacado' && y > .075) return ['Móveis altos da cozinha', 'Colunas e módulos superiores em termolaminado.'];
   }
   if (is) {
     if (n === 'carvalho') return ['Móvel de lavatório', 'Móvel suspenso em termolaminado a imitar madeira de carvalho.'];
-    if (n === 'ceramica') return z > 1.8 ? ['Sanita', 'Sanita suspensa Sanitana Nexo.'] : y > .8205 ? ['Lavatório', 'Lavatório cerâmico de pousar Sanitana Halo, 38 cm.'] : ['Tampo do lavatório', 'Mármore Estremoz, acabamento amaciado.'];
+    if (n === 'ceramica') return z > 1.8 ? ['Sanita', 'Sanita suspensa Sanitana Nexo.'] : ['Lavatório', 'Lavatório cerâmico de pousar Sanitana Halo, 38 cm.'];
+    if (n === 'estremoz') return ['Tampo do lavatório', 'Mármore Estremoz, acabamento amaciado, 20 mm.'];
     if (n === 'cromado') return x > 6.9 ? ['Duche', 'Sistema termostático embutido Bruma Lusitano, com chuveiro de parede de 23 cm.'] : z > 2.3 ? ['Placa de comando', 'OLI Slim, cromado polido.'] : ['Torneira do lavatório', 'Bruma Lusitano, cromada.'];
     if (n === 'inox' && y < .1) return ['Ralo de duche', 'Ralo linear Geberit CleanLine20.'];
   }
   const roup = z > 2.6 && z < 4.42 && (x > 5.97 || x < 1.4 && z > 2.8);
-  if (roup && ['lacado', 'bronze'].includes(n)) return ['Roupeiro', 'MDF lacado à cor das paredes, com interior em melamina.'];
+  if (roup && ['lacado', 'inox'].includes(n)) return ['Roupeiro', 'MDF lacado à cor das paredes, com interior em melamina.'];
   if (n === 'lacado' && y < .075) return ['Rodapé', 'MDF lacado à cor das paredes, 70 × 12 mm.'];
   if (n === 'lacado' || n === 'inox') return x < .8 ? ['Porta de entrada', 'Porta TRIA Invita S.1, em madeira lacada pelo interior.'] : ['Porta interior', 'Madeira revestida a MDF, lacada, com guarnições à mesma cor.'];
   return null;
@@ -205,7 +206,7 @@ $('acab').querySelector('button').addEventListener('click', fechaAcab);
 /* Imagens 3D do empreendimento, por divisão */
 const IMG = { 'Sala': ['sala', 'Ver imagem da sala'], 'Cozinha': ['sala', 'Ver imagem da cozinha'], 'Quarto': ['quarto', 'Ver imagem do quarto'], 'Inst. sanitária': ['is', 'Ver imagem da casa de banho'] };
 function botaoImg(d) { const i = IMG[d]; $('verimg').hidden = !i; if (i) { $('verimg').dataset.i = i[0]; $('verimg').lastElementChild.textContent = innerWidth < 600 ? 'Ver imagem' : i[1]; } }
-$('verimg').addEventListener('click', () => { const m = $('imagem'), i = m.querySelector('img'); i.src = `imagem_${$('verimg').dataset.i}.webp`; i.alt = $('verimg').lastElementChild.textContent.replace('Ver imagem', 'Imagem'); m.querySelector('p').textContent = 'Imagem ilustrativa do empreendimento. A disposição e a varanda podem ser diferentes nesta fração.'; rota = []; for (const k in T) T[k] = 0; m.showModal(); });
+$('verimg').addEventListener('click', () => { const m = $('imagem'), i = m.querySelector('img'); i.src = `imagem_${$('verimg').dataset.i}.webp`; i.alt = $('verimg').lastElementChild.textContent.replace('Ver imagem', 'Imagem'); m.querySelector('p').textContent = 'Imagem ilustrativa do empreendimento. A disposição, a varanda e os acabamentos podem ser diferentes nesta fração. Valem os do projeto.'; rota = []; for (const k in T) T[k] = 0; m.showModal(); });
 $('imagem').addEventListener('click', e => { if (e.target.tagName !== 'IMG') $('imagem').close(); });
 
 /* Interação */

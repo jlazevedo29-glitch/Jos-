@@ -50,11 +50,11 @@ an, po, fi = veio(1024, 1024, R, 4.0, .10, 1.6)
 c = cor(190, 156, 118) + an[..., None] * np.array([-.013, -.016, -.018]) + fi[..., None] * .014 - po[..., None] * np.array([.06, .068, .07])
 guarda('carvalho', c)
 
-# 3. frente de cozinha e tampo: pedra bege com veios diagonais (como nas imagens de referência)
-n = 1536; y, x = np.mgrid[:n, :n] / n; w1, w2 = fract(n, n, 150, 150, 6), fract(n, n, 70, 70, 6); u = x * .75 + y * 1.0 + w1 * .045
-c = cor(226, 208, 184) + (w2 * .022 + fract(n, n, 8, 8, 3) * .010)[..., None]
-for fr, la, am, cc in ((5.3, .10, .55, (186, 146, 104)), (9.1, .06, .42, (170, 128, 90)), (3.1, .22, .5, (242, 231, 214)), (15.7, .05, .28, (196, 164, 128))):
-    s = np.abs(np.sin((u * fr + w2 * .10) * np.pi)); m = np.clip(.55 + .5 * np.roll(w1, int(fr * 40), 0), 0, 1); c = mistura(c, cor(*cc), np.exp(-s / la) * am * m)
+# 3. bancada e frente de cozinha: Neolith "Dorset Mist", aproximação (cinzento calcário claro, mate, sem veios); afinar com amostra
+n = 1536; Rp = np.random.default_rng(31); w1, w2 = fract(n, n, 160, 160, 6, Rp), fract(n, n, 9, 9, 3, Rp)
+c = cor(188, 184, 174) + (w1 * .014 + w2 * .012 + Rp.normal(0, .010, (n, n)))[..., None]
+gr = np.clip(ndi.gaussian_filter(Rp.standard_normal((n, n)), (1.5, 2.6), mode='wrap') * 5 - 1.7, 0, 1); c = mistura(c, cor(214, 210, 200), gr * .55)
+gr = np.clip(ndi.gaussian_filter(Rp.standard_normal((n, n)), (1.2, 1.7), mode='wrap') * 5 - 2.2, 0, 1); c = mistura(c, cor(142, 138, 129), gr * .5)
 guarda('pedra', c, 90)
 
 # 4. mármore de Estremoz: branco com veios rosados/cinza

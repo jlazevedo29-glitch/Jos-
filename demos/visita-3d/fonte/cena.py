@@ -12,9 +12,9 @@ random.seed(5); RN = np.random.default_rng(5)
 # ---------------------------------------------------------------- materiais: nome -> (cor, textura, m por repetição, rugosidade, metal, normal)
 DEF = {
  'parede':   ((.86,.81,.735), None, 1, .85, 0, None), 'teto': ((.88,.85,.80), None, 1, .9, 0, None),
- 'lacado':   ((.60,.53,.44), None, 1, .38, 0, None), 'soalho': (None,'soalho',(1.84,3.66),.42,0,'soalho_n'),
+ 'lacado':   ((.86,.81,.735), None, 1, .38, 0, None), 'soalho': (None,'soalho',(1.84,3.66),.42,0,'soalho_n'),
  'carvalho': (None,'carvalho',(.9,1.4),.48,0,None), 'branco': ((.84,.83,.80),None,1,.42,0,None),
- 'pedra':  (None,'pedra',(2.0,2.0),.22,0,None), 'estremoz': (None,'estremoz',(1.2,1.2),.22,0,None),
+ 'pedra':  (None,'pedra',(1.6,1.6),.62,0,None), 'estremoz': (None,'estremoz',(1.2,1.2),.45,0,None),
  'specks':   (None,'specks',(1.2,1.2),.45,0,None), 'flowstone': (None,'flowstone',(.9,.9),.5,0,None),
  'bronze':   ((.105,.075,.052),None,1,.38,.55,None), 'cromado': ((.86,.86,.86),None,1,.09,1,None),
  'inox':     ((.55,.54,.52),None,1,.28,1,None), 'preto': ((.012,.012,.013),None,1,.12,0,None),
@@ -208,7 +208,9 @@ def arquitetura():
     caixa('folha', 492.5, 496.5, 120, 200, .008, 2.085, 'lacado', .002, 1); macaneta(496.5, 126, 1.05, 1, 0, 0, 1)          # IS, aberta para dentro
     caixa('folha', 492.5, 496.5, 322, 402, .008, 2.085, 'lacado', .002, 1); macaneta(496.5, 396, 1.05, 1, 0, 0, -1)         # quarto, aberta
     # porta de entrada (fechada)
-    caixa('pentrada', 68, 74.5, 171, 266, .006, 2.095, 'lacado', .003, 1); macaneta(74.5, 178, 1.05, 1, 0, 0, 1)
+    caixa('pentrada', 68, 74.5, 171, 266, .006, 2.095, 'lacado', .003, 1)
+    tubo('bola', [(.745, -1.78, 1.05), (.751, -1.78, 1.05)], .026, 'inox', suave=False); tubo('bola', [(.75, -1.78, 1.05), (.79, -1.78, 1.05)], .009, 'inox')
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=18, radius=.026, matrix=Matrix.Translation((.805, -1.78, 1.05))); novo('bola', bm, 'inox', True)
     caixa('junta', 60, 67, 166, 271, 0, 2.12, 'junta')
     for a in ((69, 77.2, 160, 169.5), (69, 77.2, 267.5, 277)): caixa('guarn', *a, 0, 2.18, 'lacado', .002, 1)
     caixa('guarn', 69, 77.2, 169.5, 267.5, 2.10, 2.18, 'lacado', .002, 1); cil('oculo', 0, 0, 0, .01, .008, 'inox', seg=16).matrix_world = Matrix.Translation((.7455, -2.185, 1.52)) @ Matrix.Rotation(math.pi / 2, 4, 'Y')
@@ -243,11 +245,12 @@ def frentes(x0, x1, y, z0, z1, cortes, m, veio=0, esp=2.1, folga=.15, lado='s'):
 def cozinha():
     G[0] = 'fixo'
     # corpos
-    caixa('corpo', 75.7, 134.8, 76.5, 133.4, .1, 2.392, 'lacado'); caixa('corpo', 411.7, 471.3, 76.5, 133.4, .1, 2.392, 'lacado'); caixa('corpo', 135, 411.5, 76.5, 132.5, .1, .868, 'junta')
-    caixa('rodacoz', 75.7, 471.3, 76.5, 128, 0, .1, 'lacado')
+    caixa('corpo', 75.7, 134.8, 76.5, 133.4, .1, 2.392, 'branco'); caixa('corpo', 411.7, 471.3, 76.5, 133.4, .1, 2.392, 'branco'); caixa('corpo', 135, 411.5, 76.5, 132.5, .1, .868, 'junta')
+    caixa('rodacoz', 75.7, 471.3, 76.5, 128, 0, .1, 'branco')
     # colunas brancas (frigorífico à esquerda, despensa à direita)
     for a, b, px in ((75.7, 135, 129), (411.5, 471.3, 417.5)):
-        frentes(a, b, 135.4, .1, .88, [], 'lacado'); frentes(a, b, 135.4, .88, 2.392, [], 'lacado')
+        frentes(a, b, 135.4, .1, .88, [], 'branco'); frentes(a, b, 135.4, .88, 2.392, [], 'branco')
+        for z in (.80, .97): puxador(px, 135.4, z, 0, 1)
     # módulos inferiores em carvalho: 45 (máq. loiça), 60 (forno), 60, 60, resto
     cort = [186, 246, 306, 366]; xs = [135, *cort, 411.5]
     for i, (a, b) in enumerate(zip(xs, xs[1:])):
@@ -257,8 +260,8 @@ def cozinha():
             for x in (a + 9, b - 9): tubo('fornop', [(x / 100, -1.355, .725), (x / 100, -1.39, .725)], .005, 'inox', suave=False)
             cil('botao', 0, 0, 0, .018, .014, 'inox', seg=24, bisel=.002).matrix_world = Matrix.Translation(((a + b) / 200, -1.358, .806)) @ Matrix.Rotation(math.pi / 2, 4, 'X')
         elif i == 2:
-            for z0, z1 in ((.1, .36), (.36, .62), (.62, .868)): frentes(a, b, 135.4, z0, z1, [], 'carvalho')
-        else: frentes(a, b, 135.4, .1, .868, [], 'carvalho')
+            for z0, z1 in ((.1, .36), (.36, .62), (.62, .868)): frentes(a, b, 135.4, z0, z1, [], 'carvalho'); puxador((a + b) / 2, 135.4, (z0 + z1) / 2, 0, 1)
+        else: frentes(a, b, 135.4, .1, .868, [], 'carvalho'); puxador((a + b) / 2 if i == 0 else b - 6 if i == 3 else a + 6, 135.4, .80, 0, 1)
     # tampo com recorte do lava-loiça + frente de parede Neolith
     lx0, lx1, ly0, ly1 = 313, 361, 86, 126
     for a in ((135, lx0, 76.5, 137), (lx1, 411.5, 76.5, 137), (lx0, lx1, 76.5, ly0), (lx0, lx1, ly1, 137)): caixa('tampo', *a, .868, .888, 'pedra')
@@ -269,7 +272,8 @@ def cozinha():
     x, y = 3.37, -.815; cil('tor', 337, 81.5, .888, .90, .026, 'cromado', bisel=.003); tubo('tor', [(x, y, .89), (x, y, 1.12), (x, y, 1.27), (x, y - .05, 1.315), (x, y - .13, 1.315), (x, y - .185, 1.27), (x, y - .19, 1.17)], .0115, 'cromado', res=16); tubo('tor', [(x + .02, y, .955), (x + .075, y, .985)], .007, 'cromado', suave=False)
     caixa('placa', 187, 245, 81, 132, .888, .8925, 'preto', .002, 2)
     # módulos superiores brancos, com exaustor telescópico sobre a placa
-    caixa('corpos', 135, 411.5, 76.5, 109.5, 1.60, 2.392, 'lacado'); frentes(135, 411.5, 111.5, 1.60, 2.392, cort, 'lacado')
+    caixa('corpos', 135, 411.5, 76.5, 109.5, 1.60, 2.392, 'branco'); frentes(135, 411.5, 111.5, 1.60, 2.392, cort, 'branco')
+    for x in (180, 252, 360, 372): puxador(x, 111.5, 1.665, 0, 1)
     caixa('exaustor', 186.5, 245.5, 79, 114, 1.572, 1.60, 'inox', .002, 1)
     caixa('led', 137, 409, 104, 105.5, 1.594, 1.5995, 'luz')
 def roupeiros():
@@ -278,20 +282,20 @@ def roupeiros():
     caixa('roup', 75.7, 133.1, 277.7, 423.8, 0, 2.392, 'lacado')
     for a, b in ((277.5, 322), (322, 373), (373, 424)):
         caixa('frente', 133, 135, a + .15, b - .15, .07, 2.390, 'lacado', .0015, 1)
-    for y in (317, 368, 378): puxador(135, y, 1.05, 1, 0, 'bronze', .011)
+    for y in (317, 368, 378): puxador(135, y, 1.05, 1, 0, 'inox')
     
     # quarto: roupeiro norte + roupeiro nascente (em L)
-    caixa('roup', 598, 776, 261, 318, 0, 2.392, 'lacado'); frentes(598, 716.6, 320, .07, 2.390, [657], 'lacado'); puxador(652, 320, 1.05, 0, 1, 'bronze', .011); puxador(662, 320, 1.05, 0, 1, 'bronze', .011)
+    caixa('roup', 598, 776, 261, 318, 0, 2.392, 'lacado'); frentes(598, 716.6, 320, .07, 2.390, [657], 'lacado'); puxador(652, 320, 1.05, 0, 1, 'inox'); puxador(662, 320, 1.05, 0, 1, 'inox')
     caixa('roup', 718.5, 776, 318, 438.8, 0, 2.392, 'lacado')
     for a, b in ((320, 379.5), (379.5, 439)): caixa('frente', 716.6, 718.6, a + .15, b - .15, .07, 2.390, 'lacado', .0015, 1)
-    for y in (374.5, 384.5): puxador(716.6, y, 1.05, -1, 0, 'bronze', .011)
+    for y in (374.5, 384.5): puxador(716.6, y, 1.05, -1, 0, 'inox')
     
 def sanitaria():
     G[0] = 'fixo'
     # móvel suspenso carvalho 1,65 x 0,45 com tampo Estremoz; planta x 485–650
     x0, x1 = 500, 650; caixa('movel', x0, x1, 77.6, 120, .30, .80, 'carvalho')['veio'] = 1
     for a_, b_, z0, z1 in ((500, 599, .30, .545), (500, 599, .555, .785), (600, 650, .30, .785)): o = caixa('frente', a_ + .2, b_ - .2, 120.2, 122, z0, z1, 'carvalho', .0015, 1); o['veio'] = 1; o['desl'] = z0 * 2 + a_
-    caixa('tampois', x0, x1, 77.6, 123, .80, .82, 'ceramica', .0015, 1)
+    caixa('tampois', x0, x1, 77.6, 123, .80, .82, 'estremoz', .0015, 1)
     torno('lav', 575, 101, [(.001, .838), (.165, .84), (.181, .85), (.183, .955), (.187, .960), (.190, .955), (.190, .832), (.184, .822), (.001, .821)], 'ceramica', 72)
     torno('valv', 575, 101, [(.001, .846), (.028, .846), (.031, .838)], 'cromado', 28)
     x, y = 5.75, -.835; tubo('torlav', [(x, y, .82), (x, y, 1.05), (x, y, 1.10), (x, y - .04, 1.115), (x, y - .15, 1.105)], .012, 'cromado', res=14); tubo('torlav', [(x, y, 1.12), (x, y + .0, 1.145), (x, y - .05, 1.15)], .006, 'cromado')
