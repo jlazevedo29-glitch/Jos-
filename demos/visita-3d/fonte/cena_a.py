@@ -195,7 +195,7 @@ def mobiliario():
     for (v, x, y), t, m in zip(CAMAS, ({}, {'manta': 'areia'}), ((P.mesa_pedra, P.mesa_pedra), (mesa_caixa, mesa_caixa))): Y.cama(cl, v, x, y, t, m)
     # sofá da J de costas para a mesa, mesa de centro oval e tapete
     sofa = [o for o in L if base(o) in ('sofab', 'sofae', 'sofabr', 'sofaas', 'sofaen', 'sofap', 'alm') and meio(o)[0] < 200]
-    poe(T(738.5, 926) @ Matrix.Diagonal((1, .92, 1, 1)) @ T(-125.5, -632), copia(sofa))
+    poe(T(738.5, 926) @ T(-125.5, -632), copia(sofa))
     mc = [o for o in L if base(o) in ('mc', 'mcp', 'tabuleiro', 'vasinho', 'taca', 'liv', 'haste', 'botoes', 'ramo') and 180 < meio(o)[0] < 300 and 540 < meio(o)[1] < 700]
     poe(T(868 - 240, 926 - 620), copia(mc)); caixa('tapete', 737, 940, 656, 1026, 0, .018, 'tapete', .008, 3)      # a pedido do cliente, vai até por baixo da poltrona
     # móvel baixo suspenso, por baixo da máquina
