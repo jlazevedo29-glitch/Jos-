@@ -131,6 +131,7 @@ const cor = c => new THREE.Color().setRGB(...c);
 function material(chave, grupo, env) {
   const [n, s] = chave.split('@'), [c, tex, rug, met, nor, ex = {}] = MAT[n], z = SONDAS[s] || SONDAS.sala;
   const m = new THREE.MeshStandardMaterial({ color: c ? cor(c) : 0xffffff, roughness: rug, metalness: met, map: tex ? dados[tex] : null, normalMap: nor ? dados[nor] : null, envMap: env[s], envMapIntensity: K, ...ex, ...(ex.emissive ? { emissive: cor(ex.emissive) } : {}) });
+  if (n === 'cromado' || n === 'inox') m.color.multiply(new THREE.Color().setRGB(.86, .99, 1.22));      // o cromado reflete o bege das paredes: compensa para se ler prateado
   if (grupo !== 'vidro') { m.lightMap = dados['luz_' + grupo]; m.lightMapIntensity = KL * Math.PI; }
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, { sP: { value: new THREE.Vector3(...z.p) }, sA: { value: new THREE.Vector3(...z.a) }, sB: { value: new THREE.Vector3(...z.b) } });
@@ -234,7 +235,7 @@ function aplica(m) {
   cena.background = dados['pano_fora' + suf]; document.body.classList.toggle('noite', m === 'noite'); $('dianoite').lastElementChild.textContent = m === 'noite' ? 'Ver de dia' : 'Ver de noite';
 }
 /* De dia só as divisões sem janela têm a luz acesa */
-function luzes(mt, m) { const [n, s] = mt.name.split('@'); if (n === 'luz') mt.emissiveIntensity = m === 'noite' || s === 'is' ? 1 : 0; }
+function luzes(mt, m) { const [n, s] = mt.name.split('@'); if (n === 'luz') mt.emissiveIntensity = m === 'noite' || s === 'is' ? 1 : .06; if (n === 'luz') { mt.side = THREE.DoubleSide; mt.polygonOffset = true; mt.polygonOffsetFactor = mt.polygonOffsetUnits = -3; } }
 const espera = ms => new Promise(r => setTimeout(r, ms));
 $('dianoite').addEventListener('click', async () => {
   const b = $('dianoite'), tx = b.lastElementChild; if (b.getAttribute('aria-busy') === 'true' || !LUZ.dia) return; b.setAttribute('aria-busy', 'true'); const m = modo === 'dia' ? 'noite' : 'dia';
@@ -303,7 +304,7 @@ function desenha() {
 function ciclo(t) {
   const dt = Math.min(.05, (t - ult) / 1000 || .016); 
   if (ult && !document.hidden) { quadros = quadros * .96 + (t - ult) * .04; if (quadros > 34 && dpr > 1 && t > 6000) { dpr = Math.max(1, dpr - .25); R.setPixelRatio(dpr); tamanho(); quadros = 16; } }
-  ult = t; brilho += (brilhoAlvo - brilho) * (1 - Math.exp(-dt * 14)); olho += ((modo === 'noite' ? 1 : ({ 'Inst. sanitária': .75, 'Quarto': 1.2, 'Entrada': 1.15, 'Escritório': 1.1 })[divAtual] || 1) - olho) * (1 - Math.exp(-dt * 2)); R.toneMappingExposure = EXPO[modo] * brilho * olho; anda(dt); desenha(); requestAnimationFrame(ciclo);
+  ult = t; brilho += (brilhoAlvo - brilho) * (1 - Math.exp(-dt * 14)); olho += ((modo === 'noite' ? 1 : ({ 'Inst. sanitária': .92, 'Quarto': 1.2, 'Entrada': 1.15, 'Escritório': 1.2 })[divAtual] || 1) - olho) * (1 - Math.exp(-dt * 2)); R.toneMappingExposure = EXPO[modo] * brilho * olho; anda(dt); desenha(); requestAnimationFrame(ciclo);
 }
 (async () => {
   try {

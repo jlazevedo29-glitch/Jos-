@@ -65,10 +65,11 @@ function acabamento(n, g, { x, y, z }) {
 }
 """)
 bloco("const IMG = {", "\n", "const IMG = { 'Sala': ['sala', 'Ver imagem da sala'], 'Cozinha': ['sala', 'Ver imagem da cozinha'], 'Escritório': ['escritorio', 'Ver imagem do escritório'], 'Quarto': ['quarto', 'Ver imagem do quarto'], 'Inst. sanitária': ['is', 'Ver imagem da casa de banho'] };")
-t("['is1', 'is2', 'lav'].includes(s)", "s === 'is'")
-t("/^(Inst|IS|Lav)/.test(divAtual) ? .75 : /^(Suite|Quarto)/.test(divAtual) ? .92 : /^(Corr|Entr)/.test(divAtual) ? 1.2 : 1", "({ 'Inst. sanitária': .75, 'Quarto': 1.2, 'Entrada': 1.15, 'Escritório': 1.1 })[divAtual] || 1")
+t("m === 'noite' || ['is1', 'is2', 'lav'].includes(s) ? 1 : 0; }", "m === 'noite' || s === 'is' ? 1 : .06; if (n === 'luz') { mt.side = THREE.DoubleSide; mt.polygonOffset = true; mt.polygonOffsetFactor = mt.polygonOffsetUnits = -3; } }")      # de dia a lente do foco apagado lê-se clara
+t("/^(Inst|IS|Lav)/.test(divAtual) ? .75 : /^(Suite|Quarto)/.test(divAtual) ? .92 : /^(Corr|Entr)/.test(divAtual) ? 1.2 : 1", "({ 'Inst. sanitária': .92, 'Quarto': 1.2, 'Entrada': 1.15, 'Escritório': 1.2 })[divAtual] || 1")
 t("ve = [dv === 'Inst. sanitária' || dv === 'Corredor', dv === 'IS da suite' || dv === 'Suite']", "ve = [dv === 'Inst. sanitária' || dv === 'Escritório']")
 t(".getCenter(o.position.clone()).z > 5 ? o.userData.i = 0 : o.userData.i = 1;", ", o.userData.i = 0;")
 t("[[2.617, 6.62, 0], [4.147, 3.176, Math.PI / 2]]", "[[3.295, 6.103, Math.PI]]")
 t("Os candeeiros de pé e o da ilha são proposta de decoração.", "O candeeiro de pé é proposta de decoração.")
+t("  if (grupo !== 'vidro') { m.lightMap", "  if (n === 'cromado' || n === 'inox') m.color.multiply(new THREE.Color().setRGB(.86, .99, 1.22));      // o cromado reflete o bege das paredes: compensa para se ler prateado\n  if (grupo !== 'vidro') { m.lightMap")
 open(f'{R}/visita-3d-d/index.html', 'w').write(s)
