@@ -10,7 +10,7 @@ I4 = Matrix.Identity(4)
 # tons do mobiliário da Y, mais quentes, segundo a imagem do cliente (os acabamentos de projeto não mudam)
 DEF['sofa'] = ((.70, .565, .42), *DEF['sofa'][1:]); DEF['madeira'] = ((.70, .645, .56), *DEF['madeira'][1:]); DEF['tapete'] = ((.80, .72, .62), *DEF['tapete'][1:]); DEF['veu'] = ((.74, .66, .55), *DEF['veu'][1:])
 DEF['flowstone'] = (None, 'flowstone_y', (1.8, 1.8), .55, 0, None)     # Aleluia Flow Stone Sand 45x90, ref. P9176R: cozinha e lavandaria
-DEF['gravado'] = ((.42, .41, .39), None, 1, .6, 0, None); DEF['quadro2'] = (None, 'quadro_y', 'uv', .85, 0, None); DEF['pele'] = ((.020, .017, .015), None, 1, .42, 0, None); DEF['nogueira2'] = ((.40, .27, .19), 'carvalho', (.7, 1.1), .32, 0, None); DEF['latao2'] = ((.50, .36, .17), None, 1, .36, 1, None)
+DEF['abajur'] = ((.90, .82, .70), 'linho', (.3, .3), .92, 0, None); DEF['gravado'] = ((.42, .41, .39), None, 1, .6, 0, None); DEF['quadro2'] = (None, 'quadro_y', 'uv', .85, 0, None); DEF['pele'] = ((.020, .017, .015), None, 1, .42, 0, None); DEF['nogueira2'] = ((.40, .27, .19), 'carvalho', (.7, 1.1), .32, 0, None); DEF['latao2'] = ((.50, .36, .17), None, 1, .36, 1, None)
 DEF['palha'] = ((.80, .62, .40), 'linho', (.16, .16), .9, 0, 'linho_n')          # assento entrançado das cadeiras de refeições
 def base(o): return o.name.split('.')[0]
 def com(M, f, *a, **k):
@@ -174,6 +174,8 @@ def sanitarias():
     for v, x, y, dr in (('n', 308, 849.3, 82), ('e', 410.5, 227, 6)): M = _vira(v, x, y, 0); poe(M @ Mw, copia(wc)); poe(M @ T(dr, 0) @ Mw, copia(rolo))
     for v, x, y in (('s', 164.5, 657.8), ('e', 410.5, 145.4)): poe(_vira(v, x, y, 0) @ Md, copia(du))
     com(_vira('e', 210, 849.3, 0), resguardo, 191.5); com(T(410.5, 190.6), resguardo, 160); tira(L)
+    for v, x, y in TOALHEIROS:
+        M = _vira(v, x, y, 0); a = (M @ Vector((.2, 0, 0))) - (M @ Vector((0, 0, 0))); com(M, P.toalheiro, 1 if a.x - a.y > 0 else -1)
 ESPELHOS = ((261.7, 657.8, 's'), (410.5, 317.6, 'e'))
 
 # ---------------------------------------------------------------- eletricidade e AVAC (projeto 1697, piso 2: ELE-401, 441, 501 e 601; UI: MVE-131 do piso 3)
@@ -200,11 +202,13 @@ APARELHOS = [
     # segunda leitura das folhas 401, 501 e 601: pontos que faltavam
     *par(323.5, 644.3, .30, 'n', 1, _t, 'x'), ('i1', 655, 113.8, 1.10, 's', _I, 'Comutador: focos da suite.'), ('i1', 861.1, 795, 1.10, 'w', _I, 'Comutador: luzes da varanda.'), ('i1', 85.5, 1429, 1.10, 'w', _I, 'Interruptor: focos da lavandaria.'),
     ('i1', 98.7, 1156, 1.10, 'e', _I, 'Comutador: luz da bancada.'), *par(116, 1530.9, .30, 'n', 1, _t, 'x'), *par(323.1, 1447.8, .62, 's', 2, 'Conjunto de duas tomadas montado no topo da ilha.', 'x'),
-    *par(274.5, 849.3, .30, 'n', 1, 'Alimentação do toalheiro elétrico.', 'x'), *par(570.5, 311.3, .30, 'w', 1, 'Alimentação do toalheiro elétrico.', 'y'),
+    *par(279, 849.3, .30, 'n', 1, 'Alimentação do toalheiro elétrico.', 'x'), *par(570.5, 262, .30, 'w', 1, 'Alimentação do toalheiro elétrico.', 'y'),
     ('i2', 497.4, 656, 1.10, 'e', _I, 'Comutador duplo: focos e apliques do quarto.'), ('e', 497.4, 656, 1.171, 'e', _E, 'Comando local do estore do quarto.'), *par(497.4, 656, .30, 'e', 1, _t, 'y'), *par(690, 547.8, .30, 's', 2, 'Conjunto de duas tomadas Schuko, para a televisão.', 'x'), ('i1', 846, 547.8, 1.10, 's', _I, 'Comutador: luzes da varanda.')]
 PAVIM = (446.5, 1203)                                                # caixa de pavimento com duas tomadas: no projeto fica 50 cm a nascente, por baixo do sofá
 def loc(v, x, y, u, d=0): p = _vira(v, x, y, 0) @ Vector((u / 100, -d / 100, 0)); return p.x * 100, -p.y * 100     # u ao longo da parede, d para fora
 DISCOS = [(x, y, v, 1.75) for x, y, v in (*PLP, CAIXA_L, (526, 862.8, 's'), (736, 862.8, 's'), (861.1, 1178, 'w'))]                     # hall e pilar da sala: o disco escolhido pelo cliente; nos quartos ficam os cones em latão da J
+PE = (828, 896)                                                       # segundo candeeiro de pé, no canto nascente da zona de refeições (marcado pelo cliente)
+TOALHEIROS = (('n', 259, 849.3), ('w', 570.5, 242))                    # toalheiros elétricos: eixo na parede
 ARCO = ((436, 1140), (580, 1250))                                      # candeeiro de pé: base e projeção do refletor
 CAB = []
 for _v, _x, _y in CAMAS:                                             # comandos e tomadas nas cabeceiras, junto às mesas
@@ -214,6 +218,8 @@ UIS = ((375, 177, 'w', 'UI 1.9.1', 1), (632.5, 113.8, 's', 'UI 1.9.2', 1), (806,
 def eletrico():
     L = [[x / 100, z, y / 100, .055, t, f'{d} {_c}'] for _, x, y, z, _, t, d in [*APARELHOS, *CAB]]; l = lambda x, y, z, r, t, d: L.append([x / 100, z, y / 100, r, t, f'{d} Posição do projeto de eletricidade, centrada com o objeto. Modelo de luminária ilustrativo.'])
     L.append([PAVIM[0] / 100, .02, PAVIM[1] / 100, .09, _T, f'Caixa de pavimento com duas tomadas Schuko, por trás do sofá, 50 cm a poente da posição do projeto de eletricidade. Modelo ilustrativo.'])
+    for v, x, y in TOALHEIROS: a, b = loc(v, x, y, 0, 8); L.append([a / 100, 1.37, b / 100, .26, 'Toalheiro elétrico', 'Toalheiro elétrico cromado, 50 x 90 cm. Alimentação prevista no projeto de eletricidade; modelo e altura ilustrativos.'])
+    L.append([PE[0] / 100, 1.42, PE[1] / 100, .2, 'Candeeiro de pé', 'Candeeiro de pé em latão com abajur em linho. Proposta de decoração, ligado a tomada.'])
     for x, y, *_ in FOCOS: l(x, y, 2.40, .075, 'Foco de teto', 'Foco encastrado no teto falso.')
     for x, y, v, z in DISCOS: l(*loc(v, x, y, 0, 4), z, .18, 'Aplique', 'Ponto de luz de parede, com disco em tecido e esfera em latão.')
     l(*MESA, 1.72, .42, 'Candeeiro da mesa', 'Candeeiro de papel sobre a mesa de refeições.')
@@ -309,8 +315,9 @@ def sala():
     torno('tabuleiro', x - 8, y - 6, [(.001, .393), (.175, .393), (.178, .418), (.188, .418), (.188, .387), (.18, .385), (.001, .385)], 'nogueira', 64)
     torno('vasinho', x - 13, y - 1, [(.001, .394), (.045, .394), (.058, .43), (.052, .48), (.030, .52), (.033, .535), (.028, .535), (.001, .51)], 'papel', 40); ramos((x - 13) / 100, -(y - 1) / 100, .52, 9, .20, .13, 'areia', .006)
     torno('jarro', x - 3, y - 14, [(.001, .394), (.044, .394), (.05, .41), (.048, .475), (.040, .488), (.001, .49)], 'papel', 40); torno('taca', x + 24, y + 14, [(.001, .386), (.03, .386), (.07, .41), (.078, .43), (.074, .43), (.06, .41), (.001, .394)], 'terracota', 40)
+    P.candeeiro_pe(*PE)
     J.arco(*((p[0] / 100, -p[1] / 100) for p in ARCO))
-    P.eames(787, 1220, math.atan2(-.89, -.46) - math.pi / 2)            # sítio marcado pelo cliente, virada para as mesas de centro
+    P.eames(774, 1162, math.atan2(-.89, -.46) - math.pi / 2)            # sítio marcado pelo cliente, virada para as mesas de centro
     # quadro alto pousado no chão e encostado à parede, por baixo do ar condicionado
     n0 = len(GRUPOS['movel']); a, h = .60, 1.84; caixa('moldura', -a * 100 - 1.6, a * 100 + 1.6, .2, 3.4, 0, h + .032, 'madeira', .002, 1); bm = bmesh.new(); f = bm.faces.new([bm.verts.new((u, -.0346, z)) for u, z in ((-a, .016), (a, .016), (a, h + .016), (-a, h + .016))]); k = bm.loops.layers.uv.new('UVMap')
     for l, w in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[k].uv = w
@@ -492,6 +499,7 @@ def noturno(nova):
     for v, x, y in CAMAS:
         for u in (-93, 93): q = nova('SPOT', 15, R(v, x, y, 23.5, 1.33, u), (1, .85, .68), spot_size=math.radians(150), spot_blend=.35, shadow_soft_size=.03)
     a, b = (Vector((p[0] / 100, -p[1] / 100)) for p in ARCO); p = a + (b - a).normalized() * 1.80; nova('POINT', 70, (p.x, p.y, 1.875), shadow_soft_size=.03)      # candeeiro de pé, dentro do refletor
+    nova('POINT', 26, (PE[0] / 100, -PE[1] / 100, 1.45), (1, .82, .62), shadow_soft_size=.03)
     for x, y, v in ESPELHOS: nova('POINT', 7, R(v, x, y, 9, 2.06), (1, .85, .68), shadow_soft_size=.05)
 def interior(x, y):                                                   # divisão de um ponto (cm), para sondas e luz de dia
     if x < 92 and y > 1285: return 'lav'

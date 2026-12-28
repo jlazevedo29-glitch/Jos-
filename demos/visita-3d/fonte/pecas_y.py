@@ -132,3 +132,29 @@ def siza(L, M):
                     for u in (-1, 1): bm.faces.new([bm.verts.new((p / 100, -y / 100, r / 100)) for p, r in ((c, q + s * .22), (c + u * .30, q - s * .08), (c + u * .30, q - s * .15), (c, q + s * .15))])
                     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); [f.normal_flip() for f in bm.faces if f.normal.y > 0]; novo('apf', bm, 'gravado')
     for o in g[n0:]: o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4); o.data.transform(M)
+
+# ---------------------------------------------------------------- toalheiro elétrico e candeeiro de pé (marcados pelo cliente na planta)
+def toalheiro(lado=1, z0=.92, h=.90, l=.50):
+    """toalheiro elétrico cromado, em escada, 50 x 90 cm; local: centro na parede, a sair para sul; lado: ponta da resistência e da ficha"""
+    a, y = l / 2, -.075
+    for s in (-1, 1):
+        tubo('toat', [(s * (a - .015), y, z0), (s * (a - .015), y, z0 + h)], .015, 'cromado', suave=False)
+        for z in (z0 + .10, z0 + h - .10): tubo('toas', [(s * (a - .015), 0, z), (s * (a - .015), y, z)], .009, 'cromado', suave=False); o = cil('toas', 0, 0, 0, .008, .019, 'cromado', seg=28, bisel=.002); o.matrix_world = Matrix.Translation((s * (a - .015), 0, z)) @ Matrix.Rotation(math.pi / 2, 4, 'X')
+    zs = [z0 + d for d in (.05, .095, .14, .185, .30, .345, .39, .435, .56, .605, .65, .77, .815, .86)]
+    for z in zs: tubo('toab', [(-a + .015, y - .012, z), (a - .015, y - .012, z)], .011, 'cromado', suave=False)
+    x = lado * (a - .015); cil('toar', 100 * x, 7.5, z0 - .075, z0 - .002, .019, 'cromado', seg=32, bisel=.003); cil('toar', 100 * x, 7.5, z0 - .097, z0 - .077, .016, 'aparelho', seg=28, bisel=.003)      # resistência com termóstato
+    tubo('toaf', [(x, y, z0 - .095), (x, y + .004, z0 - .20), (x, y + .03, z0 - .36), (x, -.036, .42), (x - lado * .012, -.040, .34), (x - lado * .035, -.030, .30)], .0032, 'aparelho')
+    o = cil('toaf', 0, 0, .0, .030, .0185, 'aparelho', seg=28, bisel=.004); o.matrix_world = Matrix.Translation((x - lado * .035, -.006, .30)) @ Matrix.Rotation(math.pi / 2, 4, 'X')                              # ficha
+    # toalha dobrada sobre a barra do meio
+    zb = z0 + .65; r = .019; yc = y - .012; n = 14; per = [(yc + r, zb - .24 + .24 * i / 8) for i in range(8)] + [(yc + r * math.cos(t), zb + r * math.sin(t)) for t in [math.pi * i / 10 for i in range(11)]] + [(yc - r, zb - .36 * i / 12) for i in range(1, 13)]
+    bm = bmesh.new(); V = [[bm.verts.new((-.185 + .30 * i / n, p + (.0022 * math.sin(i * 1.3 + q * 5) if q < zb - .02 else 0), q)) for p, q in per] for i in range(n + 1)]
+    for A_, B_ in zip(V, V[1:]):
+        for j in range(len(per) - 1): bm.faces.new((A_[j], B_[j], B_[j + 1], A_[j + 1]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = novo('toalha', bm, 'lencol', True); m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = .009; m.offset = 0; __import__('cena').aplicar(o)
+
+def candeeiro_pe(x, y, luz=True):
+    """candeeiro de pé esguio, haste em latão e abajur em linho, 158 cm"""
+    torno('cpb', x, y, [(.001, 0), (.138, 0), (.142, .004), (.142, .016), (.138, .020), (.02, .022), (.001, .022)], 'latao2', 64); cil('cph', x, y, .02, 1.40, .0085, 'latao2', seg=24)
+    torno('cpa', x, y, [(.205, 1.28), (.165, 1.58), (.162, 1.58), (.202, 1.28), (.205, 1.28)], 'abajur', 72)
+    for k in range(3): t = 2 * math.pi * k / 3; perna((x / 100, -y / 100, 1.40), (x / 100 + .183 * math.cos(t), -y / 100 + .183 * math.sin(t), 1.43), .002, .002, 'latao2')
+    torno('cpl', x, y, [(.001, 1.40), (.016, 1.405), (.03, 1.44), (.03, 1.46), (.018, 1.485), (.001, 1.49)], 'luz', 28)
