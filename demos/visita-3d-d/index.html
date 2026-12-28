@@ -231,7 +231,7 @@ const EXPO = { dia: 1.75, noite: 1.6 }, LUZ = {}; let modo = 'dia', brilho = 1, 
 function sondas(suf) { const pm = new THREE.PMREMGenerator(R), env = {}; for (const s of DIVS) env[s] = pm.fromEquirectangular(dados['pano_' + s + suf]).texture; pm.dispose(); return env; }
 function aplica(m) {
   const suf = m === 'noite' ? '_n' : ''; modo = m;
-  for (const o of tudo) { const [n, s] = o.material.name.split('@'), g = o.userData.g; if (g === 'especial' || !SONDAS[s]) continue; o.material.envMap = LUZ[m][s]; if (g !== 'vidro') o.material.lightMap = dados['luz_' + g + suf]; luzes(o.material, m); }
+  for (const o of tudo) { const [n, s] = o.material.name.split('@'), g = o.userData.g; if (g === 'cuba') { o.material.envMap = LUZ[m][s]; continue; } if (g === 'especial' || !SONDAS[s]) continue; o.material.envMap = LUZ[m][s]; if (g !== 'vidro') o.material.lightMap = dados['luz_' + g + suf]; luzes(o.material, m); }
   cena.background = dados['pano_fora' + suf]; document.body.classList.toggle('noite', m === 'noite'); $('dianoite').lastElementChild.textContent = m === 'noite' ? 'Ver de dia' : 'Ver de noite';
 }
 /* De dia só as divisões sem janela têm a luz acesa */
@@ -254,6 +254,13 @@ addEventListener('keydown', e => { if ($('imagem').open) return; const k = e.key
 addEventListener('keyup', e => { T[e.key.toLowerCase()] = 0; }); addEventListener('blur', () => { for (const k in T) T[k] = 0; });
 const raio = new THREE.Raycaster(), chao = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), alvoM = new THREE.Mesh(new THREE.RingGeometry(.13, .17, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .75, depthWrite: false, toneMapped: false }));
 alvoM.visible = false; cena.add(alvoM);
+/* Interior do lava-loiça: caixa em inox vista por dentro, com sombra de contacto nos cantos e no fundo */
+const CUBA = { tirou: 0, monta(env) {
+  const [x0, x1, z0, z1, y0, y1] = [6.241, 6.631, 7.555, 8.045, .7026, .8855], b = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0, 8, 6, 8), p = b.attributes.position, c = [];
+  for (let i = 0; i < p.count; i++) { const h = p.getY(i) / (y1 - y0) + .5, r = Math.max(Math.abs(p.getX(i)) / (x1 - x0), Math.abs(p.getZ(i)) / (z1 - z0)) * 2, s = h < .01 ? .62 - .22 * r ** 4 : .40 + .5 * h; c.push(s, s, s); }
+  b.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); const I = b.index.array, g = b.groups[2], k = []; for (let i = 0; i < I.length; i++) if (i < g.start || i >= g.start + g.count) k.push(I[i]); b.setIndex(k); b.clearGroups();
+  const m = new THREE.MeshStandardMaterial({ name: 'inox@cozinha', color: new THREE.Color().setRGB(.56, .73, 1.02), metalness: .85, roughness: .38, envMap: env.cozinha, envMapIntensity: K, vertexColors: true, side: THREE.BackSide });
+  const o = new THREE.Mesh(b, m); o.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); o.userData = { n: 'inox', g: 'cuba' }; cena.add(o); tudo.push(o); } };
 let parede, tudo = [];
 function noChao(e) { const r = tela.getBoundingClientRect(); raio.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); const h = raio.intersectObjects(parede, false)[0]; let q = raio.ray.intersectPlane(chao, new THREE.Vector3()); if (h && (!q || h.distance < q.distanceTo(cam.position) - .05)) q = h.point; return q && q.distanceTo(cam.position) < 14 ? q : null; }
 tela.addEventListener('pointerdown', e => { if (P) return; tela.setPointerCapture(e.pointerId); P = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }; tela.classList.add('arrasta'); });
@@ -304,7 +311,7 @@ function desenha() {
 function ciclo(t) {
   const dt = Math.min(.05, (t - ult) / 1000 || .016); 
   if (ult && !document.hidden) { quadros = quadros * .96 + (t - ult) * .04; if (quadros > 34 && dpr > 1 && t > 6000) { dpr = Math.max(1, dpr - .25); R.setPixelRatio(dpr); tamanho(); quadros = 16; } }
-  ult = t; brilho += (brilhoAlvo - brilho) * (1 - Math.exp(-dt * 14)); olho += ((modo === 'noite' ? 1 : ({ 'Inst. sanitária': .92, 'Quarto': 1.2, 'Entrada': 1.15, 'Escritório': 1.2 })[divAtual] || 1) - olho) * (1 - Math.exp(-dt * 2)); R.toneMappingExposure = EXPO[modo] * brilho * olho; anda(dt); desenha(); requestAnimationFrame(ciclo);
+  ult = t; brilho += (brilhoAlvo - brilho) * (1 - Math.exp(-dt * 14)); olho += (((modo === 'noite' ? { 'Entrada': 1.45, 'Escritório': 1.4, 'Quarto': 1.12 } : { 'Inst. sanitária': .92, 'Quarto': 1.2, 'Entrada': 1.15, 'Escritório': 1.2 })[divAtual] || 1) - olho) * (1 - Math.exp(-dt * 2)); R.toneMappingExposure = EXPO[modo] * brilho * olho; anda(dt); desenha(); requestAnimationFrame(ciclo);
 }
 (async () => {
   try {
@@ -315,9 +322,14 @@ function ciclo(t) {
     const env = LUZ.dia = sondas('');
     cena.background = dados.pano_fora; cena.backgroundIntensity = K;
     const g = await new GLTFLoader().parseAsync(Uint8Array.from(atob(dados['apartamento.json'].glb), c => c.charCodeAt(0)).buffer, ''); parede = [];
+    g.scene.updateMatrixWorld(true); g.scene.traverse(o => {
+      if (!o.isMesh || !o.material.name.startsWith('junta')) return; const P = o.geometry.attributes.position, I = o.geometry.index, v = new THREE.Vector3(), fica = [];
+      for (let i = 0; i < I.count; i += 3) { let topo = true; for (let k = 0; k < 3; k++) { v.fromBufferAttribute(P, I.getX(i + k)).applyMatrix4(o.matrixWorld); topo &&= v.y > .864 && v.y < .872 && v.x > 5.9 && v.z > 6.8 && v.z < 9.8; } if (!topo) fica.push(I.getX(i), I.getX(i + 1), I.getX(i + 2)); }
+      CUBA.tirou += (I.count - fica.length) / 3; o.geometry.setIndex(fica);
+    });
     g.scene.traverse(o => { if (!o.isMesh) return; let q = o; while (q && !/^G_/.test(q.name)) q = q.parent; const n = o.material.name; o.userData = { n: n.split('@')[0], g: q ? q.name.slice(2) : 'especial' }; tudo.push(o); if (n === 'espelho') { o.material = new THREE.MeshBasicMaterial({ color: 0xb9ac9a }); new THREE.Box3().setFromObject(o), o.userData.i = 0; espFixo.push(o); return; }
       const nomeG = q.name.slice(2); o.material = material(n, nomeG, env); o.material.name = n; luzes(o.material, 'dia'); if (nomeG === 'vidro') o.renderOrder = 2; else if (nomeG === 'casca') parede.push(o); o.updateMatrixWorld(true); });
-    cena.add(g.scene);
+    cena.add(g.scene); CUBA.monta(env);
     const sombra = { ...Reflector.ReflectorShader, fragmentShader: Reflector.ReflectorShader.fragmentShader.replace('blendOverlay( base.rgb, color )', 'base.rgb * color' ) };
     for (const [x, z, r] of [[3.295, 6.103, Math.PI]]) { const q = new Reflector(new THREE.CircleGeometry(.392, 96), { textureWidth: 1024, textureHeight: 1024, multisample: 4, color: 0xf2f2f0, shader: sombra }); q.position.set(x, 1.55, z); q.rotation.y = r; cena.add(q); espelhos.push(q); }
     const d = DIV.Sala; [yaw, pit] = dirPara(d[0], d[1], d[2], d[3], d[4]); tamanho(); await R.compileAsync(cena, cam).catch(() => {}); desenha();

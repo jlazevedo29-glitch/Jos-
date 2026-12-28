@@ -66,10 +66,28 @@ function acabamento(n, g, { x, y, z }) {
 """)
 bloco("const IMG = {", "\n", "const IMG = { 'Sala': ['sala', 'Ver imagem da sala'], 'Cozinha': ['sala', 'Ver imagem da cozinha'], 'Escritório': ['escritorio', 'Ver imagem do escritório'], 'Quarto': ['quarto', 'Ver imagem do quarto'], 'Inst. sanitária': ['is', 'Ver imagem da casa de banho'] };")
 t("m === 'noite' || ['is1', 'is2', 'lav'].includes(s) ? 1 : 0; }", "m === 'noite' || s === 'is' ? 1 : .06; if (n === 'luz') { mt.side = THREE.DoubleSide; mt.polygonOffset = true; mt.polygonOffsetFactor = mt.polygonOffsetUnits = -3; } }")      # de dia a lente do foco apagado lê-se clara
-t("/^(Inst|IS|Lav)/.test(divAtual) ? .75 : /^(Suite|Quarto)/.test(divAtual) ? .92 : /^(Corr|Entr)/.test(divAtual) ? 1.2 : 1", "({ 'Inst. sanitária': .92, 'Quarto': 1.2, 'Entrada': 1.15, 'Escritório': 1.2 })[divAtual] || 1")
+t("modo === 'noite' ? 1 : /^(Inst|IS|Lav)/.test(divAtual) ? .75 : /^(Suite|Quarto)/.test(divAtual) ? .92 : /^(Corr|Entr)/.test(divAtual) ? 1.2 : 1", "(modo === 'noite' ? { 'Entrada': 1.45, 'Escritório': 1.4, 'Quarto': 1.12 } : { 'Inst. sanitária': .92, 'Quarto': 1.2, 'Entrada': 1.15, 'Escritório': 1.2 })[divAtual] || 1")
 t("ve = [dv === 'Inst. sanitária' || dv === 'Corredor', dv === 'IS da suite' || dv === 'Suite']", "ve = [dv === 'Inst. sanitária' || dv === 'Escritório']")
 t(".getCenter(o.position.clone()).z > 5 ? o.userData.i = 0 : o.userData.i = 1;", ", o.userData.i = 0;")
 t("[[2.617, 6.62, 0], [4.147, 3.176, Math.PI / 2]]", "[[3.295, 6.103, Math.PI]]")
 t("Os candeeiros de pé e o da ilha são proposta de decoração.", "O candeeiro de pé é proposta de decoração.")
 t("  if (grupo !== 'vidro') { m.lightMap", "  if (n === 'cromado' || n === 'inox') m.color.multiply(new THREE.Color().setRGB(.86, .99, 1.22));      // o cromado reflete o bege das paredes: compensa para se ler prateado\n  if (grupo !== 'vidro') { m.lightMap")
+t("for (const o of tudo) { const [n, s] = o.material.name.split('@'), g = o.userData.g;", "for (const o of tudo) { const [n, s] = o.material.name.split('@'), g = o.userData.g; if (g === 'cuba') { o.material.envMap = LUZ[m][s]; continue; }")
+# lava-loiça: o fundo do móvel tapava a cuba por dentro; tira essa face (escondida pelo tampo) e mostra o interior em inox
+t("    g.scene.traverse(o => { if (!o.isMesh) return; let q = o;", """    g.scene.updateMatrixWorld(true); g.scene.traverse(o => {
+      if (!o.isMesh || !o.material.name.startsWith('junta')) return; const P = o.geometry.attributes.position, I = o.geometry.index, v = new THREE.Vector3(), fica = [];
+      for (let i = 0; i < I.count; i += 3) { let topo = true; for (let k = 0; k < 3; k++) { v.fromBufferAttribute(P, I.getX(i + k)).applyMatrix4(o.matrixWorld); topo &&= v.y > .864 && v.y < .872 && v.x > 5.9 && v.z > 6.8 && v.z < 9.8; } if (!topo) fica.push(I.getX(i), I.getX(i + 1), I.getX(i + 2)); }
+      CUBA.tirou += (I.count - fica.length) / 3; o.geometry.setIndex(fica);
+    });
+    g.scene.traverse(o => { if (!o.isMesh) return; let q = o;""")
+t("    cena.add(g.scene);\n", '''    cena.add(g.scene); CUBA.monta(env);
+''')
+t("let parede, tudo = [];", '''/* Interior do lava-loiça: caixa em inox vista por dentro, com sombra de contacto nos cantos e no fundo */
+const CUBA = { tirou: 0, monta(env) {
+  const [x0, x1, z0, z1, y0, y1] = [6.241, 6.631, 7.555, 8.045, .7026, .8855], b = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0, 8, 6, 8), p = b.attributes.position, c = [];
+  for (let i = 0; i < p.count; i++) { const h = p.getY(i) / (y1 - y0) + .5, r = Math.max(Math.abs(p.getX(i)) / (x1 - x0), Math.abs(p.getZ(i)) / (z1 - z0)) * 2, s = h < .01 ? .62 - .22 * r ** 4 : .40 + .5 * h; c.push(s, s, s); }
+  b.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); const I = b.index.array, g = b.groups[2], k = []; for (let i = 0; i < I.length; i++) if (i < g.start || i >= g.start + g.count) k.push(I[i]); b.setIndex(k); b.clearGroups();
+  const m = new THREE.MeshStandardMaterial({ name: 'inox@cozinha', color: new THREE.Color().setRGB(.56, .73, 1.02), metalness: .85, roughness: .38, envMap: env.cozinha, envMapIntensity: K, vertexColors: true, side: THREE.BackSide });
+  const o = new THREE.Mesh(b, m); o.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); o.userData = { n: 'inox', g: 'cuba' }; cena.add(o); tudo.push(o); } };
+let parede, tudo = [];''')
 open(f'{R}/visita-3d-d/index.html', 'w').write(s)
