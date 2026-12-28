@@ -27,8 +27,8 @@ bloco("const SONDAS = {", "let MAT;", """const SONDAS = {
   fora:    { p: [0, 0, 0], a: [-1e4, -1e4, -1e4], b: [1e4, 1e4, 1e4] } };
 """)
 bloco("const DIV = {", "let nav, yaw", """const DIV = {
-  'Sala': [9.35, 6.62, 6.4, 9.3, .95], 'Cozinha': [8.7, 6.3, 5.5, 4.95, 1.1], 'Entrada': [9.35, 1.95, 9.15, 9.0, 1.2], 'Hall dos quartos': [10.35, 7.5, 11.5, 6.2, 1.25], 'Suite': [11.75, 4.85, 13.7, 2.2, .95], 'IS da suite': [11.12, 3.9, 10.3, 2.2, 1.0], 'Quarto': [11.0, 8.2, 13.8, 10.0, .9], 'Inst. sanitária': [11.95, 7.42, 13.4, 6.2, 1.0] };
-const nomeDe = (x, z) => x < 9.96 || x < 10.56 && z > 10.11 || x < 10.36 && z > 4.18 && z < 5.84 ? (z < 5.3 && x > 8.6 ? 'Entrada' : z < 6.45 ? 'Cozinha' : 'Sala') : z < 5.88 ? (x < 11.43 && z < 4.12 ? 'IS da suite' : 'Suite') : z < 7.81 ? (x < 11.64 ? 'Hall dos quartos' : 'Inst. sanitária') : 'Quarto';
+  'Sala': [9.42, 5.65, 7.3, 9.6, .62], 'Cozinha': [8.05, 6.3, 5.0, 5.0, 1.1], 'Entrada': [9.35, 1.95, 9.15, 9.0, 1.2], 'Hall dos quartos': [10.35, 7.5, 11.5, 6.2, 1.25], 'Suite': [12.05, 4.85, 13.7, 2.2, .95], 'IS da suite': [11.12, 3.9, 10.3, 2.2, 1.0], 'Quarto': [11.0, 8.2, 13.8, 10.0, .9], 'Inst. sanitária': [11.95, 7.42, 13.4, 6.2, 1.0] };
+const nomeDe = (x, z) => x < 9.96 || x < 10.56 && z > 10.11 || x < 10.36 && z > 4.18 && z < 5.84 ? (z < 5.3 && x > 8.6 ? 'Entrada' : z < 6.45 && x < 9 ? 'Cozinha' : 'Sala') : z < 5.88 ? (x < 11.43 && z < 4.12 ? 'IS da suite' : 'Suite') : z < 7.81 ? (x < 11.64 ? 'Hall dos quartos' : 'Inst. sanitária') : 'Quarto';
 """)
 bloco("const PAV = z =>", "const marca =", """const PAV = z => /^(Inst|IS)/.test(z) ? 'cerâmico Aleluia Specks' : 'multicamada LICO Wood Longus, Cortina Oak Alabaster';
 const DECOR = ['Mobiliário e decoração', 'Elemento ilustrativo, não incluído na fração.'];
@@ -74,7 +74,7 @@ function acabamento(n, g, { x, y, z }) {
 """)
 bloco("const IMG = {", "\n", "const IMG = { 'Sala': ['sala', 'Ver imagem da sala'], 'Cozinha': ['sala', 'Ver imagem da cozinha'], 'Suite': ['quarto', 'Ver imagem do quarto'], 'Quarto': ['quarto', 'Ver imagem do quarto'], 'IS da suite': ['is', 'Ver imagem da casa de banho'], 'Inst. sanitária': ['is', 'Ver imagem da casa de banho'] };")
 t("m === 'noite' || s === 'is' ? 1", "m === 'noite' || s === 'is1' || s === 'is2' ? 1")
-t("{ 'Entrada': 1.45, 'Escritório': 1.4, 'Quarto': 1.12 } : { 'Inst. sanitária': .92, 'Quarto': 1.2, 'Entrada': 1.15, 'Escritório': 1.2 }", "{ 'Entrada': 1.35, 'Hall dos quartos': 1.35, 'Quarto': 1.12, 'Suite': 1.12 } : { 'Inst. sanitária': .92, 'IS da suite': .92, 'Quarto': 1.15, 'Suite': 1.2, 'Entrada': 1.15, 'Hall dos quartos': 1.3 }")
+t("{ 'Entrada': 1.45, 'Escritório': 1.4, 'Quarto': 1.12 } : { 'Inst. sanitária': .92, 'Quarto': 1.2, 'Entrada': 1.15, 'Escritório': 1.2 }", "{ 'Entrada': 1.35, 'Hall dos quartos': 1.35, 'Quarto': 1.12, 'Suite': 1.12 } : { 'Inst. sanitária': 1.15, 'IS da suite': 1.1, 'Quarto': 1.15, 'Suite': 1.35, 'Entrada': 1.1, 'Hall dos quartos': 1.45 }")
 t("O candeeiro de pé é proposta de decoração.", "Os candeeiros de pé e o da mesa são proposta de decoração.")
 # espelhos: os dois redondos e o grande, pousado na suite (refletido a sério; só um de cada vez, para não pesar)
 t("ve = [dv === 'Inst. sanitária' || dv === 'Escritório']", "ve = [dv === 'IS da suite' || dv === 'Suite' && pos.x < 11.5, dv === 'Inst. sanitária' || dv === 'Hall dos quartos', dv === 'Suite' && pos.x >= 11.5]")
@@ -90,3 +90,4 @@ bloco("    g.scene.updateMatrixWorld(true); g.scene.traverse(o => {", "    g.sce
 assert 'CUBA' not in s and 'Escrit' not in s, 'sobras da D'
 open(f'{R}/visita-3d-a/index.html', 'w').write(s); shutil.copy(f'{R}/../site/assets/plantas/A.svg', f'{R}/visita-3d-a/planta-A.svg')
 for q in ('sala', 'quarto', 'is'): shutil.copy(f'{R}/visita-3d-d/imagem_{q}.webp', f'{R}/visita-3d-a/')
+shutil.copy(f'{R}/visita-3d-d/tex/soalho_g.webp', f'{R}/visita-3d-a/tex/')

@@ -42,6 +42,8 @@ for g in sys.argv[3:] or ['casca', 'fixo', 'movel', 'fora']:
         q = lab0[s] == i; b = m[s] & q; f = q & ~b
         if f.any() and b.any(): near = ndi.distance_transform_edt(~b, return_distances=False, return_indices=True); out[s][f] = out[s][tuple(near)][f]
     near = ndi.distance_transform_edt(~m0, return_distances=False, return_indices=True); d = out[tuple(near)]
+    liso = f'{W}/r/liso_{g}{N}.npy'
+    if os.path.exists(liso): z = np.load(liso); q = z[..., 3] > 0; d[q] = z[q][:, :3]      # peças tratadas por alisar_luz.py
     if not N and g != 'fora': y = d.mean(-1, keepdims=True); d = y + (d - y) * .5      # equilíbrio de brancos: a luz devolvida pelo carvalho não pode alaranjar os materiais
     e = np.sqrt(np.clip(d / K, 0, 1));                 # raiz: mais detalhe nas sombras; a página eleva ao quadrado
     e = np.where(e <= .0031308, e * 12.92, 1.055 * e**(1 / 2.4) - .055); e = e * 255 + np.random.default_rng(0).random(e.shape) - .5
