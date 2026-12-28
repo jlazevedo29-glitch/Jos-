@@ -42,6 +42,10 @@ for g in sys.argv[3:] or ['casca', 'fixo', 'movel', 'fora']:
         q = lab0[s] == i; b = m[s] & q; f = q & ~b
         if f.any() and b.any(): near = ndi.distance_transform_edt(~b, return_distances=False, return_indices=True); out[s][f] = out[s][tuple(near)][f]
     near = ndi.distance_transform_edt(~m0, return_distances=False, return_indices=True); d = out[tuple(near)]
+    if os.path.exists(f'{W}/r/tapar_{g}.npy'):                       # atrás das cabeceiras (tapar_luz.py): continua a luz da parede vizinha
+        T = np.load(f'{W}/r/tapar_{g}.npy')
+        for z in ndi.find_objects(ndi.label(T)[0]):
+            z = tuple(np.s_[max(k.start - 30, 0):k.stop + 30] for k in z); b = m0[z] & ~T[z]; l_ = ndi.label(m0[z])[0]; k = np.bincount(l_[T[z] & m0[z]]).argmax(); b &= l_ == k; near = ndi.distance_transform_edt(~b, return_distances=False, return_indices=True); q = T[z]; d[z][q] = suave(d[z], b, 3.0)[tuple(near)][q]
     liso = f'{W}/r/liso_{g}{N}.npy'
     if os.path.exists(liso): z = np.load(liso); q = z[..., 3] > 0; d[q] = z[q][:, :3]      # peças tratadas por alisar_luz.py
     if not N and g != 'fora': y = d.mean(-1, keepdims=True); d = y + (d - y) * .5      # equilíbrio de brancos: a luz devolvida pelo carvalho não pode alaranjar os materiais
