@@ -150,7 +150,7 @@ def sanitaria():
 # ---------------------------------------------------------------- eletricidade e AVAC (projeto 1697, piso 1, fração 5 dos projetos de especialidade: ELE-401, 441, 501 e 601, MVE-131)
 # pontos centrados com os objetos, a pedido do cliente. O foco do escritório está desenhado por baixo da claraboia: passou para o eixo dos focos do hall, entre a claraboia e a faixa rebaixada
 FOCOS = ((552.6, 165, 20, HB), (552.6, 285, 20, HB), (552.6, 530, 22, H), (377, 170, 22, H), (377, 275, 22, H), (377, 383, 20, H), (WC, 527, 18, H), (LAV, 527, 18, H))
-MESA = (320, 720); QUADRO = 279.5; DISCOS = ((QUADRO - 88, 630, 's', 1.75), (QUADRO + 88, 630, 's', 1.75)); CAMA = ('e', 100, 263); PE = (128, 1000)
+MESA = (320, 712); QUADRO = 279.5; DISCOS = ((QUADRO - 88, 630, 's', 1.75), (QUADRO + 88, 630, 's', 1.75)); CAMA = ('e', 100, 263); PE = (128, 1000)
 PLP_EXT = ((386.3, 1079.8, 's'),); LE_N = ((456.6, 78.5, 'n'),); UIS = (('e', 100, 978, 'UI 5.2', 'CB1-09HRFN8-I'), ('s', 170, 118, 'UI 5.1', 'CB1-07HRFN8-I')); UI_Z = J.UI_Z
 APARELHOS = [
     ('i1', 492.6, 141, 1.10, 'e', _I, 'Comutador: focos da entrada e do escritório.'), *par(492.6, 221, .30, 'e', 1, _tom, 'y'), ('i1', 672.6, 555, 1.10, 'w', _I, 'Comutador: focos da entrada e do escritório.'), *par(672.6, 440, .98, 'w', 2, 'Conjunto de duas tomadas à secretária.', 'y'),
@@ -194,9 +194,9 @@ def mobiliario():
     Y.cama(cl, *CAMA, {}, (P.mesa_pedra, P.mesa_toro))
     # sala: sofá e mesa de centro da J, rodados para poente, sobre tapete em fibra
     sofa = [o for o in L if base(o) in ('sofab', 'sofae', 'sofabr', 'sofaas', 'sofaen', 'sofap', 'alm') and meio(o)[0] < 200]
-    poe(T(417, 919) @ Matrix.Rotation(math.pi, 4, 'Z') @ T(-125.5, -632), copia(sofa))
+    poe(T(417, 936) @ Matrix.Rotation(math.pi, 4, 'Z') @ Matrix.Diagonal((1, .84, 1, 1)) @ T(-125.5, -632), copia(sofa))
     mc = [o for o in L if base(o) in ('mc', 'mcp', 'tabuleiro', 'vasinho', 'taca', 'liv', 'haste', 'botoes', 'ramo') and 180 < meio(o)[0] < 300 and 540 < meio(o)[1] < 700]
-    poe(T(276 - 240, 919 - 620), copia(mc)); caixa('tapete', 172, 424, 814, 1024, 0, .018, 'tapete', .008, 3)
+    poe(T(276 - 240, 932 - 620), copia(mc)); caixa('tapete', 172, 424, 830, 1031, 0, .018, 'tapete', .008, 3)
     # móvel baixo suspenso, por baixo das tomadas da televisão
     o = caixa('mbaixo', 100.2, 138, 812, 960, .20, .50, 'madeira', .002, 1); o['veio'] = 1
     for i, (a, b) in enumerate(((812, 861.3), (861.3, 910.6), (910.6, 960))): o = caixa('mbaixof', 138, 140, a + .15, b - .15, .202, .498, 'madeira', .0015, 1); o['veio'] = 1; o['desl'] = i * .8
@@ -205,7 +205,7 @@ def mobiliario():
     P.candeeiro_pe(*PE)
     # mesa redonda de 1,12 m, quatro cadeiras e candeeiro de papel
     x, y = MESA; torno('mj', x, y, [(.001, .712), (.51, .712), (.552, .724), (.56, .736), (.558, .746), (.55, .75), (.001, .75)], 'madeira', 96); torno('mjp', x, y, [(.001, 0), (.245, 0), (.25, .01), (.215, .30), (.165, .712)], 'madeira', 72)
-    for sx, sy in ((-1, -1), (1, -1), (-1, 1), (1, 1)): J.cadeira(x + sx * 50.5, y + sy * 50.5, math.atan2(sy, -sx) - math.pi / 2)
+    for sx, sy in ((-1, -1), (1, -1), (-1, 1), (1, 1)): J.cadeira(x + sx * 45, y + sy * 45, math.atan2(sy, -sx) - math.pi / 2)
     mj = [o for o in L if base(o) in ('prato', 'fruta', 'jarra', 'haste', 'botoes', 'ramo', 'cand', 'cabo', 'floreta', 'lamp') and math.dist(meio(o)[:2], (358, 377)) < 60]; poe(T(x - 358, y - 377), copia(mj))
     # quadro alto pousado no chão, encostado à parede norte, entre os apliques
     poe(_vira('s', QUADRO, 630, 0) @ Matrix.Rotation(math.pi / 2, 4, 'Z') @ Matrix.Translation((-4.713, 5.34, 0)), copia(N('moldura', 'tela')))
