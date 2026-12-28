@@ -58,11 +58,11 @@ def arquitetura():
     for r in ((a, a + 4, c, d), (b - 4, b, c, d), (a + 4, b - 4, c, c + 4), (a + 4, b - 4, d - 4, d)): caixa('claro', *r, ZV - .055, ZV + .03, 'branco', .003, 1)
     G[0] = 'vidro'; caixa('vidro', a + 4, b - 4, c + 4, d - 4, ZV - .02, ZV - .008, 'vidro'); G[0] = 'fixo'
     # rodapés 70 x 12 mm: (vira a, coordenada da face, início, fim)
-    for v, c, a, b in (('e',100,118,427),('s',118,100,240.6),('n',427,100,420.6),('w',240.6,100,118),('w',420.6,100,118),('e',492.6,100,339),('s',339,432.6,492.6),('e',432.6,433,437),('e',432.6,537,570),
-                       ('s',630,100,432.6),('e',100,630,1035),('n',1035,100,160),('n',1035,340,432.6),('e',160,1035,1056),('w',340,1035,1056),('e',432.6,1035,1056)):
+    for v, c, a, b in (('e',100,118,427),('s',118,100,240.6),('n',427,100,420.6),('e',240.6,100,116),('w',420.6,100,118),('e',492.6,100,339),('s',339,432.6,492.6),('e',432.6,433,437),('e',432.6,537,570),
+                       ('s',630,100,432.6),('e',100,630,1035),('n',1035,100,160),('n',1035,340,432.6),('e',160,1035,1056),('w',340,1035,1056),('w',612.6,1035,1056),('e',432.6,1035,1056)):
         t = 1.2; caixa('rodape', *{'e': (c, c + t, a, b), 'w': (c - t, c, a, b), 's': (a, b, c, c + t), 'n': (a, b, c - t, c)}[v], 0, .07, 'lacado', .002, 1)
     for e, x, y, l, es, d, s in PORTAS: com(Matrix.Translation(((x + es) / 100, -y / 100, 0)) @ Matrix.Rotation(-math.pi / 2, 4, 'Z'), porta, l, es, d, s)
-    for o in [o for o in GRUPOS['fixo'] if base(o) == 'guarn' and meio(o)[0] > 430 and meio(o)[1] < 339]: tira([o])      # a porta do quarto encosta à parede da entrada: sem guarnição desse lado
+    for o in [o for o in GRUPOS['fixo'] if base(o) == 'guarn' and (meio(o)[0] > 430 and meio(o)[1] < 339 or meio(o)[0] < 421 and 426 < meio(o)[1] < 434)]: tira([o])      # a porta do quarto encosta às paredes dos dois lados: aí não há guarnição
     for f, a, l, k, xm in VAOS: com(eixo_vao(f, a, l), janela, l, k, xm)
 
 # ---------------------------------------------------------------- cozinha, roupeiros e secretária
@@ -117,7 +117,7 @@ def escritorio():
     for z in (1.33, 1.68): caixa('prat', 647, x1, a, b - .2, z, z + .03, 'madeira', .002, 1)['veio'] = 1
     J.cadeira(590, 458, -math.pi / 2)
     n0 = len(GRUPOS['movel'])          # portátil aberto; local: ecrã para trás (+Y)
-    caixa('port', -16, 16, -11, 11, .756, .768, 'inox', .003, 2); caixa('portt', -14, 14, -9, 2, .7681, .7686, 'preto'); caixa('port', -16, 16, -.4, .4, 0, .215, 'preto', .003, 2).data.transform(Matrix.Translation((0, .112, .768)) @ Matrix.Rotation(math.radians(-14), 4, 'X'))
+    caixa('port', -16, 16, -11, 11, .756, .768, 'inox', .003, 2); caixa('portt', -14, 14, -9, 2, .7685, .7697, 'preto'); caixa('port', -16, 16, -.4, .4, 0, .215, 'preto', .003, 2).data.transform(Matrix.Translation((0, .112, .768)) @ Matrix.Rotation(math.radians(-14), 4, 'X'))
     for o in GRUPOS['movel'][n0:]: poe(T(638, 458) @ Matrix.Rotation(math.radians(-90 + 5), 4, 'Z'), [o])
     for k, (m, d) in enumerate((('livro2', 0), ('papel', 2), ('livro1', 1))): caixa('liv', 640 + d, 662, 398, 426 - k * 2, .755 + k * .022, .776 + k * .022, m, .0015, 1)
     torno('lapis', 655, 517, [(.001, .755), (.036, .755), (.038, .76), (.038, .85), (.034, .85), (.034, .765), (.001, .765)], 'papel', 32)
