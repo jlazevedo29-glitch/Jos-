@@ -125,6 +125,7 @@ if fase == 'preparar':
             b = len(vs); vs += [v.co.copy() for v in o.data.vertices]; fs += [[b + i for i in f.vertices] for f in o.data.polygons]
     bvh = BVHTree.FromPolygons(vs, fs); r = random.Random(1); yy, xx = np.nonzero(livre); cams = []
     for i in r.sample(range(len(yy)), 420 if Y else 260): cams.append(Vector((ox + xx[i] * p, oy + yy[i] * p, r.uniform(1.35, 1.75))))
+    cams += [Vector(c) for c in getattr(cena, 'CAMS_EXTRA', ())]                      # o que só se vê refletido nos espelhos grandes
     def ve(q, n):
         for c in cams:
             v = c - q; L = v.length; v /= L

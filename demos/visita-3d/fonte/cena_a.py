@@ -52,14 +52,14 @@ def eixo_vao(f, a, l): return {'n': _vira('n', a + l, 139.3, 0), 's': _vira('s',
 def correr():
     """VI 04: folha lacada de correr pelo lado da sala, do chão ao teto, com calha embutida e puxador entalhado; o vão vai até ao teto do hall (2,30 m). Aqui aberta"""
     q = dict(m='lacado', bisel=.002, seg=1)
-    for a in ((587.9, 593.9), (679.9, 685.9)): caixa('guarn', 988.6, 990.1, *a, 0, 2.398, **q); caixa('guarn', 1002.1, 1003.6, *a, 0, HQ - .002, **q)
+    for a in ((587.9, 593.9), (679.9, 685.9)): caixa('guarn', 988.6, 990.1, *a, 0, 2.398, **q); caixa('guarn', 1002.1, 1003.6, a[0] - .2 * (a[0] > 600), a[1] + .2 * (a[0] < 600), 0, HQ - .002, **q)
     caixa('guarn', 988.6, 990.1, 593.9, 679.9, HQ, 2.398, **q)
     for a in ((593.9, 596.9), (676.9, 679.9)): caixa('aro', 990.1, 1002.1, *a, 0, HQ, 'lacado')
     caixa('aro', 990.1, 1002.1, 596.9, 676.9, HQ - .02, HQ, 'lacado')
     caixa('calhap', 984.1, 986.8, 505, 689, 2.3965, 2.41, 'junta'); y0, y1, z0, z1 = 507, 595, .008, 2.394      # folha com o rasgo do puxador: 4 x 22 cm, 1,4 cm de fundo
     a, b, c, d = 584, 588, .95, 1.17; x0, x1 = 983.3, 987.6; caixa('folha', x0 + 1.4, x1, y0, y1, z0, z1, 'lacado')
     for p in ((y0, a, z0, z1), (b, y1, z0, z1), (a, b, z0, c), (a, b, d, z1)): caixa('folha', x0, x0 + 1.4, *p, 'lacado')
-    caixa('puxent', x0 + 1.36, x0 + 1.4, a, b, c, d, 'inox')
+    caixa('puxent', x0 + 1.15, x0 + 1.4, a, b, c, d, 'inox')
 def arquitetura():
     G[0] = 'casca'; p = lambda *a, z0=-.01, z1=H + .01, m='parede': caixa('parede', *a, z0, z1, m)
     for r in PAR: p(*r)
@@ -319,6 +319,7 @@ def reforcos():
 IS_LUZ = ((1070, 300), (1262, 685))
 SONDAS = {'sala': (7.0, -7.6, 1.35), 'cozinha': (6.6, -6.1, 1.35), 'hall': (9.3, -3.0, 1.35), 'hallq': (10.8, -6.9, 1.35), 'suite': (11.9, -3.6, 1.35), 'quarto': (11.6, -9.3, 1.35), 'is1': (10.8, -3.0, 1.35), 'is2': (12.5, -7.0, 1.35)}
 NAV = (0.0, -12.6, 15.0, 12.8); INI = (9.3, -6.0); FORA = (6.9, -7.6, 1.5)
+CAMS_EXTRA = [(11.56, -ESPELHO / 100 + u, z) for u in (-.55, 0, .55) for z in (.12, .7, 1.3, 1.95)]      # pontos junto ao espelho da suite
 CHEGADAS = {'Sala': (9.3, -6.6), 'Cozinha': (7.0, -6.2), 'Entrada': (9.3, -2.6), 'Hall dos quartos': (10.8, -6.9), 'Suite': (11.9, -4.6), 'Quarto': (11.4, -9.3), 'IS suite': (10.9, -3.4), 'IS': (12.6, -7.1)}
 def tapar():
     """envolvente opaca só para o cálculo: caixa exterior menos os vãos, e o miolo dos caixilhos"""
