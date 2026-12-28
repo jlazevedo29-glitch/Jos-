@@ -4,13 +4,13 @@ Usa os materiais, peças e regras de cena.py (fração J). x para nascente, y pa
 import bpy, bmesh, math, random
 import cena as J
 import pecas_y as P
-from cena import caixa, cil, torno, tubo, almofada, macio, novo, cortina, ramos, folhas, perna, puxador, frentes, aparelho, aplique_disco, maquina, uv_metros, _vira, GRUPOS, G, MATS, DEF, H
+from cena import caixa, cil, torno, tubo, almofada, macio, novo, cortina, ramos, folhas, perna, puxador, frentes, aplique_disco, maquina, uv_metros, _vira, GRUPOS, G, MATS, DEF, H
 from mathutils import Vector, Matrix
 I4 = Matrix.Identity(4)
 # tons do mobiliário da Y, mais quentes, segundo a imagem do cliente (os acabamentos de projeto não mudam)
 DEF['sofa'] = ((.70, .565, .42), *DEF['sofa'][1:]); DEF['madeira'] = ((.70, .645, .56), *DEF['madeira'][1:]); DEF['tapete'] = ((.80, .72, .62), *DEF['tapete'][1:]); DEF['veu'] = ((.74, .66, .55), *DEF['veu'][1:])
 DEF['flowstone'] = (None, 'flowstone_y', (1.8, 1.8), .55, 0, None)     # Aleluia Flow Stone Sand 45x90, ref. P9176R: cozinha e lavandaria
-DEF['quadro2'] = (None, 'quadro_y', 'uv', .85, 0, None); DEF['pele'] = ((.020, .017, .015), None, 1, .42, 0, None); DEF['nogueira2'] = ((.40, .27, .19), 'carvalho', (.7, 1.1), .32, 0, None); DEF['latao2'] = ((.50, .36, .17), None, 1, .36, 1, None)
+DEF['gravado'] = ((.42, .41, .39), None, 1, .6, 0, None); DEF['quadro2'] = (None, 'quadro_y', 'uv', .85, 0, None); DEF['pele'] = ((.020, .017, .015), None, 1, .42, 0, None); DEF['nogueira2'] = ((.40, .27, .19), 'carvalho', (.7, 1.1), .32, 0, None); DEF['latao2'] = ((.50, .36, .17), None, 1, .36, 1, None)
 DEF['palha'] = ((.80, .62, .40), 'linho', (.16, .16), .9, 0, 'linho_n')          # assento entrançado das cadeiras de refeições
 def base(o): return o.name.split('.')[0]
 def com(M, f, *a, **k):
@@ -184,20 +184,25 @@ FOCOS = ((189, 392, 24, 0), (326, 392, 24, 0), (218, 584, 20, 0), (326, 584, 20,
 PLP = ((485.4, 745, 'w'),); CAIXA_L = (362.4, 1530.9, 'n'); MESA = (631, 1013)
 LINHA = (323.1, 1326.8, 200, 1.70)                                   # candeeiro linear sobre a ilha (x, y, comprimento, altura): pedido do cliente, não está no projeto de eletricidade
 CAMAS = (('e', 97.5, 249), ('e', 584, 261), ('n', 736, 850.8)); PLP_EXT = ((387.5, 77.3, 'n'), (639.5, 77.3, 'n'), (907.6, 482.5, 'e'), (907.6, 833, 'e'), (907.6, 1178, 'e'), (116, 1577.4, 's'), (362.4, 1577.4, 's'), (627, 1577.4, 's'))
-_c = 'Posição do projeto de eletricidade. Modelo e altura ilustrativos.'; _I, _E, _T = 'Interruptor', 'Comando de estore', 'Tomada'; _t = 'Tomada Schuko com alvéolos protegidos.'
+_c = 'Efapel, série Siza (desenho de Álvaro Siza Vieira) com mecanismo Quadro 45, branco mate. Posição do projeto de eletricidade; altura ilustrativa.'; _I, _E, _T = 'Interruptor', 'Comando de estore', 'Tomada'; _t = 'Tomada Schuko com alvéolos protegidos.'
 par = lambda x, y, z, v, n, tx, eixo: [('t', x + (k - (n - 1) / 2) * 7.1 * (eixo == 'x'), y + (k - (n - 1) / 2) * 7.1 * (eixo == 'y'), z, v, _T, tx) for k in range(n)]
 APARELHOS = [
-    ('i2', 318, 1074.4, 1.10, 'n', _I, 'Comutador duplo: mesa de refeições e ponto de parede.'), ('i1', 154, 1074.4, 1.10, 'n', _I, 'Interruptor: focos da entrada.'), ('i1', 311, 1086.4, 1.10, 's', _I, 'Interruptor: luz da bancada.'), *par(214, 1074.4, .30, 'n', 1, _t, 'x'),
+    ('i2', 318, 1074.4, 1.10, 'n', _I, 'Comutador duplo: mesa de refeições e ponto de parede.'), ('i2', 154, 1074.4, 1.10, 'n', _I, 'Comutador de lustre: focos da entrada e ponto de parede por equipar.'), ('i1', 311, 1086.4, 1.10, 's', _I, 'Interruptor: luz da bancada.'), *par(214, 1074.4, .30, 'n', 1, _t, 'x'),
     ('i2', 823, 862.8, 1.10, 's', _I, 'Comutador duplo: mesa de refeições e ponto de parede.'), ('i2', 861.1, 1146, 1.10, 'w', _I, 'Comutador duplo: apliques da sala e ponto de teto por equipar.'), ('e', 861.1, 1171, 1.10, 'w', _E, 'Comando local de estore da sala.'), ('e', 861.1, 1178.1, 1.10, 'w', _E, 'Comando local de estore da sala.'),
     ('i1', 636, 1530.9, 1.10, 'n', _I, 'Comutador: luzes da varanda.'), ('e', 620, 1530.9, 1.10, 'n', _E, 'Comando local de estore da sala.'), ('e', 612.9, 1530.9, 1.10, 'n', _E, 'Comando local de estore da sala.'), ('e', 346, 1530.9, 1.10, 'n', _E, 'Comando local do estore da cozinha.'), ('i2', 116, 1530.9, 1.10, 'n', _I, 'Comutador duplo: apliques da sala e ponto de teto por equipar.'),
-    *par(507, 862.8, .30, 's', 1, _t, 'x'), *par(607, 862.8, .30, 's', 3, 'Conjunto de três tomadas Schuko.', 'x'), *par(861.1, 1178, .30, 'w', 1, _t, 'y'), *par(861.1, 1499, .30, 'w', 2, 'Conjunto de duas tomadas Schuko.', 'y'), *par(627, 1530.9, .30, 'n', 1, _t, 'x'),
+    *par(507, 862.8, .30, 's', 1, _t, 'x'), *par(716, 862.8, .30, 's', 3, 'Conjunto de três tomadas Schuko, ao lado do quadro.', 'x'), *par(861.1, 1178, .30, 'w', 1, _t, 'y'), *par(861.1, 1499, .30, 'w', 2, 'Conjunto de duas tomadas Schuko.', 'y'), *par(627, 1530.9, .30, 'n', 1, _t, 'x'),
     *par(98.7, 1216, 1.10, 'e', 2, 'Conjunto de duas tomadas Schuko na bancada, IP21.', 'y'),
-    ('i1', 370.7 - 6.2, 675, 1.10, 'e', _I, 'Comutador: aplique do corredor.'), ('i2', 364.5, 682.1, 1.10, 'e', _I, 'Comutador de lustre: espelho e focos da instalação sanitária.'), *par(485.4, 700, .30, 'w', 1, _t, 'y'), ('i1', 364.5, 817, 1.10, 'e', _I, 'Comutador: aplique do corredor.'),
+    ('i1', 375, 547.8, 1.10, 's', _I, 'Comutador: aplique do corredor.'), ('i2', 364.5, 678.8, 1.10, 'e', _I, 'Comutador de lustre: espelho e focos da instalação sanitária.'), *par(485.4, 700, .30, 'w', 1, _t, 'y'), ('i1', 364.5, 817, 1.10, 'e', _I, 'Comutador: aplique do corredor.'),
     *par(351, 682, 1.10, 'w', 1, 'Tomada Schuko junto ao lavatório.', 'y'), *par(434, 362.3, 1.10, 'n', 1, 'Tomada Schuko junto ao lavatório.', 'x'),
-    ('i2', 375, 510, 1.10, 'w', _I, 'Comutador duplo: focos e apliques do quarto.'), ('i1', 375, 502.9, 1.10, 'w', _I, 'Interruptor: focos do roupeiro.'), ('e', 375, 517.1, 1.10, 'w', _E, 'Comando local do estore do quarto.'), *par(375, 292, .30, 'w', 2, 'Conjunto de duas tomadas Schuko, para a televisão.', 'y'),
-    *par(97.5, 439.5, .98, 'e', 2, 'Conjunto de duas tomadas à secretária.', 'y'), ('i1', 97.5, 425, .98, 'e', _I, 'Interruptor: focos da secretária.'), ('i1', 361.5, 123.8, 1.10, 's', _I, 'Comutador: luzes da varanda.'),
-    ('i2', 489, 535.8, 1.10, 'n', _I, 'Comutador duplo: focos e apliques da suite.'), ('e', 489, 535.8, 1.171, 'n', _E, 'Comando local dos estores da suite.'), ('i2', 466, 375.8, 1.10, 's', _I, 'Comutador de lustre: espelho e focos da instalação sanitária.'), *par(489, 535.8, .30, 'n', 1, _t, 'x'), *par(861.1, 142, .30, 'w', 2, 'Conjunto de duas tomadas Schuko, para a televisão.', 'y'), ('i1', 861.1, 440, 1.10, 'w', _I, 'Comutador: focos da suite.'), ('i1', 861.1, 165, 1.10, 'w', _I, 'Comutador: luzes da varanda.'),
+    ('i1', 375, 431.5, 1.10, 'w', _I, 'Comutador: apliques do quarto.'), ('i1', 375, 510, 1.10, 'w', _I, 'Comutador: focos da secretária.'), ('i1', 375, 502.9, 1.10, 'w', _I, 'Interruptor: focos do roupeiro.'), ('e', 375, 517.1, 1.10, 'w', _E, 'Comando local do estore do quarto.'), *par(375, 292, .30, 'w', 2, 'Conjunto de duas tomadas Schuko, para a televisão.', 'y'),
+    *par(97.5, 439.5, .98, 'e', 2, 'Conjunto de duas tomadas à secretária.', 'y'), ('i1', 97.5, 428.85, .98, 'e', _I, 'Interruptor: focos da secretária.'), ('i1', 361.5, 123.8, 1.10, 's', _I, 'Comutador: luzes da varanda.'),
+    ('i2', 492.3, 535.8, 1.10, 'n', _I, 'Comutador duplo: focos e apliques da suite.'), *(('e', 492.3, 535.8, z, 'n', _E, 'Comando local de estore da suite.') for z in (1.171, 1.242)), ('i2', 466, 375.8, 1.10, 's', _I, 'Comutador de lustre: espelho e focos da instalação sanitária.'), *par(492.3, 535.8, .30, 'n', 1, _t, 'x'), *par(861.1, 142, .30, 'w', 2, 'Conjunto de duas tomadas Schuko, para a televisão.', 'y'), ('i1', 861.1, 440, 1.10, 'w', _I, 'Comutador: focos da suite.'), ('i1', 861.1, 165, 1.10, 'w', _I, 'Comutador: luzes da varanda.'),
+    # segunda leitura das folhas 401, 501 e 601: pontos que faltavam
+    *par(323.5, 644.3, .30, 'n', 1, _t, 'x'), ('i1', 655, 113.8, 1.10, 's', _I, 'Comutador: focos da suite.'), ('i1', 861.1, 795, 1.10, 'w', _I, 'Comutador: luzes da varanda.'), ('i1', 85.5, 1429, 1.10, 'w', _I, 'Interruptor: focos da lavandaria.'),
+    ('i1', 98.7, 1156, 1.10, 'e', _I, 'Comutador: luz da bancada.'), *par(116, 1530.9, .30, 'n', 1, _t, 'x'), *par(323.1, 1447.8, .62, 's', 2, 'Conjunto de duas tomadas montado no topo da ilha.', 'x'),
+    *par(274.5, 849.3, .30, 'n', 1, 'Alimentação do toalheiro elétrico.', 'x'), *par(570.5, 311.3, .30, 'w', 1, 'Alimentação do toalheiro elétrico.', 'y'),
     ('i2', 497.4, 656, 1.10, 'e', _I, 'Comutador duplo: focos e apliques do quarto.'), ('e', 497.4, 656, 1.171, 'e', _E, 'Comando local do estore do quarto.'), *par(497.4, 656, .30, 'e', 1, _t, 'y'), *par(690, 547.8, .30, 's', 2, 'Conjunto de duas tomadas Schuko, para a televisão.', 'x'), ('i1', 846, 547.8, 1.10, 's', _I, 'Comutador: luzes da varanda.')]
+PAVIM = (446.5, 1203)                                                # caixa de pavimento com duas tomadas: no projeto fica 50 cm a nascente, por baixo do sofá
 def loc(v, x, y, u, d=0): p = _vira(v, x, y, 0) @ Vector((u / 100, -d / 100, 0)); return p.x * 100, -p.y * 100     # u ao longo da parede, d para fora
 DISCOS = [(x, y, v, 1.75) for x, y, v in (*PLP, CAIXA_L, (526, 862.8, 's'), (736, 862.8, 's'), (861.1, 1178, 'w'))]                     # hall e pilar da sala: o disco escolhido pelo cliente; nos quartos ficam os cones em latão da J
 ARCO = ((436, 1140), (580, 1250))                                      # candeeiro de pé: base e projeção do refletor
@@ -208,6 +213,7 @@ for _v, _x, _y in CAMAS:                                             # comandos 
 UIS = ((375, 177, 'w', 'UI 1.9.1', 1), (632.5, 113.8, 's', 'UI 1.9.2', 1), (806, 547.8, 's', 'UI 1.9.3', 1), (631, 862.8, 's', 'UI 1.9.4', 1.19)); UI_Z = J.UI_Z
 def eletrico():
     L = [[x / 100, z, y / 100, .055, t, f'{d} {_c}'] for _, x, y, z, _, t, d in [*APARELHOS, *CAB]]; l = lambda x, y, z, r, t, d: L.append([x / 100, z, y / 100, r, t, f'{d} Posição do projeto de eletricidade, centrada com o objeto. Modelo de luminária ilustrativo.'])
+    L.append([PAVIM[0] / 100, .02, PAVIM[1] / 100, .09, _T, f'Caixa de pavimento com duas tomadas Schuko, por trás do sofá, 50 cm a poente da posição do projeto de eletricidade. Modelo ilustrativo.'])
     for x, y, *_ in FOCOS: l(x, y, 2.40, .075, 'Foco de teto', 'Foco encastrado no teto falso.')
     for x, y, v, z in DISCOS: l(*loc(v, x, y, 0, 4), z, .18, 'Aplique', 'Ponto de luz de parede, com disco em tecido e esfera em latão.')
     l(*MESA, 1.72, .42, 'Candeeiro da mesa', 'Candeeiro de papel sobre a mesa de refeições.')
@@ -222,11 +228,23 @@ def eletrico():
 def caixilho(l, p, h, m, n='plp'):
     caixa(n, -l, l, 0, p, -h, h, m, .003, 2)
     for s in (-1, 1): caixa(n + 'l', -l + 1, l - 1, 1, p - 1, s * h - .0006, s * h + .0006, 'luz')
+def conjuntos(L):
+    """junta no mesmo espelho os aparelhos vizinhos (71 mm) da mesma parede"""
+    R = []
+    for t, x, y, z, v, *_ in L:
+        for c in R:
+            if c[0] == v and any(6.9 < math.dist((x, y, z * 100), q[1:]) < 7.3 for q in c[1]): c[1].append((t, x, y, z * 100)); break
+        else: R.append((v, [(t, x, y, z * 100)]))
+    return R
+def aparelhagem(L):
+    for v, c in conjuntos(L):
+        M = _vira(v, c[0][1], c[0][2], c[0][3] / 100); I = M.inverted(); q = sorted(((t, *(lambda p: (round(p.x * 100, 3), round(p.z * 100, 3)))(I @ Vector((x / 100, -y / 100, z / 100)))) for t, x, y, z in c), key=lambda a: a[1:]); P.siza(q, M)
 def eletricidade():
     G[0] = 'fixo'
-    for a in APARELHOS: aparelho(*a[:5])
+    aparelhagem(APARELHOS)
+    a, b = PAVIM; caixa('cxpav', a - 6.4, a + 6.4, b - 8, b + 8, 0, .0035, 'inox', .0012, 2); caixa('cxpavt', a - 5.4, a + 5.4, b - 7, b + 7, .003, .0050, 'inox', .0008, 1); caixa('cxpavr', a - 2.2, a + 2.2, b + 5.0, b + 6.2, .0049, .0053, 'preto')
     G[0] = 'movel'
-    for a in CAB: aparelho(*a[:5])
+    aparelhagem(CAB)
     G[0] = 'fixo'
     for x, y, *_ in FOCOS:
         torno('foco', x, y, [(.001, H - .012), (.034, H - .012), (.036, H - .002), (.046, H - .003), (.048, H + .001)], 'branco', 32); torno('focol', x, y, [(.001, H - .0125), (.032, H - .0125)], 'luz', 24)

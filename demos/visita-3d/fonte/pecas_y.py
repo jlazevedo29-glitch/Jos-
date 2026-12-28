@@ -75,3 +75,60 @@ def mesa_latao(u, d):
 def mesa_pedra(u, d):
     """mesa redonda em pedra clara com pé cónico, da família da mesa de centro"""
     torno('mesap', u, d, [(.001, .450), (.202, .450), (.212, .456), (.212, .479), (.206, .485), (.001, .485)], 'estremoz', 72); torno('mesapp', u, d, [(.001, 0), (.136, 0), (.142, .008), (.128, .06), (.075, .30), (.092, .45)], 'estremoz', 56)
+
+# ---------------------------------------------------------------- aparelhagem Efapel, série Siza (espelho redondo) com mecanismos Quadro 45
+# mecanismo 45 x 45; diâmetro 95 e entre-eixo 71 medidos nas fotografias do produto a partir dos 45 mm do mecanismo; espessura estimada
+R_S, PASSO, ESP = 4.75, 7.1, .72
+def _face(bm, aneis, y, m_y=1):
+    """preenche a face plana à profundidade y (cm) entre anéis [(x, z) em cm]: contorno e furos"""
+    E, V = [], []
+    for a in aneis:
+        v = [bm.verts.new((p / 100, -y / 100, q / 100)) for p, q in a]; V.append(v); E += [bm.edges.new((v[i], v[(i + 1) % len(v)])) for i in range(len(v))]
+    bmesh.ops.triangle_fill(bm, use_beauty=True, edges=E, normal=(0, -1, 0)); return V
+def _lado(bm, v, a, y):
+    w = [bm.verts.new((p / 100, -y / 100, q / 100)) for p, q in a]
+    for i in range(len(v)): j = (i + 1) % len(v); bm.faces.new((v[i], v[j], w[j], w[i]))
+    return w
+def _quad(cx, cz, h): return [(cx - h, cz - h), (cx + h, cz - h), (cx + h, cz + h), (cx - h, cz + h)]
+def _circ(cx, cz, r, n=40): return [(cx + r * math.cos(2 * math.pi * k / n), cz + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+def _contorno(C, r):
+    """contorno da união de discos em linha"""
+    if len(C) == 1: return _circ(*C[0], r, 72)
+    ver = abs(C[1][1] - C[0][1]) > abs(C[1][0] - C[0][0]); c0 = C[0]; a = math.acos(PASSO / 2 / r); n = len(C); P = []; k = 40
+    for i in range(n): t0, t1 = -math.pi / 2 if i == 0 else -math.pi + a, -a if i < n - 1 else math.pi / 2; P += [(i * PASSO + r * math.cos(t0 + (t1 - t0) * j / k), r * math.sin(t0 + (t1 - t0) * j / k)) for j in range(k + 1)][0 if i == 0 else 1:]
+    for i in range(n - 1, -1, -1): t0, t1 = math.pi / 2 if i == n - 1 else a, math.pi - a if i else 3 * math.pi / 2; P += [(i * PASSO + r * math.cos(t0 + (t1 - t0) * j / k), r * math.sin(t0 + (t1 - t0) * j / k)) for j in range(1, k + 1)]
+    P = P[:-1]
+    return [(c0[0] - q, c0[1] + p) for p, q in P] if ver else [(c0[0] + p, c0[1] + q) for p, q in P]
+def _fecha(nome, bm, m, ang=35):
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if sum(-f.normal.y * f.calc_area() for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    o = novo(nome, bm, m, True); o.data.set_sharp_from_angle(angle=math.radians(ang)); return o
+_STOP = []
+def _stop(cx, cz, y):
+    if not _STOP:
+        c = bpy.data.curves.new('stop', 'FONT'); c.body = 'STOP'; c.size = .0040; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.resolution_u = 2; o = bpy.data.objects.new('stop', c); d = o.to_mesh(); _STOP.append(([v.co.copy() for v in d.vertices], [tuple(p.vertices) for p in d.polygons])); o.to_mesh_clear(); bpy.data.objects.remove(o)
+    bm = bmesh.new(); v = [bm.verts.new((p.x + cx / 100, -y / 100, p.y + cz / 100)) for p in _STOP[0][0]]; [bm.faces.new([v[i] for i in f]) for f in _STOP[0][1]]; novo('apf', bm, 'gravado')
+def siza(L, M):
+    """conjunto de aparelhos [(tipo, x, z em cm)] em linha, num só espelho; M coloca a origem na parede, a sair para sul"""
+    g = GRUPOS[__import__('cena').G[0]]; n0 = len(g); C = [(x, z) for _, x, z in L]; h = 2.27
+    bm = bmesh.new(); ext, bis = _contorno(C, R_S), _contorno(C, R_S - .05); V = _face(bm, [bis, *[_quad(x, z, h) for x, z in C]], ESP); w = _lado(bm, V[0], ext, ESP - .05); _lado(bm, w, ext, 0)
+    for v, (x, z) in zip(V[1:], C): _lado(bm, v, _quad(x, z, h), .05)
+    _fecha('ap', bm, 'aparelho')
+    for t, x, z in L:
+        bm = bmesh.new(); f = bm.faces.new([bm.verts.new((p / 100, -.0006, q / 100)) for p, q in _quad(x, z, h)]); novo('apo', bm, 'junta'); k = 2.235
+        if t == 't':
+            bm = bmesh.new(); V = _face(bm, [_quad(x, z, k), _circ(x, z, 1.98)], ESP + .13); _lado(bm, V[0], _quad(x, z, k), .1); w = _lado(bm, V[1], _circ(x, z, 1.90), .16); bm.faces.new(w); _fecha('apa', bm, 'aparelho')
+            for s in (-1, 1):
+                bm = bmesh.new(); bm.faces.new([bm.verts.new((p / 100, -.0017, q / 100)) for p, q in _circ(x + s * .95, z, .25, 16)]); novo('apf', bm, 'preto')
+                caixa('apt', x - .19, x + .19, .16, .62, (z + s * 1.74) / 100 - .0013, (z + s * 1.74) / 100 + .0013, 'latao')
+        else:
+            for a, b in ((-k, k),) if t == 'i1' else ((-k, -.018), (.018, k)):
+                o = caixa('apt', x + a, x + b, .1, ESP + .42, (z - k) / 100, (z + k) / 100, 'aparelho', .0005, 2)
+                if t != 'e':                                                                       # tecla basculante, ligeiramente inclinada
+                    for v in o.data.vertices:
+                        if v.co.y < -.006: v.co.y += .0013 * (v.co.z - z / 100) / (k / 100)
+                else:
+                    c = x + (a + b) / 2; y = ESP + .425; _stop(c, z + 1.55, y); bm = bmesh.new(); s = 1 if a < 0 else -1; q = z - 1.35
+                    for u in (-1, 1): bm.faces.new([bm.verts.new((p / 100, -y / 100, r / 100)) for p, r in ((c, q + s * .22), (c + u * .30, q - s * .08), (c + u * .30, q - s * .15), (c, q + s * .15))])
+                    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); [f.normal_flip() for f in bm.faces if f.normal.y > 0]; novo('apf', bm, 'gravado')
+    for o in g[n0:]: o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4); o.data.transform(M)
