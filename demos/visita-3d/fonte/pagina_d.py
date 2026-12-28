@@ -32,7 +32,7 @@ function acabamento(n, g, { x, y, z }) {
   // aparelhagem, luminárias e ar condicionado: o mais próximo do ponto tocado (posições vindas dos projetos de especialidade)
   let e = null, m = 1; for (const q of nav.ele || []) { const d = Math.hypot(x - q[0], y - q[1], z - q[2]) / q[3]; if (d < m) { m = d; e = q; } } if (e) return [e[4], e[5]];
   const is = x < 4.22 && z > 4.38 && z < 6.17, coz = x > 5.4 && z > 5.69 && z < 10.36, vao = z < 1.02 || z > 10.5, clara = y > 2.402 && x > 5 && x < 6 && z > 4 && z < 5;
-  if (g === 'movel' && x > 6.1 && z > 3.38 && z < 5.72 && n === 'madeira') return ['Zona de escritório', 'Bancada e prateleiras incluídas na fração, conforme a planta do projeto. Modelo e acabamento ilustrativos.'];
+  if (g === 'movel' && x > 6.1 && z > 3.38 && z < 5.72 && n === 'madeira') return ['Secretária e prateleiras', 'Folheado de carvalho natural.'];
   if (g === 'movel') return DECOR;
   if (g === 'fora') return n === 'bronze' ? ['Guarda e pilares da galeria', 'Aço lacado à cor bronze.'] : n === 'relvado' || n === 'folha' || z < -.7 ? ['Jardim', 'Representação ilustrativa do espaço exterior.'] : y < .02 ? ['Pavimento da galeria', 'Lajetas de betão 50 × 50 cm.'] : ['Betão', 'Painéis de fachada em betão pré-fabricado à vista, pigmentado à cor bege.'];
   if (clara && y > 2.42) return ['Claraboia', 'Claraboia de cobertura com vidro duplo e abertura de 80 × 80 cm, revestida a gesso cartonado pintado.'];
