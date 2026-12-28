@@ -11,6 +11,10 @@ for f in me.polygons:
             if lado: v.co.x -= .001                                        # as laterais do rasgo ficam atrás do plano da frente
             if lado == 1 and abs(v.co.y + 5.84) < .0004: v.co.y -= e; n += 1
             elif lado == -1 and abs(v.co.y + 5.88) < .0004: v.co.y += e; n += 1
+for f in me.polygons:                                                  # topos exteriores da folha acompanham a frente, sem fresta
+    if abs(f.normal.y) > .9 and 9.838 < f.center.x < 9.842 and min(abs(f.center.y + k) for k in (5.95, 5.07)) < .0005:
+        for v in (me.vertices[i] for i in f.vertices):
+            if abs(v.co.x - 9.833) < .0004: v.co.x -= .0014
 import bmesh; bm = bmesh.new(); bm.from_mesh(me)                        # laterais das peças por cima e por baixo do puxador: ficam dentro da folha, às escuras
 L = [f for f in bm.faces if abs(f.normal.y) > .9 and 9.838 < f.calc_center_median().x < 9.842 and min(abs(f.calc_center_median().y + k) for k in (5.84, 5.88)) < .0005 and max(v.co.z for v in f.verts) - min(v.co.z for v in f.verts) < 1.5]
 print('laterais escondidas', len(L)); assert len(L) == 4; bmesh.ops.delete(bm, geom=L, context='FACES'); bm.to_mesh(me); bm.free()
