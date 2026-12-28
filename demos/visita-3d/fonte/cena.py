@@ -28,7 +28,7 @@ DEF = {
  'cortina': ((.80,.73,.62),'linho',(.2,.2),.95,0,None), 'veu': ((.92,.88,.80),'linho',(.12,.12),.95,0,None),
  'madeira':  ((1,.97,.93),'carvalho',(.7,1.1),.45,0,None), 'terracota': (None,'terracota',(.5,.5),.8,0,None),
  'folha':    ((.085,.135,.05),None,1,.5,0,None), 'terra': ((.05,.035,.025),None,1,1,0,None), 'ramo': ((.17,.115,.075),None,1,.85,0,None),
- 'betao':    (None,'betao',(1.6,1.6),.85,0,None), 'disco': ((.80,.66,.52),'linho',(.3,.3),.9,0,None), 'cobre': ((.62,.33,.17),None,1,.32,1,None), 'aparelho': ((.86,.855,.84),None,1,.35,0,None), 'alveolo': ((.66,.655,.64),None,1,.45,0,None), 'quadro': (None,'quadro','uv',.8,0,None), 'papel': ((.88,.84,.76),None,1,.9,0,None),
+ 'betao':    (None,'betao',(1.6,1.6),.85,0,None), 'disco': ((.80,.66,.52),'linho',(.3,.3),.9,0,None), 'cobre': ((.62,.33,.17),None,1,.32,1,None), 'aparelho': ((.86,.855,.84),None,1,.35,0,None), 'gravado': ((.42,.41,.39),None,1,.6,0,None), 'alveolo': ((.66,.655,.64),None,1,.45,0,None), 'quadro': (None,'quadro','uv',.8,0,None), 'papel': ((.88,.84,.76),None,1,.9,0,None),
  'livro1':   ((.42,.20,.13),None,1,.7,0,None), 'livro2': ((.72,.66,.56),None,1,.7,0,None), 'livro3': ((.16,.19,.17),None,1,.7,0,None),
  'estore':   ((.80,.74,.63),'linho',(.12,.12),.95,0,None),
  'relva': ((.10,.13,.05),None,1,1,0,None), 'asfalto': ((.13,.125,.12),None,1,.9,0,None), 'telha': ((.42,.17,.09),None,1,.9,0,None), 'cal': ((.80,.78,.74),None,1,.9,0,None), 'creme': ((.72,.62,.47),None,1,.9,0,None),
@@ -236,7 +236,7 @@ PLP = ((584.4, 262, 'w'),)                                                      
 # os apliques da sala, a (471.3, 382, 'w') e c (187.8, 754, 'n'), ficam por equipar: decisão do cliente
 PLP_EXT = (496, 752)                                                                    # apliques i, na fachada da varanda
 # o ponto de teto d, na zona de estar (305.4, 611.9), fica por equipar: é só previsão para os proprietários e não faz parte do conceito (decisão do cliente)
-_c = 'Posição do projeto de eletricidade. Modelo e altura ilustrativos.'
+_c = 'Efapel, série Siza (desenho de Álvaro Siza Vieira) com mecanismo Quadro 45, branco mate. Posição do projeto de eletricidade; altura ilustrativa.'
 _I, _E, _T = 'Interruptor', 'Comando de estore', 'Tomada'
 # (tipo, x, y, z, vira a, título, texto)
 APARELHOS = (
@@ -251,8 +251,8 @@ APARELHOS = (
     ('t', 485.1, 100, 1.10, 'e', _T, 'Tomada Schuko junto ao lavatório.'), ('t', 485.1, 187, .30, 'e', _T, 'Alimentação do toalheiro elétrico.'),
     ('i2', 591.4, 320, 1.10, 's', _I, 'Comutador de escada duplo: focos e apliques do quarto.'), ('e', 591.4, 320, 1.171, 's', _E, 'Comando local do estore do quarto.'), ('t', 591.4, 320, .30, 's', _T, 'Tomada Schuko com alvéolos protegidos.'),
     *(('t', 484, 636 + k * 7.1, .30, 'e', _T, 'Conjunto de duas tomadas Schuko, para a televisão.') for k in (-.5, .5)),
-    ('i1', 772.4, 507, .78, 'w', _I, 'Inversor: focos do quarto.'), ('i1', 772.4, 514.1, .78, 'w', _I, 'Inversor: apliques do quarto.'), ('t', 772.4, 525.6, .78, 'w', _T, 'Tomada Schuko à cabeceira.'),
-    ('i2', 772.4, 701, .78, 'w', _I, 'Comutador de escada duplo: focos e apliques do quarto.'), ('t', 772.4, 711, .78, 'w', _T, 'Tomada Schuko à cabeceira.'),
+    ('i1', 772.4, 507, .78, 'w', _I, 'Inversor: focos do quarto.'), ('i1', 772.4, 514.1, .78, 'w', _I, 'Inversor: apliques do quarto.'), ('t', 772.4, 521.2, .78, 'w', _T, 'Tomada Schuko à cabeceira.'),
+    ('i2', 772.4, 701, .78, 'w', _I, 'Comutador de escada duplo: focos e apliques do quarto.'), ('t', 772.4, 708.1, .78, 'w', _T, 'Tomada Schuko à cabeceira.'),
     ('i1', 721, 765, 1.10, 'w', _I, 'Comutador de escada: luzes da varanda.'),
     *(('t', 686 + k * 7.1, 479, .745, 'c', _T, 'Conjunto de duas tomadas montado na secretária.') for k in (-.5, .5)))
 # unidades interiores murais (projeto 1697, peças MCL-161 e MVE-131 do piso 1): x, y do eixo na parede, vira a, nome
@@ -304,12 +304,10 @@ def maquina(x, y, v):
     M = _vira(v, x, y, 0)
     for o in g[n0:]: o.data.transform(M)
 def eletricidade():
-    G[0] = 'fixo'
-    for a in APARELHOS:
-        if a[1] != 772.4 and a[4] != 'c': aparelho(*a[:5])
-    G[0] = 'movel'
-    for a in APARELHOS:                                    # na cabeceira e na secretária
-        if a[1] == 772.4 or a[4] == 'c': aparelho(*a[:5])
+    from pecas_y import aparelhagem                        # Efapel, série Siza com mecanismos Quadro 45
+    solto = lambda a: a[1] == 772.4 or a[4] == 'c'         # na cabeceira e na secretária
+    G[0] = 'fixo'; aparelhagem([a for a in APARELHOS if not solto(a)])
+    G[0] = 'movel'; aparelhagem([a for a in APARELHOS if solto(a)])
     G[0] = 'fixo'
     for x, y, _ in FOCOS:
         torno('foco', x, y, [(.001, H - .012), (.034, H - .012), (.036, H - .002), (.046, H - .003), (.048, H + .001)], 'branco', 32); torno('focol', x, y, [(.001, H - .0125), (.032, H - .0125)], 'luz', 24)

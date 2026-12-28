@@ -10,7 +10,7 @@ I4 = Matrix.Identity(4)
 # tons do mobiliário da Y, mais quentes, segundo a imagem do cliente (os acabamentos de projeto não mudam)
 DEF['sofa'] = ((.70, .565, .42), *DEF['sofa'][1:]); DEF['madeira'] = ((.70, .645, .56), *DEF['madeira'][1:]); DEF['tapete'] = ((.80, .72, .62), *DEF['tapete'][1:]); DEF['veu'] = ((.74, .66, .55), *DEF['veu'][1:])
 DEF['flowstone'] = (None, 'flowstone_y', (1.8, 1.8), .55, 0, None)     # Aleluia Flow Stone Sand 45x90, ref. P9176R: cozinha e lavandaria
-DEF['abajur'] = ((.90, .82, .70), 'linho', (.3, .3), .92, 0, None); DEF['gravado'] = ((.42, .41, .39), None, 1, .6, 0, None); DEF['quadro2'] = (None, 'quadro_y', 'uv', .85, 0, None); DEF['pele'] = ((.020, .017, .015), None, 1, .42, 0, None); DEF['nogueira2'] = ((.40, .27, .19), 'carvalho', (.7, 1.1), .32, 0, None); DEF['latao2'] = ((.50, .36, .17), None, 1, .36, 1, None)
+DEF['abajur'] = ((.90, .82, .70), 'linho', (.3, .3), .92, 0, None); DEF['quadro2'] = (None, 'quadro_y', 'uv', .85, 0, None); DEF['pele'] = ((.020, .017, .015), None, 1, .42, 0, None); DEF['nogueira2'] = ((.40, .27, .19), 'carvalho', (.7, 1.1), .32, 0, None); DEF['latao2'] = ((.50, .36, .17), None, 1, .36, 1, None)
 DEF['palha'] = ((.80, .62, .40), 'linho', (.16, .16), .9, 0, 'linho_n')          # assento entrançado das cadeiras de refeições
 def base(o): return o.name.split('.')[0]
 def com(M, f, *a, **k):
@@ -183,13 +183,13 @@ ESPELHOS = ((261.7, 657.8, 's'), (410.5, 317.6, 'e'))
 FOCOS = ((189, 392, 24, 0), (326, 392, 24, 0), (218, 584, 20, 0), (326, 584, 20, 0),                                     # quarto 1: secretária, passagem e roupeiros
          (444.5, 425, 20, 0), (562, 425, 22, 0), (681.5, 425, 22, 0), (801, 425, 22, 0), (490.5, 227, 18, 0), (490.5, 317.6, 18, 0),   # suite (portas do roupeiro); IS da suite: sanita e lavatório
          (253, 753.5, 18, 0), (308, 753.5, 18, 0), (588, 596, 20, 0), (588, 732, 22, 0), (588, 820, 20, 0), (157, 998, 22, 0), (276.5, 998, 22, 0), (20, 1400, 18, 0), (20, 1490, 18, 0))
-PLP = ((485.4, 745, 'w'),); CAIXA_L = (362.4, 1530.9, 'n'); MESA = (631, 1013)
+PLP = ((485.4, 745, 'w'),); ENTRADA = (214, 1074.4, 'n'); CAIXA_L = (362.4, 1530.9, 'n'); MESA = (631, 1013)
 LINHA = (323.1, 1326.8, 200, 1.70)                                   # candeeiro linear sobre a ilha (x, y, comprimento, altura): pedido do cliente, não está no projeto de eletricidade
 CAMAS = (('e', 97.5, 249), ('e', 584, 261), ('n', 736, 850.8)); PLP_EXT = ((387.5, 77.3, 'n'), (639.5, 77.3, 'n'), (907.6, 482.5, 'e'), (907.6, 833, 'e'), (907.6, 1178, 'e'), (116, 1577.4, 's'), (362.4, 1577.4, 's'), (627, 1577.4, 's'))
 _c = 'Efapel, série Siza (desenho de Álvaro Siza Vieira) com mecanismo Quadro 45, branco mate. Posição do projeto de eletricidade; altura ilustrativa.'; _I, _E, _T = 'Interruptor', 'Comando de estore', 'Tomada'; _t = 'Tomada Schuko com alvéolos protegidos.'
 par = lambda x, y, z, v, n, tx, eixo: [('t', x + (k - (n - 1) / 2) * 7.1 * (eixo == 'x'), y + (k - (n - 1) / 2) * 7.1 * (eixo == 'y'), z, v, _T, tx) for k in range(n)]
 APARELHOS = [
-    ('i2', 318, 1074.4, 1.10, 'n', _I, 'Comutador duplo: mesa de refeições e ponto de parede.'), ('i2', 154, 1074.4, 1.10, 'n', _I, 'Comutador de lustre: focos da entrada e ponto de parede por equipar.'), ('i1', 311, 1086.4, 1.10, 's', _I, 'Interruptor: luz da bancada.'), *par(214, 1074.4, .30, 'n', 1, _t, 'x'),
+    ('i2', 318, 1074.4, 1.10, 'n', _I, 'Comutador duplo: mesa de refeições e ponto de parede.'), ('i2', 154, 1074.4, 1.10, 'n', _I, 'Comutador de lustre: focos e aplique da entrada.'), ('i1', 311, 1086.4, 1.10, 's', _I, 'Interruptor: luz da bancada.'), *par(214, 1074.4, .30, 'n', 1, _t, 'x'),
     ('i2', 823, 862.8, 1.10, 's', _I, 'Comutador duplo: mesa de refeições e ponto de parede.'), ('i2', 861.1, 1146, 1.10, 'w', _I, 'Comutador duplo: apliques da sala e ponto de teto por equipar.'), ('e', 861.1, 1171, 1.10, 'w', _E, 'Comando local de estore da sala.'), ('e', 861.1, 1178.1, 1.10, 'w', _E, 'Comando local de estore da sala.'),
     ('i1', 636, 1530.9, 1.10, 'n', _I, 'Comutador: luzes da varanda.'), ('e', 620, 1530.9, 1.10, 'n', _E, 'Comando local de estore da sala.'), ('e', 612.9, 1530.9, 1.10, 'n', _E, 'Comando local de estore da sala.'), ('e', 346, 1530.9, 1.10, 'n', _E, 'Comando local do estore da cozinha.'), ('i2', 116, 1530.9, 1.10, 'n', _I, 'Comutador duplo: apliques da sala e ponto de teto por equipar.'),
     *par(507, 862.8, .30, 's', 1, _t, 'x'), *par(716, 862.8, .30, 's', 3, 'Conjunto de três tomadas Schuko, ao lado do quadro.', 'x'), *par(861.1, 1178, .30, 'w', 1, _t, 'y'), *par(861.1, 1499, .30, 'w', 2, 'Conjunto de duas tomadas Schuko.', 'y'), *par(627, 1530.9, .30, 'n', 1, _t, 'x'),
@@ -206,7 +206,7 @@ APARELHOS = [
     ('i2', 497.4, 656, 1.10, 'e', _I, 'Comutador duplo: focos e apliques do quarto.'), ('e', 497.4, 656, 1.171, 'e', _E, 'Comando local do estore do quarto.'), *par(497.4, 656, .30, 'e', 1, _t, 'y'), *par(690, 547.8, .30, 's', 2, 'Conjunto de duas tomadas Schuko, para a televisão.', 'x'), ('i1', 846, 547.8, 1.10, 's', _I, 'Comutador: luzes da varanda.')]
 PAVIM = (446.5, 1203)                                                # caixa de pavimento com duas tomadas: no projeto fica 50 cm a nascente, por baixo do sofá
 def loc(v, x, y, u, d=0): p = _vira(v, x, y, 0) @ Vector((u / 100, -d / 100, 0)); return p.x * 100, -p.y * 100     # u ao longo da parede, d para fora
-DISCOS = [(x, y, v, 1.75) for x, y, v in (*PLP, CAIXA_L, (526, 862.8, 's'), (736, 862.8, 's'), (861.1, 1178, 'w'))]                     # hall e pilar da sala: o disco escolhido pelo cliente; nos quartos ficam os cones em latão da J
+DISCOS = [(x, y, v, 1.75) for x, y, v in (*PLP, ENTRADA, CAIXA_L, (526, 862.8, 's'), (736, 862.8, 's'), (861.1, 1178, 'w'))]                     # hall e pilar da sala: o disco escolhido pelo cliente; nos quartos ficam os cones em latão da J
 PE = (828, 896)                                                       # segundo candeeiro de pé, no canto nascente da zona de refeições (marcado pelo cliente)
 TOALHEIROS = (('n', 259, 849.3), ('w', 570.5, 242))                    # toalheiros elétricos: eixo na parede
 ARCO = ((436, 1140), (580, 1250))                                      # candeeiro de pé: base e projeção do refletor
@@ -234,23 +234,12 @@ def eletrico():
 def caixilho(l, p, h, m, n='plp'):
     caixa(n, -l, l, 0, p, -h, h, m, .003, 2)
     for s in (-1, 1): caixa(n + 'l', -l + 1, l - 1, 1, p - 1, s * h - .0006, s * h + .0006, 'luz')
-def conjuntos(L):
-    """junta no mesmo espelho os aparelhos vizinhos (71 mm) da mesma parede"""
-    R = []
-    for t, x, y, z, v, *_ in L:
-        for c in R:
-            if c[0] == v and any(6.9 < math.dist((x, y, z * 100), q[1:]) < 7.3 for q in c[1]): c[1].append((t, x, y, z * 100)); break
-        else: R.append((v, [(t, x, y, z * 100)]))
-    return R
-def aparelhagem(L):
-    for v, c in conjuntos(L):
-        M = _vira(v, c[0][1], c[0][2], c[0][3] / 100); I = M.inverted(); q = sorted(((t, *(lambda p: (round(p.x * 100, 3), round(p.z * 100, 3)))(I @ Vector((x / 100, -y / 100, z / 100)))) for t, x, y, z in c), key=lambda a: a[1:]); P.siza(q, M)
 def eletricidade():
     G[0] = 'fixo'
-    aparelhagem(APARELHOS)
+    P.aparelhagem(APARELHOS)
     a, b = PAVIM; caixa('cxpav', a - 6.4, a + 6.4, b - 8, b + 8, 0, .0035, 'inox', .0012, 2); caixa('cxpavt', a - 5.4, a + 5.4, b - 7, b + 7, .003, .0050, 'inox', .0008, 1); caixa('cxpavr', a - 2.2, a + 2.2, b + 5.0, b + 6.2, .0049, .0053, 'preto')
     G[0] = 'movel'
-    aparelhagem(CAB)
+    P.aparelhagem(CAB)
     G[0] = 'fixo'
     for x, y, *_ in FOCOS:
         torno('foco', x, y, [(.001, H - .012), (.034, H - .012), (.036, H - .002), (.046, H - .003), (.048, H + .001)], 'branco', 32); torno('focol', x, y, [(.001, H - .0125), (.032, H - .0125)], 'luz', 24)
@@ -492,7 +481,7 @@ def noturno(nova):
     q = nova('AREA', 8, (1.26, -12.68, 1.592), shape='RECTANGLE', size=.02, size_y=2.36)
     x, y, c, z = LINHA; q = nova('AREA', 22, (x / 100, -y / 100, z - .004), (1, .85, .68), shape='RECTANGLE', size=.019, size_y=c / 100 - .03); q.visible_camera = False
     for x, y, v, z in DISCOS:
-        nova('POINT', .28, R(v, x, y, 5, z), (1, .80, .58), shadow_soft_size=.012); q = nova('AREA', 4.5 if x == PLP[0][0] else 7, R(v, x, y, 5.6, z), shape='DISK', size=.33); q.matrix_world = _vira(v, x, y, z) @ T(0, 5.6) @ Matrix.Rotation(math.radians(-90), 4, 'X'); q.visible_camera = False
+        nova('POINT', .28, R(v, x, y, 5, z), (1, .80, .58), shadow_soft_size=.012); q = nova('AREA', 4.5 if (x, y, v) in (*PLP, ENTRADA) else 7, R(v, x, y, 5.6, z), shape='DISK', size=.33); q.matrix_world = _vira(v, x, y, z) @ T(0, 5.6) @ Matrix.Rotation(math.radians(-90), 4, 'X'); q.visible_camera = False
     for x, y, v in PLP_EXT:
         for s, e in ((1, 8), (-1, 22)): q = nova('SPOT', e, R(v, x, y, 4, 2.0 + s * .085), spot_size=math.radians(115), spot_blend=.8, shadow_soft_size=.03); q.rotation_euler = (math.pi * (s > 0), 0, 0)
     nova('POINT', 62, (MESA[0] / 100, -MESA[1] / 100, 1.72), (1, .85, .68), shadow_soft_size=.15)

@@ -1,7 +1,7 @@
 """mobiliário próprio da fração Y: poltrona tipo Eames e mesas de cabeceira, segundo as imagens e a marcação do cliente"""
 import math, bpy, bmesh
 from mathutils import Vector, Matrix
-from cena import novo, perna, torno, tubo, cil, caixa, GRUPOS
+from cena import _vira, novo, perna, torno, tubo, cil, caixa, GRUPOS
 
 def _placa(nome, M, w, h, curva, frente, tras, m, exp=4.0, n=22, nh=18, almofada=0, botoes=()):
     """placa de contorno arredondado, curvada em u (w = largura, h = altura). espessura de 'tras' a 'frente'; almofada > 0 abaula e capitona a face"""
@@ -26,14 +26,16 @@ def _placa(nome, M, w, h, curva, frente, tras, m, exp=4.0, n=22, nh=18, almofada
             for j in range(nh): c = (L[i * q + j], L[(i + 1) * q + j], L[(i + 1) * q + j + 1], L[i * q + j + 1]); bm.faces.new(c if l else c[::-1])
     borda = [i * q for i in range(n + 1)] + [n * q + j for j in range(1, q)] + [i * q + nh for i in range(n - 1, -1, -1)] + [j for j in range(nh - 1, 0, -1)]
     for a, b in zip(borda, borda[1:] + borda[:1]): bm.faces.new((F[0][a], F[0][b], F[1][b], F[1][a]))
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.transform(M); o = novo(nome, bm, m, True)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bm.transform(M); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = novo(nome, bm, m, True)
     o.data.set_sharp_from_angle(angle=math.radians(50)); return o
 
 def _botoes(M, w, curva, frente, tras, L, m='pele'):
     for bx, by in L:
         o = cil('eamesd', 0, 0, -.004, .004, .011, m, seg=20, bisel=.002); o.matrix_world = M @ Matrix.Translation((bx, by, curva * (2 * bx / w)**2 + frente - .021))
 def _assenta(n0, M):
-    for o in GRUPOS['movel'][n0:]: o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4); o.data.transform(M)
+    for o in GRUPOS['movel'][n0:]:
+        if o.matrix_world.determinant() < 0: o.data.flip_normals()
+        o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4); o.data.transform(M)
 def _estrela(n, r, z, fase):
     """apoios em alumínio fundido, a afinar para a ponta, com sapata"""
     for k in range(n):
@@ -158,3 +160,15 @@ def candeeiro_pe(x, y, luz=True):
     torno('cpa', x, y, [(.205, 1.28), (.165, 1.58), (.162, 1.58), (.202, 1.28), (.205, 1.28)], 'abajur', 72)
     for k in range(3): t = 2 * math.pi * k / 3; perna((x / 100, -y / 100, 1.40), (x / 100 + .183 * math.cos(t), -y / 100 + .183 * math.sin(t), 1.43), .002, .002, 'latao2')
     torno('cpl', x, y, [(.001, 1.40), (.016, 1.405), (.03, 1.44), (.03, 1.46), (.018, 1.485), (.001, 1.49)], 'luz', 28)
+
+def conjuntos(L):
+    """junta no mesmo espelho os aparelhos vizinhos (71 mm) da mesma parede"""
+    R = []
+    for t, x, y, z, v, *_ in L:
+        for c in R:
+            if c[0] == v and any(6.9 < math.dist((x, y, z * 100), q[1:]) < 7.3 for q in c[1]): c[1].append((t, x, y, z * 100)); break
+        else: R.append((v, [(t, x, y, z * 100)]))
+    return R
+def aparelhagem(L):
+    for v, c in conjuntos(L):
+        M = _vira(v, c[0][1], c[0][2], c[0][3] / 100); I = M.inverted(); q = sorted(((t, *(lambda p: (round(p.x * 100, 3), round(p.z * 100, 3)))(I @ Vector((x / 100, -y / 100, z / 100)))) for t, x, y, z in c), key=lambda a: a[1:]); siza(q, M)
