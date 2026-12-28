@@ -197,14 +197,14 @@ def mobiliario():
     sofa = [o for o in L if base(o) in ('sofab', 'sofae', 'sofabr', 'sofaas', 'sofaen', 'sofap', 'alm') and meio(o)[0] < 200]
     poe(T(738.5, 926) @ Matrix.Diagonal((1, .92, 1, 1)) @ T(-125.5, -632), copia(sofa))
     mc = [o for o in L if base(o) in ('mc', 'mcp', 'tabuleiro', 'vasinho', 'taca', 'liv', 'haste', 'botoes', 'ramo') and 180 < meio(o)[0] < 300 and 540 < meio(o)[1] < 700]
-    poe(T(868 - 240, 926 - 620), copia(mc)); caixa('tapete', 737, 940, 831, 1026, 0, .018, 'tapete', .008, 3)
+    poe(T(868 - 240, 926 - 620), copia(mc)); caixa('tapete', 737, 940, 656, 1026, 0, .018, 'tapete', .008, 3)      # a pedido do cliente, vai até por baixo da poltrona
     # móvel baixo suspenso, por baixo da máquina
     a0 = UI3 - 90; o = caixa('mbaixo', 952.2, 989.9, a0, a0 + 180, .20, .50, 'madeira', .002, 1); o['veio'] = 1
     for i in range(3): o = caixa('mbaixof', 950.2, 952.2, a0 + 60 * i + .15, a0 + 60 * i + 59.85, .202, .498, 'madeira', .0015, 1); o['veio'] = 1; o['desl'] = i * .8
     caixa('liv', 960, 982, a0 + 128, a0 + 158, .501, .52, 'livro2', .002, 1); caixa('liv', 961, 980, a0 + 130, a0 + 156, .52, .536, 'papel', .002, 1); torno('taca', 971, a0 + 143, [(.001, .537), (.03, .537), (.058, .566), (.062, .588), (.058, .588), (.05, .57), (.001, .545)], 'areia', 40)
     x, y = 971, a0 + 26; torno('jarraq', x, y, [(.001, .501), (.05, .501), (.082, .56), (.085, .63), (.055, .70), (.032, .72), (.037, .745), (.031, .745), (.026, .72), (.001, .70)], 'terracota', 48); ramos(x / 100, -y / 100, .73, 9, .42, .17, 'areia', .005)
-    n0 = len(GRUPOS['movel']); P.eames(826, 712, math.pi)
-    for o in GRUPOS['movel'][n0:]: o.data.transform(Matrix.Translation((0, 0, -.032)))
+    n0 = len(GRUPOS['movel']); P.eames(834, 720, math.pi)
+    for o in GRUPOS['movel'][n0:]: o.data.transform(Matrix.Translation((0, 0, -.014)))
     P.candeeiro_pe(*PE); oliveira(*OLIVEIRA)
     # mesa de refeições 2,20 x 1,00 m, oito cadeiras e candeeiro de papel
     x, y = MESA; caixa('mj', x - 50, x + 50, y - 110, y + 110, .715, .75, 'madeira', .008, 3)
