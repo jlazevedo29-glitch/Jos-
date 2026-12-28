@@ -5,6 +5,11 @@ import sys, os, numpy as np, pyoidn; from PIL import Image; from scipy import nd
 W, S = sys.argv[1:3]; K = 2.5; N = '_n' if os.environ.get('NOITE') else ''
 def suave(c, m, s):
     w = np.maximum(ndi.gaussian_filter(m.astype('float32'), s, truncate=4), 1e-6)[..., None]; return ndi.gaussian_filter(c * m[..., None], (s, s, 0), truncate=4) / w
+def faixa(d, q):          # aros, rodapés e réguas: poucos texels de largura, o ruído alisa-se ao comprido sem apagar sombras nítidas
+    h, w = np.ptp(np.nonzero(q), axis=1) + 1; a, b = max(h, w), min(h, w)
+    if b > 24 or a < 5 * b: return d
+    s = (min(14., a / 8), 3.) if h > w else (3., min(14., a / 8)); p = np.maximum(ndi.gaussian_filter(q.astype('float32'), s, truncate=3), 1e-6)[..., None]; e = ndi.gaussian_filter(d * q[..., None], (*s, 0), truncate=3) / p
+    r = np.abs(d.sum(2) - e.sum(2)) / np.maximum(e.sum(2), 1e-4); k = np.clip((.7 - r) / .3, 0, 1)[..., None]; return e * k + d * (1 - k)
 for g in sys.argv[3:] or ['casca', 'fixo', 'movel', 'fora']:
     a = np.load(f'{W}/r/lm_{g}{N}.npy'); m = a[..., 3] > .5; m0 = m.copy(); c = np.nan_to_num(a[..., :3]); t = 9 if g == 'casca' else 3; m &= ndi.uniform_filter(c.sum(2), t) > .012          # texels tapados por outra peça
     if g == 'casca': m = ndi.binary_erosion(ndi.binary_opening(ndi.binary_closing(m, iterations=2), iterations=2), iterations=1)
@@ -19,13 +24,19 @@ for g in sys.argv[3:] or ['casca', 'fixo', 'movel', 'fora']:
         else:
             near = ndi.distance_transform_edt(~q, return_distances=False, return_indices=True); b = suave(v, q, 2.5); f = np.where(q[..., None], v, b[tuple(near)])
             d = pyoidn.denoise(np.ascontiguousarray(f, dtype='float32'), hdr=True, filter_type='RTLightmap')
+        if g in ('fixo', 'movel'): d = faixa(d, q)
         out[cx][q] = d[q]
     if g == 'casca':                                               # arestas: a faixa meio tapada por outra superfície (escura) recebe a média suave da luz ao lado, sem traço nem riscos
         l_, n_ = ndi.label(m0, np.ones((3, 3))); nuc = ndi.binary_erosion(ndi.binary_opening(ndi.binary_closing(ndi.uniform_filter(c.sum(2), 5) > .012, iterations=2) & m0, iterations=2), iterations=5) & m
         for i, r in enumerate(ndi.find_objects(l_), 1):
-            q = l_[r] == i; b = nuc[r] & q; f = q & ~b
+            q = l_[r] == i; b = nuc[r] & q
+            sol, k = ndi.label(m[r] & q); toca = set(np.unique(sol[b])); s_ = np.zeros_like(q)      # troço que ficou do outro lado de uma parede encostada: tem luz própria
+            for j, z in enumerate(ndi.find_objects(sol), 1):
+                if j not in toca and ndi.binary_opening(np.pad(sol[z] == j, 2), iterations=2).sum() > 80: s_[z] |= sol[z] == j
+            f = q & ~b & ~s_
             if b.sum() < 200: continue
             near = ndi.distance_transform_edt(~b, return_distances=False, return_indices=True); v = suave(out[r], b, 6.0)[tuple(near)]; v = suave(v, q, 2.0); out[r][f] = v[f]; m[r] |= q
+            if s_.any(): z = ndi.distance_transform_edt(~s_, return_indices=True); w = f & (z[0] < 7); out[r][w] = out[r][tuple(z[1])][w]
     lab0, n0 = ndi.label(m0, np.ones((3, 3)))                      # texels tapados: preencher só com luz da própria superfície
     for i, s in enumerate(ndi.find_objects(lab0), 1):
         q = lab0[s] == i; b = m[s] & q; f = q & ~b

@@ -233,7 +233,7 @@ $('verimg').addEventListener('click', () => { const m = $('imagem'), i = m.query
 $('imagem').addEventListener('click', e => { if (e.target.tagName !== 'IMG') $('imagem').close(); });
 
 /* Dia e noite: troca os mapas de luz e os reflexos; os ficheiros da noite só são pedidos no primeiro toque */
-const EXPO = { dia: 1.46, noite: 1.6 }, LUZ = {}; let modo = 'dia', brilho = 1, brilhoAlvo = 1, olho = 1;
+const EXPO = { dia: 1.75, noite: 1.6 }, LUZ = {}; let modo = 'dia', brilho = 1, brilhoAlvo = 1, olho = 1;
 function sondas(suf) { const pm = new THREE.PMREMGenerator(R), env = {}; for (const s of DIVS) env[s] = pm.fromEquirectangular(dados['pano_' + s + suf]).texture; pm.dispose(); return env; }
 function aplica(m) {
   const suf = m === 'noite' ? '_n' : ''; modo = m;
@@ -310,7 +310,7 @@ function desenha() {
 function ciclo(t) {
   const dt = Math.min(.05, (t - ult) / 1000 || .016); 
   if (ult && !document.hidden) { quadros = quadros * .96 + (t - ult) * .04; if (quadros > 34 && dpr > 1 && t > 6000) { dpr = Math.max(1, dpr - .25); R.setPixelRatio(dpr); tamanho(); quadros = 16; } }
-  ult = t; brilho += (brilhoAlvo - brilho) * (1 - Math.exp(-dt * 14)); olho += ((modo === 'dia' && /^(Inst|IS|Lav)/.test(divAtual) ? .85 : 1) - olho) * (1 - Math.exp(-dt * 2)); R.toneMappingExposure = EXPO[modo] * brilho * olho; anda(dt); desenha(); requestAnimationFrame(ciclo);
+  ult = t; brilho += (brilhoAlvo - brilho) * (1 - Math.exp(-dt * 14)); olho += ((modo === 'noite' ? 1 : /^(Inst|IS|Lav)/.test(divAtual) ? .75 : /^(Suite|Quarto)/.test(divAtual) ? .92 : /^(Corr|Entr)/.test(divAtual) ? 1.2 : 1) - olho) * (1 - Math.exp(-dt * 2)); R.toneMappingExposure = EXPO[modo] * brilho * olho; anda(dt); desenha(); requestAnimationFrame(ciclo);
 }
 (async () => {
   try {

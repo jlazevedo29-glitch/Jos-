@@ -88,7 +88,7 @@ t("if (h.object.userData.n === 'vidro' && h.point.z > 7.68) h = hs.find(k => k.o
 t("if (h.point.y < .06 && nv.y > .7) return false;","if (h.point.y < .06 && nv.y > .7 && u.n !== 'inox') return false;")
 t("const IMG = { 'Sala': ['sala', 'Ver imagem da sala'], 'Cozinha': ['sala', 'Ver imagem da cozinha'], 'Quarto': ['quarto', 'Ver imagem do quarto'], 'Inst. sanitária': ['is', 'Ver imagem da casa de banho'] };",
   "const IMG = { 'Sala': ['sala', 'Ver imagem da sala'], 'Cozinha': ['sala', 'Ver imagem da cozinha'] }; for (const q of ['Quarto 1', 'Suite', 'Quarto 2']) IMG[q] = ['quarto', 'Ver imagem do quarto']; for (const q of ['Inst. sanitária', 'IS da suite']) IMG[q] = ['is', 'Ver imagem da casa de banho'];")
-t("const EXPO = { dia: 2.0, noite: 1.6 }","const EXPO = { dia: 1.46, noite: 1.6 }")
+t("const EXPO = { dia: 2.0, noite: 1.6 }","const EXPO = { dia: 1.75, noite: 1.6 }")
 t("const NOITE = ['luz_casca', 'luz_fixo', 'luz_movel', 'luz_fora', 'pano_fora', 'pano_sala', 'pano_quarto', 'pano_is'];\n","")
 t("for (const s of ['sala', 'quarto', 'is', 'fora']) env[s]","for (const s of DIVS) env[s]")
 t("/* De dia só a instalação sanitária, sem janela, tem a luz acesa */","/* De dia só as divisões sem janela têm a luz acesa */"); t("m === 'noite' || s === 'is' ? 1 : 0","m === 'noite' || ['is1', 'is2', 'lav'].includes(s) ? 1 : 0")
@@ -98,7 +98,7 @@ t("let espelho, espFixo, passada","let espelhos = [], espFixo = [], passada")
 t("cam.position.set(pos.x, OLHOS - (pos.y > 7.95 ? .02 : 0), pos.y)","cam.position.set(pos.x, OLHOS, pos.y)")
 t("const ve = pos.x > 4.85 && pos.y < 3.05; if (espelho) { espelho.visible = ve; if (espFixo) espFixo.visible = !ve; }\n","const dv = nomeDe(pos.x, pos.y), ve = [dv === 'Inst. sanitária' || dv === 'Corredor', dv === 'IS da suite' || dv === 'Suite']; espelhos.forEach((q, i) => q.visible = ve[i]); for (const q of espFixo) q.visible = !ve[q.userData.i];\n")
 t("b.setAttribute('aria-pressed', b.dataset.n === d); }","{ const a = b.dataset.n === d; b.setAttribute('aria-pressed', a); if (a) $('salas').scrollTo({ left: b.offsetLeft - ($('salas').clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } }")
-t("modo === 'dia' && pos.x > 4.8 && pos.y < 2.45 ? .85 : 1","modo === 'dia' && /^(Inst|IS|Lav)/.test(divAtual) ? .85 : 1")
+t("modo === 'dia' && pos.x > 4.8 && pos.y < 2.45 ? .85 : 1","modo === 'noite' ? 1 : /^(Inst|IS|Lav)/.test(divAtual) ? .75 : /^(Suite|Quarto)/.test(divAtual) ? .92 : /^(Corr|Entr)/.test(divAtual) ? 1.2 : 1")
 t("espFixo = o; return; }","new THREE.Box3().setFromObject(o).getCenter(o.position.clone()).z > 5 ? o.userData.i = 0 : o.userData.i = 1; espFixo.push(o); return; }")
 bloco("    // fundo escuro por trás","    const sombra","")
 bloco("    espelho = new Reflector(","    const d = DIV.Sala;","""    for (const [x, z, r] of [[2.617, 6.62, 0], [4.147, 3.176, Math.PI / 2]]) { const q = new Reflector(new THREE.CircleGeometry(.392, 96), { textureWidth: 1024, textureHeight: 1024, multisample: 4, color: 0xf2f2f0, shader: sombra }); q.position.set(x, 1.55, z); q.rotation.y = r; cena.add(q); espelhos.push(q); }
