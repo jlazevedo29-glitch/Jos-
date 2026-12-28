@@ -11,6 +11,7 @@ from shapely.geometry import Polygon, LineString, box
 HQ = 2.30                                                            # teto do hall dos quartos
 DEF['pele'] = ((.60, .49, .36), None, 1, .5, 0, None)                # poltrona em pele clara, como na proposta aprovada
 DEF['oliva'] = ((.20, .24, .13), None, 1, .55, 0, None)
+DEF['sofa_y'] = ((.70, .565, .42), *DEF['sofa'][1:])                  # o tom do sofá do T3
 OLIVEIRA = (456, 946)
 def vira(v, x, y, z=0):                                              # como _vira, mas aceita também um ângulo em graus (parede curva)
     return _vira(v, x, y, z) if isinstance(v, str) else Matrix.Translation((x / 100, -y / 100, z)) @ Matrix.Rotation(math.radians(v), 4, 'Z')
@@ -49,21 +50,23 @@ PORTAS = (('x', 1047.6, 406.8, 88, 12, 'b', -1), ('x', 1041.1, 582.1, 88, 12, 'a
 VAOS = (('n', 875.1, 115, 1, 0), ('n', 1149.1, 180, 1, 78), ('w', 554.7, 300, -1, 95), ('s', 868.6, 120, 1, 0), ('s', 1188.3, 180, 1, 78))
 def eixo_vao(f, a, l): return {'n': _vira('n', a + l, 139.3, 0), 's': _vira('s', a, 1116.6, 0), 'w': _vira('w', 364.6, a, 0)}[f]
 def correr():
-    """VI 04: folha de correr pelo lado da sala, aqui aberta, com calha à vista"""
-    q = dict(m='lacado', bisel=.002, seg=1); zt = 2.12
-    for x in ((988.6, 990.1), (1002.1, 1003.6)):
-        for a in ((587.9, 593.9), (679.9, 685.9)): caixa('guarn', *x, *a, 0, zt + .06, **q)
-        caixa('guarn', *x, 593.9, 679.9, zt, zt + .06, **q)
-    for a in ((593.9, 596.9), (676.9, 679.9)): caixa('aro', 990.1, 1002.1, *a, 0, zt, 'lacado')
-    caixa('aro', 990.1, 1002.1, 596.9, 676.9, zt - .03, zt, 'lacado'); caixa('calhap', 979.2, 988.4, 505, 689, 2.115, 2.175, 'lacado', .002, 1); caixa('folha', 981, 985.2, 507, 595, .010, 2.125, **q)
-    for z in (0,): o = cil('mac', 0, 0, 0, .004, .028, 'inox', seg=40, bisel=.001); o.matrix_world = Matrix.Translation((9.8102, -5.87, 1.05)) @ Matrix.Rotation(-math.pi / 2, 4, 'Y')
-    o = cil('mac', 0, 0, 0, .0046, .022, 'junta', seg=40); o.matrix_world = Matrix.Translation((9.8102, -5.87, 1.05)) @ Matrix.Rotation(-math.pi / 2, 4, 'Y')
+    """VI 04: folha lacada de correr pelo lado da sala, do chão ao teto, com calha embutida e puxador entalhado; o vão vai até ao teto do hall (2,30 m). Aqui aberta"""
+    q = dict(m='lacado', bisel=.002, seg=1)
+    for a in ((587.9, 593.9), (679.9, 685.9)): caixa('guarn', 988.6, 990.1, *a, 0, 2.398, **q); caixa('guarn', 1002.1, 1003.6, *a, 0, HQ - .002, **q)
+    caixa('guarn', 988.6, 990.1, 593.9, 679.9, HQ, 2.398, **q)
+    for a in ((593.9, 596.9), (676.9, 679.9)): caixa('aro', 990.1, 1002.1, *a, 0, HQ, 'lacado')
+    caixa('aro', 990.1, 1002.1, 596.9, 676.9, HQ - .02, HQ, 'lacado')
+    caixa('calhap', 984.1, 986.8, 505, 689, 2.3965, 2.41, 'junta'); y0, y1, z0, z1 = 507, 595, .008, 2.394      # folha com o rasgo do puxador: 4 x 22 cm, 1,4 cm de fundo
+    a, b, c, d = 584, 588, .95, 1.17; x0, x1 = 983.3, 987.6; caixa('folha', x0 + 1.4, x1, y0, y1, z0, z1, 'lacado')
+    for p in ((y0, a, z0, z1), (b, y1, z0, z1), (a, b, z0, c), (a, b, d, z1)): caixa('folha', x0, x0 + 1.4, *p, 'lacado')
+    caixa('puxent', x0 + 1.36, x0 + 1.4, a, b, c, d, 'inox')
 def arquitetura():
     G[0] = 'casca'; p = lambda *a, z0=-.01, z1=H + .01, m='parede': caixa('parede', *a, z0, z1, m)
     for r in PAR: p(*r)
     for r in LIO: p(*r, m='specks')
     prisma('parede', PE_CURVA, -.01, H + .01, 'parede')
-    for r in ((1047.6, 1135.6, 408.3, 418.8), (1041.1, 1129.1, 582.1, 594.1), (1158.8, 1169.3, 682.6, 770.6), (1064, 1152, 775.1, 787.1), (990.1, 1002.1, 593.9, 679.9)): p(*r, z0=2.12)
+    for r in ((1047.6, 1135.6, 408.3, 418.8), (1041.1, 1129.1, 582.1, 594.1), (1158.8, 1169.3, 682.6, 770.6), (1064, 1152, 775.1, 787.1)): p(*r, z0=2.12)
+    p(990.1, 1002.1, 593.9, 679.9, z0=HQ)
     p(1047.6, 1135.6, 406.8, 408.3, z0=2.12, m='specks'); p(1169.3, 1170.8, 682.6, 770.6, z0=2.12, m='specks')
     for r in ((875.1, 990.1, 139.3, 167.3), (1149.1, 1329.1, 139.3, 166.7), (364.6, 395.1, 554.7, 854.7), (868.6, 988.6, 1068.8, 1116.6), (1188.3, 1368.3, 1083.8, 1116.6)): p(*r, z0=PADV)
     prisma('teto', PLANTA, H, H + .12, 'teto'); caixa('teto', 1002.1, 1158.8, 594.1, 775.1, HQ, H + .02, 'teto')
@@ -134,9 +137,9 @@ def sanitarias():
 # pontos centrados com os objetos, a pedido do cliente
 FOCOS = ((932.6, 209, 20, H), (932.6, 336, 20, H), (932.6, 463, 20, H), (1093, 490, 18, H), (1225, 490, 20, H), (1359, 490, 20, H), (1107, 830, 20, H), (1107, 932, 20, H), (1107, 1034, 20, H),
          (1070.6, 277, 18, H), (1070.6, 355.5, 18, H), (1221.7, 684, 18, H), (1295.6, 684, 18, H))
-MESA = (538, 800); PE = (797, 1064); UI3 = 922                        # a máquina da sala fica centrada com o móvel (no projeto está 18 cm a norte)
+MESA = (538, 800); PE = (797, 1064); SOFA = (690, 1042); CENTRO = (874, 870); ARCO = (706, 766); UI3 = 922                        # a máquina da sala fica centrada com o móvel (no projeto está 18 cm a norte)
 DISCOS = [(*curva(59)[:2], curva(59)[2], 1.75), (*curva(79)[:2], curva(79)[2], 1.75), (990.1, 749, 'w', 1.75), (1002.1, 729, 'e', 1.75)]
-CAMAS = (('w', 1425.8, 307.6), ('w', 1425.8, 935)); QUADRO = 307.6
+CAMAS = (('w', 1425.8, 307.6), ('w', 1425.8, 935)); QUADRO = 336; ESPELHO = 307.6
 PLP_EXT = ((352.6, 518.8, 'w'), curva(49.4, RE, True), (1021.4, 1128.6, 's'), (1399, 1128.6, 's')); LE_N = ((848, 127.3, 'n'),)
 UIS = (('s', 1377, 166.7, 'UI 8.1'), ('n', 1128, 1083.8, 'UI 8.2'), ('w', 990.1, UI3, 'UI 8.3')); UI_Z = J.UI_Z; PAVIM = (684, 742)
 APARELHOS = [
@@ -154,6 +157,7 @@ def eletrico():
     L.append([PAVIM[0] / 100, .02, PAVIM[1] / 100, .09, _T, 'Caixa de pavimento com duas tomadas Schuko, na posição do projeto de eletricidade. Modelo ilustrativo.'])
     for v, x, y in TOALHEIROS: a, b = loc(v, x, y, 0, 8); L.append([a / 100, 1.37, b / 100, .26, 'Toalheiro elétrico', 'Toalheiro elétrico cromado, 50 x 90 cm. Alimentação prevista no projeto de eletricidade; modelo, altura e posição ilustrativos.'])
     L.append([PE[0] / 100, 1.42, PE[1] / 100, .2, 'Candeeiro de pé', 'Candeeiro de pé em latão com abajur em linho. Proposta de decoração, ligado a tomada.'])
+    L.append([8.59, 1.85, 8.61, .22, 'Candeeiro de pé', 'Candeeiro de pé em arco, base em pedra branca. Proposta de decoração, ligado à caixa de pavimento.'])
     for x, y, _, z in FOCOS: l(x, y, z, .075, 'Foco de teto', 'Foco encastrado no teto falso.')
     for x, y, v, z in DISCOS: l(*loc(v, x, y, 0, 4), z, .18, 'Aplique', 'Ponto de luz de parede, com disco em tecido e esfera em latão.')
     l(*MESA, 1.80, .40, 'Candeeiro da mesa', 'Candeeiro de papel sobre a mesa de refeições.')
@@ -189,21 +193,30 @@ def oliveira(x, y):
     X, Z = x / 100, -y / 100; torno('potol', x, y, [(.001, 0), (.135, 0), (.15, .01), (.205, .30), (.215, .40), (.205, .415), (.190, .41), (.185, .36), (.001, .36)], 'areia', 64); torno('terra', x, y, [(.001, .368), (.187, .362)], 'terra', 40)
     for q, r in (([(X, Z, .35), (X + .03, Z + .01, .62), (X - .03, Z + .03, .90), (X + .01, Z + .02, 1.25)], .021), ([(X - .02, Z + .02, .82), (X + .11, Z + .06, 1.05), (X + .20, Z + .10, 1.28)], .013), ([(X - .02, Z + .02, .88), (X - .10, Z + .03, 1.08), (X - .15, Z + .06, 1.32)], .012), ([(X, Z + .02, 1.0), (X + .03, Z + .12, 1.2), (X + .04, Z + .20, 1.40)], .010)): tubo('tronco', q, r, 'ramo', res=6)
     for dx, dy, z in ((.01, .02, 1.30), (.19, .10, 1.28), (-.14, .06, 1.34), (.04, .20, 1.40), (.03, .07, 1.58)): folhas('ramagem', (X + dx, Z + dy, z), 420, .30, .38, .050, 'oliva')
+def pousado(M, espelho=False):
+    """quadro ou espelho de 120 x 210 cm, com moldura fina em carvalho, encostado à parede"""
+    n0 = len(GRUPOS['movel']); a, h = .60, 2.07; caixa('moldura', -a * 100 - 1.6, a * 100 + 1.6, .2, 3.4, 0, h + .032, 'madeira', .002, 1); bm = bmesh.new(); f = bm.faces.new([bm.verts.new((u, -.0346, z)) for u, z in ((-a, .016), (a, .016), (a, h + .016), (-a, h + .016))]); k = bm.loops.layers.uv.new('UVMap')
+    for l, w in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[k].uv = w
+    bm.normal_update(); L = GRUPOS['movel'][n0:]; G[0] = 'especial' if espelho else 'movel'; L.append(novo('espelhoq' if espelho else 'tela', bm, 'espelho' if espelho else 'quadro2')); G[0] = 'movel'; t = math.radians(2.7)
+    for o in L: o.data.transform(M @ Matrix.Translation((0, -.004 - (h + .032) * math.sin(t), .002)) @ Matrix.Rotation(-t, 4, 'X'))
 def mobiliario():
     L = pecas(J.mobiliario); N = lambda *n: [o for o in L if base(o) in n]; G[0] = 'movel'
     cl = [o for o in L if meio(o)[0] > 500 and meio(o)[1] > 490 and base(o) not in ('cortina', 'calha', 'painel', 'painelt', 'ap', 'apa', 'apf', 'apt', 'apo')]
     for (v, x, y), t, m in zip(CAMAS, ({}, {'manta': 'areia'}), ((P.mesa_pedra, P.mesa_pedra), (mesa_caixa, mesa_caixa))): Y.cama(cl, v, x, y, t, m)
-    # sofá da J de costas para a mesa, mesa de centro oval e tapete
-    sofa = [o for o in L if base(o) in ('sofab', 'sofae', 'sofabr', 'sofaas', 'sofaen', 'sofap', 'alm') and meio(o)[0] < 200]
-    poe(T(738.5, 926) @ T(-125.5, -632), copia(sofa))
+    # sofá em L da Y (T3), a 85 % do comprimento para caber aqui, com a chaise do lado da varanda sul; mesa de centro oval e tapete até por baixo da poltrona
+    n0 = len(GRUPOS['movel']); Y.sofa_l(); sf = GRUPOS['movel'][n0:]; M = Matrix.Translation((SOFA[0] / 100, -SOFA[1] / 100, 0)) @ Matrix.Diagonal((.90, -.85, 1, 1)) @ Matrix.Translation((-4.56, 11.84, 0))
+    for o in sf:
+        o.data.transform(M @ o.matrix_world); o.matrix_world = I4.copy(); o.data.flip_normals()
+        if o['mat'] == 'sofa': o['mat'] = 'sofa_y'; o.data.materials.clear(); o.data.materials.append(J.mat('sofa_y'))
     mc = [o for o in L if base(o) in ('mc', 'mcp', 'tabuleiro', 'vasinho', 'taca', 'liv', 'haste', 'botoes', 'ramo') and 180 < meio(o)[0] < 300 and 540 < meio(o)[1] < 700]
-    poe(T(868 - 240, 926 - 620), copia(mc)); caixa('tapete', 737, 940, 656, 1026, 0, .018, 'tapete', .008, 3)      # a pedido do cliente, vai até por baixo da poltrona
+    poe(T(*CENTRO) @ Matrix.Diagonal((.85, .85, 1, 1)) @ T(-240, -620), copia(mc)); caixa('tapete', 728, 942, 626, 1040, 0, .018, 'tapete', .008, 3)
+    J.arco((ARCO[0] / 100, -ARCO[1] / 100), (CENTRO[0] / 100, -CENTRO[1] / 100))
     # móvel baixo suspenso, por baixo da máquina
     a0 = UI3 - 90; o = caixa('mbaixo', 952.2, 989.9, a0, a0 + 180, .20, .50, 'madeira', .002, 1); o['veio'] = 1
     for i in range(3): o = caixa('mbaixof', 950.2, 952.2, a0 + 60 * i + .15, a0 + 60 * i + 59.85, .202, .498, 'madeira', .0015, 1); o['veio'] = 1; o['desl'] = i * .8
     caixa('liv', 960, 982, a0 + 128, a0 + 158, .501, .52, 'livro2', .002, 1); caixa('liv', 961, 980, a0 + 130, a0 + 156, .52, .536, 'papel', .002, 1); torno('taca', 971, a0 + 143, [(.001, .537), (.03, .537), (.058, .566), (.062, .588), (.058, .588), (.05, .57), (.001, .545)], 'areia', 40)
     x, y = 971, a0 + 26; torno('jarraq', x, y, [(.001, .501), (.05, .501), (.082, .56), (.085, .63), (.055, .70), (.032, .72), (.037, .745), (.031, .745), (.026, .72), (.001, .70)], 'terracota', 48); ramos(x / 100, -y / 100, .73, 9, .42, .17, 'areia', .005)
-    n0 = len(GRUPOS['movel']); P.eames(834, 720, math.pi)
+    n0 = len(GRUPOS['movel']); P.eames(796, 693, math.atan2(-.75, .66) - math.pi / 2)
     for o in GRUPOS['movel'][n0:]: o.data.transform(Matrix.Translation((0, 0, -.014)))
     P.candeeiro_pe(*PE); oliveira(*OLIVEIRA)
     # mesa de refeições 2,20 x 1,00 m, oito cadeiras e candeeiro de papel
@@ -212,11 +225,8 @@ def mobiliario():
     for dy in (-66, 0, 66): J.cadeira(x + 53, y + dy, math.pi / 2); J.cadeira(x - 53, y + dy, -math.pi / 2)
     J.cadeira(x, y + 114, 0); J.cadeira(x, y - 114, math.pi)
     mj = [o for o in L if base(o) in ('prato', 'fruta', 'jarra', 'haste', 'botoes', 'ramo', 'cand', 'cabo', 'floreta', 'lamp') and math.dist(meio(o)[:2], (358, 377)) < 60]; M = T(x, y) @ Matrix.Rotation(math.pi / 2, 4, 'Z') @ T(-358, -377); poe(M, copia(mj))
-    # quadro alto pousado no chão da suite, em frente à cama
-    n0 = len(GRUPOS['movel']); a, h = .60, 2.07; caixa('moldura', -a * 100 - 1.6, a * 100 + 1.6, .2, 3.4, 0, h + .032, 'madeira', .002, 1); bm = bmesh.new(); f = bm.faces.new([bm.verts.new((u, -.0346, z)) for u, z in ((-a, .016), (a, .016), (a, h + .016), (-a, h + .016))]); k = bm.loops.layers.uv.new('UVMap')
-    for l, w in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[k].uv = w
-    bm.normal_update(); novo('tela', bm, 'quadro2'); t = math.radians(2.7)
-    for o in GRUPOS['movel'][n0:]: o.data.transform(_vira('e', 1150.3, QUADRO, 0) @ Matrix.Translation((0, -.004 - (h + .032) * math.sin(t), .002)) @ Matrix.Rotation(-t, 4, 'X'))
+    # pousados no chão, com o mesmo formato: quadro no corredor da entrada, centrado com o foco do meio, e espelho na suite, em frente à cama
+    pousado(_vira('e', 876.4, QUADRO, 0)); pousado(_vira('e', 1150.3, ESPELHO, 0), True)
     # cozinha: apontamentos da J
     K = _vira('s', 395.1, 474.8, 0); c = [o for o in L if meio(o)[1] < 110 and meio(o)[0] < 480 and meio(o)[2] > .8]
     for o in copia(c): q = meio(o)[0]; poe(K @ T(-64 if q < 170 else -70 if q > 370 else -62, -76.5), [o])
@@ -351,6 +361,7 @@ def noturno(nova):
     for x, y, v in (*PLP_EXT, *LE_N):
         for s, e in ((1, 8), (-1, 22)): q = nova('SPOT', e, R(v, x, y, 4, 2.0 + s * .085), spot_size=math.radians(115), spot_blend=.8, shadow_soft_size=.03); q.rotation_euler = (math.pi * (s > 0), 0, 0)
     nova('POINT', 60, (MESA[0] / 100, -MESA[1] / 100, 1.80), (1, .85, .68), shadow_soft_size=.15); nova('POINT', 36, (PE[0] / 100, -PE[1] / 100, 1.45), (1, .82, .62), shadow_soft_size=.03)
+    a, b = (Vector((p[0] / 100, -p[1] / 100)) for p in (ARCO, CENTRO)); p = a + (b - a).normalized() * 1.80; nova('POINT', 70, (p.x, p.y, 1.875), shadow_soft_size=.03)      # arco, dentro do refletor
     for v, x, y in CAMAS:
         for u in (-93, 93): nova('SPOT', 15, R(v, x, y, 23.5, 1.33, u), (1, .85, .68), spot_size=math.radians(150), spot_blend=.35, shadow_soft_size=.03)
     for x, y, v in ESPELHOS: nova('POINT', 7, R(v, x, y, 9, 2.06), (1, .85, .68), shadow_soft_size=.05)

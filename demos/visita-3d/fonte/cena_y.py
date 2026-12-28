@@ -289,8 +289,8 @@ def cama(L, v, x, y, tons, mesas=None):
     com(W, painel)
     for f, u in zip(mesas or (), (-93, 93)): com(W, f, u, 26.5)
 def bloco(n, *a, **k): return macio(n, *a, 'sofa', **k)
-def sala():
-    G[0] = 'movel'; caixa('tapete', 470, 842, 1128, 1514, 0, .032, 'tapete', .014, 4)
+def sofa_l():
+    """sofá em L da Y, encosto a poente (x = 456) e chaise a norte; x 456-645, y 1184-1490"""
     # sofá em L em bouclé, de costas para a ilha, com a chaise a norte
     bloco('sofab', 462, 552, 1188, 1484, .035, .25, raio=.05, barriga=.006); bloco('sofab', 540, 640, 1218, 1306, .035, .25, raio=.05, barriga=.006)
     for a, b in ((1212, 1337), (1337.6, 1462)): bloco('sofae', 456, 486, a, b, .20, .72, raio=.10, barriga=.022)
@@ -298,6 +298,9 @@ def sala():
     bloco('sofaas', 482, 645, 1214.5, 1308, .22, .45, raio=.085, barriga=.026)
     for a, b in ((1308.8, 1384.2), (1384.8, 1460)): bloco('sofaas', 482, 566, a, b, .22, .45, raio=.085, barriga=.028)
     for y, x, d, m, rz, inc in ((1236, 502, .50, 'areia', 12, 68), (1262, 516, .44, 'manta', -8, 63), (1296, 504, .50, 'areia', 4, 68), (1433, 502, .50, 'manta', -14, 68), (1404, 514, .46, 'areia', 9, 64)): almofada('alm', Vector((x / 100, -y / 100, .44 + d * .44)), (d, d, .17), m, (0, math.radians(inc), math.radians(rz)), 2.5)
+def sala():
+    G[0] = 'movel'; caixa('tapete', 470, 842, 1128, 1514, 0, .032, 'tapete', .014, 4)
+    sofa_l()
     # mesas de centro: carvalho Ø110 e pedra Ø62
     x, y = 684, 1418; torno('mc', x, y, [(.001, .345), (.53, .345), (.545, .35), (.55, .362), (.548, .378), (.54, .385), (.001, .385)], 'madeira', 96); torno('mcp', x, y, [(.001, .02), (.262, .02), (.27, .03), (.27, .345)], 'madeira', 72)
     torno('mp', 636, 1346, [(.001, .29), (.295, .29), (.31, .298), (.31, .322), (.30, .33), (.001, .33)], 'estremoz', 88); torno('mpp', 636, 1346, [(.001, .02), (.195, .02), (.20, .03), (.165, .29)], 'estremoz', 64)
