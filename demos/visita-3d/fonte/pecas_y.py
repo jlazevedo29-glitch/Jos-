@@ -1,0 +1,77 @@
+"""mobiliário próprio da fração Y: poltrona tipo Eames e mesas de cabeceira, segundo as imagens e a marcação do cliente"""
+import math, bpy, bmesh
+from mathutils import Vector, Matrix
+from cena import novo, perna, torno, tubo, cil, caixa, GRUPOS
+
+def _placa(nome, M, w, h, curva, frente, tras, m, exp=4.0, n=22, nh=18, almofada=0, botoes=()):
+    """placa de contorno arredondado, curvada em u (w = largura, h = altura). espessura de 'tras' a 'frente'; almofada > 0 abaula e capitona a face"""
+    bm = bmesh.new(); F = []
+    for lado in (0, 1):
+        L = []
+        for i in range(n + 1):
+            for j in range(nh + 1):
+                a, b = 2 * i / n - 1, 2 * j / nh - 1; u, v = math.sin(a * math.pi / 2), math.sin(b * math.pi / 2)
+                k = max(abs(u), abs(v)); s = k / ((abs(u)**exp + abs(v)**exp)**(1 / exp)) if k > 1e-6 else 1; x, y = u * s * w / 2, v * s * h / 2
+                z = curva * (2 * x / w)**2; d = tras
+                if lado:
+                    d = frente
+                    if almofada:
+                        d = tras + (frente - tras) * (.86 + .14 * (1 - k**2)) * max(0, 1 - k**9)**.40
+                        for bx, by in botoes: d -= almofada * math.exp(-((x - bx)**2 + (y - by)**2) / .0007)
+                L.append(bm.verts.new((x, y, z + d)))
+        F.append(L)
+    q = nh + 1
+    for l, L in enumerate(F):
+        for i in range(n):
+            for j in range(nh): c = (L[i * q + j], L[(i + 1) * q + j], L[(i + 1) * q + j + 1], L[i * q + j + 1]); bm.faces.new(c if l else c[::-1])
+    borda = [i * q for i in range(n + 1)] + [n * q + j for j in range(1, q)] + [i * q + nh for i in range(n - 1, -1, -1)] + [j for j in range(nh - 1, 0, -1)]
+    for a, b in zip(borda, borda[1:] + borda[:1]): bm.faces.new((F[0][a], F[0][b], F[1][b], F[1][a]))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.transform(M); o = novo(nome, bm, m, True)
+    o.data.set_sharp_from_angle(angle=math.radians(50)); return o
+
+def _botoes(M, w, curva, frente, tras, L, m='pele'):
+    for bx, by in L:
+        o = cil('eamesd', 0, 0, -.004, .004, .011, m, seg=20, bisel=.002); o.matrix_world = M @ Matrix.Translation((bx, by, curva * (2 * bx / w)**2 + frente - .021))
+def _assenta(n0, M):
+    for o in GRUPOS['movel'][n0:]: o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4); o.data.transform(M)
+def _estrela(n, r, z, fase):
+    """apoios em alumínio fundido, a afinar para a ponta, com sapata"""
+    for k in range(n):
+        t = fase + 2 * math.pi * k / n; c, s = math.cos(t), math.sin(t); perna((.012 * c, .012 * s, z), (r * c, r * s, .040), .023, .012, 'cromado'); cil('eamesd', 100 * r * c, -100 * r * s, 0, .036, .017, 'preto', bisel=.002)
+    cil('eamesh', 0, 0, z - .03, z + .03, .030, 'cromado', bisel=.004)
+def eames(x, y, ang, pes=.80):
+    """poltrona lounge tipo Eames (84 x 85, altura 84 cm) e apoio de pés (66 x 56, altura 42 cm): conchas em nogueira, almofadas em pele preta, bases em alumínio. local: y para a frente"""
+    n0 = len(GRUPOS['movel']); X = lambda a: Matrix.Rotation(math.radians(a), 4, 'X'); V = Matrix.Rotation(math.pi, 4, 'Y') @ Matrix.Scale(-1, 4, (1, 0, 0))
+    Q = lambda cy, cz, a: Matrix.Translation((0, cy, cz)) @ X(a)
+    A = Q(.035, .262, 10); B = Q(-.372, .462, 90 + 27) @ V; C = Q(-.482, .727, 90 + 18) @ V           # assento, costas, apoio de cabeça
+    for M, w, h, cv, e, bt in ((A, .78, .60, .050, .125, [(-.17, -.07), (.17, -.07)]), (B, .82, .285, .095, .105, [(-.17, 0), (.17, 0)]), (C, .76, .27, .080, .105, [(-.17, 0), (.17, 0)])):
+        _placa('eamesc', M, w, h, cv, .0, -.012, 'nogueira2', 5.0, 26, 20); _placa('eamesa', M, w * .935, h * .925, cv * .87, e, .003, 'pele', 5.0, 30, 24, .020, bt); _botoes(M, w * .935, cv * .87, e, 0, bt)
+    for s in (-1, 1):
+        _placa('eamesp', Matrix.Translation((s * .372, -.150, .492)) @ X(5) @ Matrix.Rotation(-s * .10, 4, 'Y'), .105, .35, -.004, .050, .0, 'pele', 4.5, 14, 18, .0001)                    # braços, presos aos lados das costas
+        tubo('eamesb', [(s * .13, -.10, .232), (s * .13, -.30, .285), (s * .13, -.395, .43), (s * .13, -.455, .58), (s * .13, -.505, .735)], .0095, 'cromado')
+        for cy, cz, a in ((-.383, .447, 27), (-.496, .722, 18)): o = cil('eamesd', 0, 0, -.012, .012, .026, 'preto', bisel=.002); o.matrix_world = Matrix.Translation((s * .13, cy + .010, cz + .004)) @ X(90 + a)
+    cil('eamesh', 0, 0, .07, .235, .020, 'preto', bisel=.002); cil('eamesh', 0, 0, .222, .240, .10, 'preto', bisel=.004); _estrela(5, .33, .095, math.pi / 2)
+    G_ = Matrix.Translation((x / 100, -y / 100, .032)) @ Matrix.Rotation(ang, 4, 'Z'); _assenta(n0, G_)
+    n1 = len(GRUPOS['movel']); M = Q(0, .285, 3); bt = [(-.15, 0), (.15, 0)]
+    _placa('eamesc', M, .66, .56, .045, .0, -.012, 'nogueira2', 5.0, 26, 20); _placa('eamesa', M, .62, .52, .039, .125, .003, 'pele', 5.0, 30, 24, .020, bt); _botoes(M, .62, .039, .125, 0, bt)
+    cil('eamesh', 0, 0, .07, .262, .018, 'preto', bisel=.002); cil('eamesh', 0, 0, .252, .270, .09, 'preto', bisel=.004); _estrela(4, .27, .09, math.pi / 4); _assenta(n1, G_ @ Matrix.Translation((0, pes, 0)))
+
+def mesa_toro(u, d):
+    """mesa de cabeceira em madeira maciça torneada, dois volumes (imagem do cliente, lado esquerdo)"""
+    torno('mesat', u, d, [(.001, 0), (.135, 0), (.155, .012), (.172, .06), (.176, .11), (.166, .17), (.140, .212), (.118, .226), (.118, .234), (.150, .246), (.186, .285), (.203, .34), (.207, .40), (.206, .455), (.198, .478), (.186, .485), (.001, .485)], 'madeira', 64)
+def mesa_latao(u, d):
+    """mesa oval em latão escovado com gaveta e nicho aberto (imagem do cliente, lado direito)"""
+    n0 = len(GRUPOS['movel']); torno('mesal', 0, 0, [(.001, .466), (.216, .466), (.221, .469), (.221, .481), (.216, .485), (.001, .485)], 'latao2', 72); torno('mesal', 0, 0, [(.001, .315), (.207, .315), (.21, .318), (.21, .4655), (.001, .4655)], 'latao2', 72); torno('mesal', 0, 0, [(.001, 0), (.207, 0), (.21, .003), (.21, .045), (.205, .048), (.001, .048)], 'latao2', 72)
+    bm = bmesh.new(); L = []                                                                           # costas curvas do nicho
+    for i in range(41):
+        t = math.radians(-12 + 204 * i / 40); L.append([bm.verts.new((r * math.cos(t), r * math.sin(t), z)) for r, z in ((.2095, .047), (.2095, .316), (.203, .316), (.203, .047))])
+    for a, b in zip(L, L[1:]):
+        for k in range(4): bm.faces.new((a[k], b[k], b[(k + 1) % 4], a[(k + 1) % 4]))
+    bm.faces.new(L[0]); bm.faces.new(L[-1][::-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = novo('mesal', bm, 'latao2', True); o.data.set_sharp_from_angle(angle=math.radians(50))
+    cil('mesalp', 0, 0, -.012, .012, .011, 'latao', bisel=.003).matrix_world = Matrix.Translation((0, -.222, .395)) @ Matrix.Rotation(math.pi / 2, 4, 'X')
+    caixa('liv', -9, 9, -7, 6, .048, .070, 'livro1', .0015, 1); caixa('liv', -8, 8, -7, 5, .070, .088, 'papel', .0015, 1)
+    M = Matrix.Translation((u / 100, -d / 100, 0)) @ Matrix.Diagonal((1.06, .92, 1, 1))
+    for o in GRUPOS['movel'][n0:]: o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4); o.data.transform(M)
+def mesa_pedra(u, d):
+    """mesa redonda em pedra clara com pé cónico, da família da mesa de centro"""
+    torno('mesap', u, d, [(.001, .450), (.202, .450), (.212, .456), (.212, .479), (.206, .485), (.001, .485)], 'estremoz', 72); torno('mesapp', u, d, [(.001, 0), (.136, 0), (.142, .008), (.128, .06), (.075, .30), (.092, .45)], 'estremoz', 56)
