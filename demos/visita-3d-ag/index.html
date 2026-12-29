@@ -251,7 +251,7 @@ $('dianoite').addEventListener('click', async () => {
     if (!LUZ[m]) { tx.textContent = 'A acender…'; await Promise.all(mapas('_n').filter(n => !dados[n.replace(/(_g)?\.webp$/, '')]).map(buscar)); LUZ[m] = sondas('_n'); }
     if (!matchMedia('(prefers-reduced-motion:reduce)').matches) { brilhoAlvo = .04; await espera(260); }
     aplica(m); fechaAcab(); brilhoAlvo = 1;
-    if (m === 'noite') { const [t, p, pe] = $('acab').children; t.textContent = 'De noite'; p.textContent = 'Focos, apliques, candeeiros e luz da bancada acesos, em posições propostas por analogia com os outros pisos.'; pe.textContent = 'Modelos de luminária e intensidade ilustrativos. O candeeiro da mesa é proposta de decoração.'; $('acab').hidden = false; $('ajuda').hidden = sumiu = true; }
+    if (m === 'noite') { const [t, p, pe] = $('acab').children; t.textContent = 'De noite'; p.textContent = 'Focos, apliques, candeeiros e luz da bancada acesos, a partir do projeto de eletricidade.'; pe.textContent = 'Modelos de luminária e intensidade ilustrativos. O candeeiro da mesa e os três focos da cozinha são proposta de decoração.'; $('acab').hidden = false; $('ajuda').hidden = sumiu = true; }
   } catch (e) { console.error(e); brilhoAlvo = 1; tx.textContent = 'Tentar outra vez'; }
   b.removeAttribute('aria-busy');
 });

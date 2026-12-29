@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fração AG (2.15, piso 5, T2), a partir da planta 1:100 do projeto de execução (folha MCL-161, paredes lidas dos vetores do PDF, em cm).
 A planta do site está desatualizada: falta-lhe o segundo quarto. Sala a sul, quartos a norte, terraço dos dois lados. x para nascente, y para sul.
-Não há folhas de eletricidade nem de tetos deste piso: pontos de luz, interruptores e tomadas são proposta, por analogia com os outros pisos."""
+Pontos de luz, interruptores e tomadas segundo o projeto de eletricidade (XR-ELE-400, 440, 500 e 600, piso 5), centrados com os objetos; tetos segundo a ARQ-147 (2,40 m)."""
 import bpy, bmesh, math
 import cena as J, cena_a as A, cena_y as Y, cena_u as U, cena_v as V, pecas_y as P
 from cena import caixa, cil, torno, tubo, macio, novo, folhas, puxador, frentes, uv_metros, _vira, GRUPOS, G, MATS, DEF, H
@@ -110,30 +110,34 @@ def sanitarias():
     tira(L); com(_vira('w', 281, 462.7, 0), Y.resguardo, 131.9); com(_vira('s', 479.3, 195.8, 0), Y.resguardo, 176)
     for v, x, y in TOALHEIROS: com(_vira(v, x, y, 0), P.toalheiro, 1)
 
-# ---------------------------------------------------------------- eletricidade (proposta) e AVAC (projeto: MCL-161, fração 2.15)
-FOCOS = ((235, 660, 20, H), (330, 660, 20, H), (547, 440, 20, H), (350, 190, 20, H), (350, 310, 20, H), (425, 412, 18, H), (663, 440, 18, H), (846, 405, 20, H), (930, 405, 20, H), (846, 660, 18, H), (846, 760, 18, H), (846, 860, 18, H),
-         (227, 520, 18, H), (326, 528, 18, H), (567, 150, 18, H), (567, 285, 18, H))
+# ---------------------------------------------------------------- eletricidade e AVAC (projeto: MCL-161, fração 2.15)
+COZ = ((846, 660), (846, 760), (846, 860))                  # focos da cozinha: proposta, como nas outras frações
+FOCOS = ((254, 661, 20, H), (401, 661, 20, H), (547, 447, 20, H), (373, 171, 20, H), (373, 283, 20, H), (373, 394, 20, H), (686, 417, 20, H), (803, 417, 20, H), (919, 417, 20, H), *((x, y, 18, H) for x, y in COZ),
+         (168, 523, 18, H), (243, 523, 18, H), (567, 237, 18, H), (567, 316, 18, H))
 MESA = (742, 788); SOFA = (590, 773); MC = (396, 768); MOVEL = 768; QUADRO = 655; PAPEL = (0, 0); APT = (25, -100, -232)
-DISCOS = [(334, 608.5, 's', 1.75), (548.75, 928.8, 'n', 1.62)]
+SOBRE = 2.08; DISCOS = [(334, 608.5, 's', 1.75), (QUADRO, 549.3, 's', SOBRE), (548.75, 928.8, 'n', 1.62)]      # projeto: (221, 789), que calha na televisão e passa para a parede da entrada; (687, 549), por cima do quadro; (504, 929)
 CAMAS = (('e', 116.9, 269.5), ('w', 975.1, 269.5))
-PLP_EXT = ((560, N0, 'n'), (548.75, S0, 's')); PAVIM = None
+PLP_EXT = ((174, N0, 'n'), (531, N0, 'n'), (924, N0, 'n'), (115, S0, 's'), (548.75, S0, 's'), (946, S0, 's')); PAVIM = None
 UIS = (('s', 172, 119.8, 'UI 2.15.2'), ('s', 925, 119.8, 'UI 2.15.1'), ('n', 548.75, 928.8, 'UI 2.15.3')); UI_Z = J.UI_Z
-_V = 'Comutador: luzes do terraço.'; _A = 'Comutador duplo: apliques e candeeiro da mesa.'
-APARELHOS = [
-    ('i1', 281, 608.5, 1.10, 's', _I, 'Interruptor: focos da entrada.'), ('i2', 288.1, 608.5, 1.10, 's', _I, _A), *par(284.5, 608.5, .30, 's', 1, _tom, 'x'), *par(180.6, MOVEL, .62, 'e', 3, 'Conjunto de três tomadas Schuko, para a televisão.', 'y'),
-    ('i2', 582, 549.3, 1.10, 's', _I, _A), *par(582, 549.3, .30, 's', 1, _tom, 'x'), ('i1', 482, 928.8, 1.10, 'n', _I, _V), ('e', 489.1, 928.8, 1.10, 'n', _E, 'Comando local dos estores da sala.'), *par(609, 928.8, .30, 'n', 1, _tom, 'x'),
-    ('i1', 975.1, 622, 1.10, 'w', _I, 'Comutador: luz da bancada.'), *par(975.1, 722, 1.10, 'w', 2, 'Conjunto de duas tomadas Schuko na bancada, IP21.', 'y'),
-    ('i1', 615.4, 397, 1.10, 'w', _I, 'Comutador: foco do hall dos quartos.'), ('i2', 590, 371.8, 1.10, 's', _I, 'Comutador de lustre: espelho e focos da instalação sanitária.'),
-    ('i1', 376, 447.9, 1.10, 'n', _I, 'Comutador: apliques de cabeceira.'), ('i1', 376, 447.9, 1.171, 'n', _I, 'Interruptor: focos da suite.'), ('e', 376, 447.9, 1.242, 'n', _E, 'Comando local do estore da suite.'), ('i2', 177, 447.9, 1.10, 'n', _I, 'Comutador de lustre: espelho e focos da instalação sanitária.'), *par(177, 447.9, .30, 'n', 1, _tom, 'x'),
-    ('i1', 629.8, 397, 1.10, 'e', _I, 'Comutador: apliques de cabeceira.'), ('i1', 629.8, 397, 1.171, 'e', _I, 'Interruptor: focos do quarto.'), ('e', 629.8, 397, 1.242, 'e', _E, 'Comando local do estore do quarto.'), *par(629.8, 397, .30, 'e', 1, _tom, 'y'), *par(697.5, 350, .30, 'e', 1, _tom, 'y'),
+_V = 'Comutador: luzes do terraço.'; _A = 'Comutador duplo: candeeiro da mesa e aplique.'; _B = 'Comutador duplo: apliques da sala.'
+APARELHOS = [      # os do projeto na parede da televisão (191, 725 a 756) passam para a parede em frente à porta de entrada
+    ('i1', 273.9, 608.5, 1.10, 's', _I, 'Comutador: focos da entrada.'), ('i2', 281, 608.5, 1.10, 's', _I, _B), ('e', 288.1, 608.5, 1.10, 's', _E, 'Comando local do estore da sala, vão da entrada.'), ('e', 295.2, 608.5, 1.10, 's', _E, 'Comando local do estore da sala, vão da mesa.'),
+    *par(284.5, 608.5, .30, 's', 1, _tom, 'x'), *par(180.6, MOVEL, .62, 'e', 3, 'Conjunto de três tomadas Schuko, para a televisão.', 'y'),
+    ('i1', 582, 549.3, 1.10, 's', _I, 'Comutador: focos da entrada.'), ('i2', 582, 549.3, 1.171, 's', _I, _A), *par(582, 549.3, .30, 's', 1, _tom, 'x'),
+    ('i1', 482, 928.8, 1.10, 'n', _I, _V), *par(482, 928.8, .30, 'n', 1, _tom, 'x'), ('i2', 583, 928.8, 1.10, 'n', _I, _B), ('i2', 590.1, 928.8, 1.10, 'n', _I, _A),
+    ('i1', 975.1, 718, 1.10, 'w', _I, 'Interruptor: luz da bancada.'), *par(975.1, 671, 1.10, 'w', 2, 'Conjunto de duas tomadas Schuko na bancada, IP21.', 'y'),
+    ('i1', 615.4, 397, 1.10, 'w', _I, 'Comutador: foco do hall dos quartos.'), ('i2', 582, 371.8, 1.10, 's', _I, 'Comutador de lustre: espelho e focos da instalação sanitária.'), ('i1', 588, 507.8, 1.10, 'n', _I, 'Comutador: foco do hall dos quartos.'), *par(588, 507.8, .30, 'n', 1, _tom, 'x'),
+    ('i2', 376, 447.9, 1.10, 'n', _I, 'Comutador duplo: focos e apliques da suite.'), ('e', 376, 447.9, 1.171, 'n', _E, 'Comando local do estore da suite.'), *par(376, 447.9, .30, 'n', 1, _tom, 'x'), ('i2', 177, 447.9, 1.10, 'n', _I, 'Comutador de lustre: espelho e focos da instalação sanitária.'), ('i1', 212, 119.8, 1.10, 's', _I, _V),
+    ('i2', 629.8, 397, 1.10, 'e', _I, 'Comutador duplo: focos e apliques do quarto.'), ('e', 629.8, 397, 1.171, 'e', _E, 'Comando local do estore do quarto.'), *par(629.8, 397, .30, 'e', 1, _tom, 'y'), *par(697.5, 266, .30, 'e', 1, _tom, 'y'), ('i1', 697.5, 146, 1.10, 'e', _I, _V),
     *par(182.1, 572, 1.10, 'e', 1, 'Tomada Schuko junto ao lavatório.', 'y'), *par(632, 357.1, 1.10, 'n', 1, 'Tomada Schuko junto ao lavatório.', 'x')]
 CAB = [(tp, *loc(*c, u + (k - .5) * 7.1, 3.6), .78, c[0], tt, tx) for c in CAMAS for u in (-93, 95) for k, tp, tt, tx in ((0, 'i2', _I, 'Comutador duplo: focos e aplique de cabeceira.'), (1, 't', _T, 'Tomada Schuko à cabeceira.'))]
 def _u(): U.__dict__.update({k: globals()[k] for k in 'FOCOS DISCOS MESA CAMAS ESPELHOS TOALHEIROS PLP_EXT UIS UI_Z APARELHOS CAB PAPEL'.split()})      # as funções da U passam a ler os pontos desta fração
 def eletrico():
-    _u(); L = [q for q in U.eletrico() if q[4] != 'Candeeiro de chão']; nota = 'Posição proposta, por analogia com os outros pisos: falta a folha de eletricidade do piso 5.'
+    _u(); L = [q for q in U.eletrico() if q[4] != 'Candeeiro de chão']; dp = 'Posição do projeto de eletricidade, centrada com o objeto.'
     for q in L:
-        for a in ('Posição do projeto de eletricidade, centrada com o objeto.', 'Posição do projeto de eletricidade;', 'Alimentação prevista no projeto de eletricidade;'): q[5] = q[5].replace(a, nota if a[-1] == '.' else nota[:-1] + ';')
-        q[5] = q[5].replace('da varanda', 'do terraço'); q[4] = q[4].replace('da varanda', 'do terraço')
+        q[5] = q[5].replace('da varanda', 'do terraço').replace('Proposta segundo a imagem do cliente: ponto de luz a acrescentar ao projeto de eletricidade.', dp + ' Modelo de luminária ilustrativo.'); q[4] = q[4].replace('da varanda', 'do terraço')
+        if q[4] == 'Foco de teto' and any(abs(q[0] * 100 - x) < 1 and abs(q[2] * 100 - y) < 1 for x, y in COZ): q[5] = 'Foco encastrado no teto falso. Proposta: ponto de luz a acrescentar ao projeto de eletricidade.'
+        if q[4] == 'Aplique' and SOBRE and abs(q[1] - SOBRE) < .01: q[5] = q[5].replace(dp, 'Ponto de luz previsto no projeto de eletricidade, centrado por cima do quadro.')
     return L
 def eletricidade(): _u(); U.eletricidade()
 
@@ -171,7 +175,7 @@ def mobiliario():
     caixa('liv', w + 8, w + 28, a0 + 8, a0 + 36, .501, .52, 'livro2', .002, 1); caixa('liv', w + 9, w + 26, a0 + 10, a0 + 34, .52, .536, 'papel', .002, 1); torno('taca', w + 18, a0 + 22, [(.001, .537), (.03, .537), (.058, .566), (.062, .588), (.058, .588), (.05, .57), (.001, .545)], 'ardosia', 40)
     poe(T(*MESA) @ Matrix.Rotation(math.pi / 2, 4, 'Z'), novas(mesa6))
     # quadro alto pousado no chão, entre a porta dos quartos e a cozinha; no quarto, quadro suspenso em frente à cama
-    troca(novas(pousado, _vira('s', QUADRO, 550.5, 0)), {'quadro2': 'quadro_ag1'}); com(_vira('e', 697.5, CAMAS[1][2], 0), U.quadro, 'quadro_ag2')
+    troca(novas(pousado, _vira('s', QUADRO, 550.5, 0) @ Matrix.Diagonal((.84, 1, .84, 1))), {'quadro2': 'quadro_ag1'}); com(_vira('e', 697.5, CAMAS[1][2], 0), U.quadro, 'quadro_ag2')
     # cozinha: apontamentos da J, ao longo da bancada
     K = _vira('w', 976.3, 549.3, 0); c = [o for o in L if meio(o)[1] < 110 and meio(o)[0] < 480 and meio(o)[2] > .8]
     for o in copia(c): q = meio(o)[0]; poe(K @ (T(APT[0], -76.5) if q < 170 else T(APT[1], -76.5) if q > 370 else T(APT[2], -76.5)), [o])

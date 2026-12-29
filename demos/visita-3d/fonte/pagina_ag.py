@@ -49,7 +49,6 @@ t("ent ? ['Armário da entrada', 'Lacado mate bege/greige, com interior em melam
 t("A disposição, a varanda e os acabamentos", "A disposição, o terraço e os acabamentos")
 t("dv === 'Corredor', dv === 'IS da suite' || dv === 'Suite' && pos.y < 3.7 && pos.x > 12.5, dv === 'Suite' && !(pos.y < 3.7 && pos.x > 12.5)]", "dv === 'Hall dos quartos', dv === 'IS da suite' || dv === 'Suite']")
 t("{ 'Entrada': 1.2, 'Corredor': 1.35, 'Quarto': 1.12, 'Suite': 1.12 } : { 'Inst. sanitária': 1.15, 'IS da suite': 1.1, 'Quarto': .98, 'Suite': 1.02, 'Entrada': 1.15, 'Corredor': 1.5 }", "{ 'Hall dos quartos': 1.35, 'Quarto': 1.12, 'Suite': 1.12 } : { 'Inst. sanitária': 1.15, 'IS da suite': 1.15, 'Quarto': 1.15, 'Suite': 1.15, 'Hall dos quartos': 1.4 }")
-t("a partir do projeto de eletricidade.'", "em posições propostas por analogia com os outros pisos.'"); t("O candeeiro da mesa e os três focos da cozinha são proposta de decoração.", "O candeeiro da mesa é proposta de decoração.")
 t("[[10.53, .969, 0], [13.02, .969, 0]]", "[[6.511, 3.066, -Math.PI / 2], [2.27, 5.904, Math.PI]]")
 bloco("    { const f = 2.7 * Math.PI / 180", "    const d = DIV.Sala;", "    for (const o of espFixo) o.userData.i = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).x > 4.5 ? 0 : 1;\n")
 assert 'fração V' not in s and 'varanda' not in s.replace('guarda da varanda', '') and 'Corredor' not in s, 'sobras da V'

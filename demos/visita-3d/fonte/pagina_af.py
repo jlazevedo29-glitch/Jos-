@@ -45,6 +45,7 @@ t("[[6.511, 3.066, -Math.PI / 2], [2.27, 5.904, Math.PI]]", "[[5.479, 3.225, -Ma
 bloco("    for (const o of espFixo) o.userData.i", "    const d = DIV.Sala;", """    { const f = 3.21 * Math.PI / 180, q = esp(new THREE.PlaneGeometry(.60, 1.741), 1536); let c; for (const o of espFixo) { const b = new THREE.Box3().setFromObject(o), k = b.getCenter(new THREE.Vector3()); if (k.x < 3) { c = k; o.userData.i = 1; } else o.userData.i = 0; }
       const nv = new THREE.Vector3(Math.cos(f), Math.sin(f), 0); q.position.copy(c).addScaledVector(nv, .002); q.lookAt(q.position.clone().add(nv)); }
 """)
+t('e os três focos da cozinha são proposta', 'e os dois focos da cozinha são proposta')
 s = re.sub(r" 'Suite': \['quarto'[^\]]*\],", '', s); s = re.sub(r" 'IS da suite': \['is'[^\]]*\],", '', s)
 assert 'fração AG' not in s and 'uite' not in s and 'is2 ' not in s and 'Hall' not in s, 'sobras da AG'
 D = f'{R}/visita-3d-af'; open(f'{D}/index.html', 'w').write(s)
