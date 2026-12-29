@@ -24,7 +24,10 @@ bloco("const SONDAS = {", "let MAT;", """const SONDAS = {
   is2:     { p: [5.6, 1.35, 2.7],   a: [4.79, 0, 1.05],  b: [6.55, 2.4, 3.57] },
   fora:    { p: [0, 0, 0], a: [-1e4, -1e4, -1e4], b: [1e4, 1e4, 1e4] } };
 """)
-bloco("const DIV = {", "let nav, yaw", """const DIV = {
+bloco("const DIV = {", "let nav, yaw", """/* terraço, em coordenadas da AG: caixas PO 04 e PO 01, e tapa-vistas de separação */
+const caixaAC = (x, z) => x > 9.6 && x < 10.29 && z > -2.2 && z < .75 || x > -3.85 && x < -2.47 && z > -.87 && z < -.02;
+const tapaVistas = (x, z) => Math.abs(x - 9.947) < .04 || Math.abs(x + .45) < .04 && z < .5 || Math.abs(x + .82) < .04 && z > 9.7;
+const DIV = {
   'Sala': [2.35, 6.75, 7.4, 8.6, .8], 'Cozinha': [7.0, 6.42, 9.7, 7.4, 1.1], 'Hall dos quartos': [5.3, 4.95, 5.75, 2.5, 1.2], 'Suite': [3.75, 4.2, 1.5, 2.0, .85], 'IS da suite': [2.7, 4.9, 1.9, 5.9, 1.0], 'Quarto': [7.2, 4.55, 9.2, 1.9, .85], 'Inst. sanitária': [5.1, 3.3, 6.3, 1.5, 1.0] };
 const nomeDe = (x, z) => z > 5.43 && !(x < 3.8 && z < 6.02) ? (x > 8.45 || x > 6.8 && z < 6.75 ? 'Cozinha' : 'Sala') : x < 3.8 && z > 4.55 ? 'IS da suite' : x < 4.72 ? 'Suite' : x < 6.7 && z < 3.64 ? 'Inst. sanitária' : x < 6.22 ? 'Hall dos quartos' : 'Quarto';
 """)
@@ -33,7 +36,7 @@ bloco("  const is1 = x > 8.85", "  if (g === 'movel') return DECOR;", """  const
 """)
 bloco("  if (g === 'fora' && z < 7.7 && x < 3)", "  if (x < 5.4", """  if (g === 'fora' && x > 1.2 && x < 9.77 && z > 1.1 && z < 9.4) return acabamento('greige', 'fixo', { x, y, z });      // juntas entre portas de armário
   if (g === 'fora') { const est = z > 9.9 && z < 12.1 && x > 3.6 && x < 7.4 || z < .7 && z > -.6 && x > 4.4 && x < 6.8 || Math.hypot(x - 1.7, z - 11.9) < .7;
-    return ['linho', 'estremoz', 'ardosia', 'oliva', 'terra', 'areia'].includes(n) || n === 'bronze' && est && y < .9 ? ['Mobiliário de exterior', 'Elemento ilustrativo, não incluído na fração.'] : n === 'bronze' ? ['Guarda do terraço', 'Aço lacado à cor bronze. Desenho ilustrativo.'] : n === 'branco' ? ['Unidade exterior', 'Unidade exterior do ar condicionado, na posição do projeto de AVAC. Modelo ilustrativo.'] : z > 13.9 || z < -3.9 || x < -11.6 || y < -.5 ? ['Envolvente', 'Representação ilustrativa do espaço exterior.'] : n === 'creme' ? ['Faixa de godo', 'Godo lavado, entre as lajetas e o bordo da cobertura.'] : y < .02 ? ['Pavimento do terraço', 'Lajetas de betão.'] : y > 2.55 ? ['Pala da cobertura', 'Betão à vista, pigmentado à cor bege.'] : ['Betão', 'Painéis de fachada em betão pré-fabricado à vista, pigmentado à cor bege.']; }
+    return ['linho', 'estremoz', 'ardosia', 'oliva', 'terra', 'areia'].includes(n) || n === 'bronze' && est && y < .9 ? ['Mobiliário de exterior', 'Elemento ilustrativo, não incluído na fração.'] : ['bronze', 'preto', 'junta'].includes(n) && caixaAC(x + 0, z) && y < 1.09 ? ['Caixa das unidades exteriores', 'Lâminas horizontais e chapa lisa em aço galvanizado, lacado a pó à cor bronze. Oculta as unidades exteriores do ar condicionado.'] : n === 'bronze' && tapaVistas(x + 0, z) ? ['Tapa-vistas', 'Chapa lisa lacada à cor dos caixilhos, com 1,80 m de altura e ponta arredondada.'] : n === 'bronze' ? ['Guarda do terraço', 'Aço lacado à cor bronze. Desenho ilustrativo.'] : z > 13.9 || z < -3.9 || x < -11.6 || y < -.5 ? ['Envolvente', 'Representação ilustrativa do espaço exterior.'] : n === 'creme' ? ['Faixa de godo', 'Godo lavado, entre as lajetas e o bordo da cobertura.'] : y < .02 ? ['Pavimento do terraço', 'Lajetas de betão.'] : y > 2.55 ? ['Pala da cobertura', 'Betão à vista, pigmentado à cor bege.'] : ['Betão', 'Painéis de fachada em betão pré-fabricado à vista, pigmentado à cor bege.']; }
 """)
 t("if (x < 5.4 && z > 1.7 && z < 2.76 &&", "if (x < 1.95 && z > 6.05 && z < 7.12 &&")
 t("  if (vao && ['bronze'", "  if (x > 1.8 && x < 3.75 && z > 4.35 && z < 4.66 && ['lacado', 'inox', 'junta'].includes(n) && y > .001) return ['Porta de correr', 'Folha lacada à cor das paredes, do chão ao teto, com calha embutida e puxador entalhado.'];\n  if (vao && ['bronze'")
