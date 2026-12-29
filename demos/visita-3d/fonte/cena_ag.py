@@ -224,7 +224,7 @@ def construir(tex):
 
 # ---------------------------------------------------------------- luz
 def luz(sc, sol=(24, 212)): _u(); V.VAOS = VAOS; V.eixo_vao = eixo_vao; V.luz(sc, sol)       # sol de início de tarde pela sala; os quartos, a norte, com luz de céu
-DIA = V.DIA
+DIA = dict(sol=2.4, ceu=2.2, tom=(1.10, .98, .85))          # mais contido e menos quente do que na V: sem varanda por cima, o sol entra em cheio pelos dois vãos da sala
 def reforcos(): return [(eixo_vao(f, a, l) @ Matrix.Translation((l / 200, .50, 1.2)) @ Matrix.Rotation(math.radians(90), 4, 'X'), l / 100, e) for (f, a, l, *_), e in zip(VAOS, (24, 24, 20, 20))]
 IS_LUZ = ((235, 520), (567, 270))
 SONDAS = {'sala': (4.6, -7.0, 1.35), 'cozinha': (8.6, -7.1, 1.35), 'hall': (5.45, -4.4, 1.35), 'suite': (3.6, -3.9, 1.35), 'quarto': (7.4, -4.1, 1.35), 'is1': (2.35, -5.1, 1.35), 'is2': (5.6, -2.7, 1.35)}
