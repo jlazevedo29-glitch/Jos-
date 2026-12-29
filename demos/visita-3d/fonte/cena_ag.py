@@ -3,8 +3,8 @@
 A planta do site está desatualizada: falta-lhe o segundo quarto. Sala a sul, quartos a norte, terraço dos dois lados. x para nascente, y para sul.
 Não há folhas de eletricidade nem de tetos deste piso: pontos de luz, interruptores e tomadas são proposta, por analogia com os outros pisos."""
 import bpy, bmesh, math
-import cena as J, cena_y as Y, cena_u as U, cena_v as V, pecas_y as P
-from cena import caixa, cil, torno, tubo, novo, folhas, puxador, frentes, uv_metros, _vira, GRUPOS, G, MATS, DEF, H
+import cena as J, cena_a as A, cena_y as Y, cena_u as U, cena_v as V, pecas_y as P
+from cena import caixa, cil, torno, tubo, macio, novo, folhas, puxador, frentes, uv_metros, _vira, GRUPOS, G, MATS, DEF, H
 from cena_y import com, poe, T, base, meio, pecas, copia, tira, porta, I4, par, _I, _E, _T, _t as _tom, PADV
 from cena_d import janela, roupeiro
 from cena_a import loc, pousado, mesa_caixa
@@ -12,7 +12,7 @@ from cena_u import forno
 from mathutils import Vector, Matrix
 # paleta própria desta fração: bouclé pedra, ardósia e camel
 DEF['sofa_ag'] = ((.74, .67, .575), *DEF['sofa_y'][1:]); DEF['ardosia'] = ((.150, .190, .215), *DEF['manta'][1:]); DEF['camel'] = ((.46, .285, .150), *DEF['manta'][1:])
-DEF['quadro_ag1'] = (None, 'quadro_ag1', 'uv', .85, 0, None); DEF['quadro_ag2'] = (None, 'quadro_ag2', 'uv', .85, 0, None)
+DEF['oliva'] = ((.20, .24, .13), None, 1, .55, 0, None); DEF['quadro_ag1'] = (None, 'quadro_ag1', 'uv', .85, 0, None); DEF['quadro_ag2'] = (None, 'quadro_ag2', 'uv', .85, 0, None)
 
 # ---------------------------------------------------------------- paredes
 N0, N1, N2 = 82.1, 94.1, 102.1; S0, S1, S2 = 976.5, 964.5, 956.5; HQ = 2.30          # fachadas norte e sul: face exterior, face interior do betão e face interior; altura do vão da porta de correr
@@ -182,10 +182,31 @@ def mobiliario():
         com(M, lambda: caixa('calha', min(p for p, _ in (*F, *C)) - .9, max(q for _, q in (*F, *C)) + .9, 5.5, 10.5, 2.385, 2.40, 'branco'))
 
 # ---------------------------------------------------------------- terraço e envolvente
+def sofa_ext(x, y, ang):
+    """sofá baixo de exterior, dois lugares, 154 cm, da família da poltrona da A: estrutura à cor bronze e almofadas em tecido claro; local: frente para sul"""
+    n0 = len(GRUPOS[G[0]]); t = lambda *p: tubo('pext', p, .011, 'bronze', suave=False); a = .77
+    for s in (-1, 1): t((s * a, -.34, 0), (s * a, -.34, .56), (s * a, .32, .56), (s * a, .32, 0)); t((s * a, -.34, .22), (s * a, .32, .22))
+    for yy in (-.34, .32): t((-a, yy, .22), (a, yy, .22))
+    t((-a, .32, .56), (-a + .02, .37, .72), (a - .02, .37, .72), (a, .32, .56))
+    for p, q in ((-74, -.5), (.5, 74)): macio('aext', p, q, -26, 33, .235, .40, 'linho', .04, .012); macio('aext', p, q, -33, -20, .40, .76, 'linho', .045, .014)
+    poe(T(x, y) @ Matrix.Rotation(math.radians(ang), 4, 'Z'), GRUPOS[G[0]][n0:])
+def mesa_ext(x, y, r, h):
+    torno('mext', x, y, [(.001, h - .02), (r - .005, h - .02), (r, h - .015), (r, h - .004), (r - .005, h), (.001, h)], 'estremoz', 64); torno('mextp', x, y, [(.001, 0), (r * .6, 0), (r * .6, .02), (.03, .04), (.03, h - .02)], 'bronze', 40)
+def mobiliario_exterior():
+    """zona de estar no terraço sul, em frente ao troço opaco da fachada, e recanto de leitura no terraço norte, entre os quartos"""
+    n0 = len(GRUPOS['fora']); sofa_ext(549, 1036, 0); A.poltrona_ext(418, 1138, math.radians(72)); A.poltrona_ext(680, 1138, math.radians(-72)); mesa_ext(549, 1132, .36, .34); mesa_ext(604, 1168, .22, .44)
+    torno('taca', 540, 1128, [(.001, .341), (.05, .341), (.095, .372), (.10, .40), (.094, .40), (.085, .376), (.001, .352)], 'ardosia', 40)
+    n1 = len(GRUPOS['fora']); A.oliveira(170, 1190)
+    A.poltrona_ext(508, 10, math.radians(160)); A.poltrona_ext(612, 10, math.radians(-160)); mesa_ext(560, 14, .22, .44)
+    for o in GRUPOS['fora'][n0:]: o.data.transform(Matrix.Translation((0, 0, -.02)) @ o.matrix_world); o.matrix_world = I4.copy()
+PALA = (-751, 2743, -16, 1074)          # contorno da cobertura (C01, alinhado pelos eixos com o P05): a pala avança 98 cm da fachada norte, 97,5 cm da sul e 52 cm do topo; a altura do bordo (37 cm) é tirada das imagens da fachada
 def exterior():
     """piso recuado: terraço a norte e a sul com lajetas 50 x 50, guarda de 1,10 m no limite das lajetas, faixa de godo até ao bordo da cobertura de baixo e unidades exteriores a norte. O desenho da guarda é ilustrativo"""
-    G[0] = 'fora'; X0, X1 = -1500, 2500; GN, GS = -224, 1266
-    caixa('lajes', X0, X1, N0 - 14, S0 + 14, 2.61, 2.80, 'betao'); caixa('lajes', X0, X1, -377, 1380, -.36, -.075, 'betao')
+    G[0] = 'fora'; X0, X1 = -995, 2500; GN, GS = -224, 1266; XE = -699          # XE: topo poente do edifício; X0: limite das lajetas desse lado
+    caixa('lajes', *PALA, 2.61, 2.98, 'betao'); caixa('lajes', -1155, X1, -377, 1380, -.36, -.075, 'betao')          # laje da cobertura com a pala a toda a volta; em baixo, a cobertura do piso 4
+    caixa('fach', XE, XE + 12, N0, S0, -.075, 2.61, 'betao')
+    caixa('murete', X0 - 6, X0 + 6, GN, GS, -.075, .04, 'betao'); caixa('godo', -1141, X0 - 6, -363, 1366, -.075, -.03, 'creme'); caixa('corrimao', X0 - 2.5, X0 + 2.5, GN, GS, 1.06, 1.08, 'bronze', .002, 1); caixa('corrimao', X0 - 1, X0 + 1, GN, GS, .07, .09, 'bronze'); caixa('murete', -1155, -1141, -377, 1380, -.075, .10, 'betao'); k = GN + 5
+    while k < GS: caixa('balaustres', X0 - .75, X0 + .75, k - .75, k + .75, .09, 1.06, 'bronze'); k += 11
     for a, b in ((GN + 7, N0), (S0, GS - 7)):
         bm = bmesh.new(); nx, ny = 80, 6; w, h = (X1 - X0) / nx, (b - a) / ny
         for i in range(nx):
@@ -195,13 +216,14 @@ def exterior():
         caixa('murete', X0, X1, y - 6, y + 6, -.075, .04, 'betao'); caixa('godo', X0, X1, a, b, -.075, -.03, 'creme'); caixa('corrimao', X0, X1, y - 2.5, y + 2.5, 1.06, 1.08, 'bronze', .002, 1); caixa('corrimao', X0, X1, y - 1, y + 1, .07, .09, 'bronze'); k = X0 + 5
         while k < X1: caixa('balaustres', k - .75, k + .75, y - .75, y + .75, .09, 1.06, 'bronze'); k += 11
     for y0, y1 in ((-377, -363), (1366, 1380)): caixa('murete', X0, X1, y0, y1, -.075, .10, 'betao')
-    for f, c, r in (('n', (N0, N1), (X0, X1)), ('s', (S1, S0), (X0, X1))):
+    for f, c, r in (('n', (N0, N1), (XE, X1)), ('s', (S1, S0), (XE, X1))):
         b = [r[0]]
         for g, a, l, *_ in VAOS:
             if g == f: b += [a + 5, a + l - 5]; caixa('fach', a + 5, a + l - 5, *c, 2.13, 2.61, 'betao')
         for p, q in zip(b[::2], [*b[1::2], r[1]]): caixa('fach', p, q, *c, -.075, 2.61, 'betao')
     caixa('fach', -194, 104, 37, N0, -.075, 2.61, 'betao'); caixa('fach', -194, 29, S0, 1010, -.075, 2.61, 'betao')      # corpo das escadas
     for y in (-93, 23): caixa('ue', 970, 1018, y - 51, y + 51, .06, .78, 'branco', .012, 3); caixa('uep', 973, 1015, y - 40, y - 34, -.02, .06, 'junta'); caixa('uep', 973, 1015, y + 34, y + 40, -.02, .06, 'junta')      # UE 2.15 e a da fração do lado
+    mobiliario_exterior()
 def envolvente():
     """a envolvente da V, dos dois lados e dois pisos mais abaixo: ilustrativo"""
     V.envolvente(); L = GRUPOS['longe']; bpy.context.view_layer.update()
@@ -225,7 +247,7 @@ def construir(tex):
 # ---------------------------------------------------------------- luz
 def luz(sc, sol=(24, 212)): _u(); V.VAOS = VAOS; V.eixo_vao = eixo_vao; V.luz(sc, sol)       # sol de início de tarde pela sala; os quartos, a norte, com luz de céu
 DIA = dict(sol=2.4, ceu=2.2, tom=(1.10, .98, .85))          # mais contido e menos quente do que na V: sem varanda por cima, o sol entra em cheio pelos dois vãos da sala
-def reforcos(): return [(eixo_vao(f, a, l) @ Matrix.Translation((l / 200, .50, 1.2)) @ Matrix.Rotation(math.radians(90), 4, 'X'), l / 100, e) for (f, a, l, *_), e in zip(VAOS, (24, 24, 20, 20))]
+def reforcos(): return [(eixo_vao(f, a, l) @ Matrix.Translation((l / 200, .50, 1.2)) @ Matrix.Rotation(math.radians(90), 4, 'X'), l / 100, e) for (f, a, l, *_), e in zip(VAOS, (24, 24, 10, 10))]
 IS_LUZ = ((235, 520), (567, 270))
 SONDAS = {'sala': (4.6, -7.0, 1.35), 'cozinha': (8.6, -7.1, 1.35), 'hall': (5.45, -4.4, 1.35), 'suite': (3.6, -3.9, 1.35), 'quarto': (7.4, -4.1, 1.35), 'is1': (2.35, -5.1, 1.35), 'is2': (5.6, -2.7, 1.35)}
 NAV = (0.2, -9.8, 9.9, 9.2); INI = (3.0, -6.6); FORA = (5.5, -7.6, 1.5)
