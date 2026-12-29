@@ -66,12 +66,11 @@ def bancada():
     for x in (fo - 6, fo + 6, ll - 6, ll + 6, ml + 6): puxador(x, 34.8, 1.665, 0, 1)
     caixa('exaustor', .4, fo - .4, 2.5, 37.3, 1.572, 1.60, 'inox', .002, 1); caixa('led', 3, W - 3, 27.5, 29, 1.594, 1.5995, 'luz')
 def colunas():
-    """três colunas altas a seguir à parede da entrada; local: x de norte para sul: bomba de calor, frigorífico encastrado e micro-ondas"""
+    """três colunas altas a seguir à parede da entrada; local: x de norte para sul: bomba de calor, frigorífico encastrado e despenseiro (sem micro-ondas, a pedido do cliente)"""
     G[0] = 'fixo'; g = 'greige'; L = 59.5; a, b, W = 59.7, 119.8, 169.75; caixa('rodacoz', .1, W - 2, 0, 50, 0, .1, g); caixa('corpo', .1, W, 0, 57.2, .1, TT, g); caixa('corpo', W - 1.9, W, 0, 57.2, 0, .1, g)
-    for p, q, x in ((0, a, a - 6), (a, b, a + 6)):
+    for p, q, x in ((0, a, a - 6), (a, b, a + 6), (b, W, b + 6)):
         frentes(p, q, L, .1, .88, [], g); frentes(p, q, L, .88, 2.02, [], g); frentes(p, q, L, 2.02, TT, [], g)
         for z in (.80, .97): puxador(x, L, z, 0, 1)
-    frentes(b, W, L, .1, .88, [], g); frentes(b, W, L, 1.36, TT, [], g); forno(b, W, .885, 1.355, L); puxador(b + 6, L, .80, 0, 1); puxador(b + 6, L, 1.44, 0, 1)
 def cozinha(): com(_vira('w', 2257.3, 515.6, 0), bancada); com(_vira('w', 2190, 345.8, 0), colunas)
 def roupeiros():
     com(_vira('s', 1803.6, 91.4, 0), roupeiro, 165.7, 59.3, [41.4, 82.85, 124.3], (36.4, 46.4, 119.3, 129.3), 2.392)      # entrada: máquina de lavar roupa e quadro elétrico
