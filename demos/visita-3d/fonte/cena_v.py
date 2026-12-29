@@ -14,7 +14,7 @@ DEF['ocre'] = ((.60, .40, .19), *DEF['manta'][1:]); DEF['salva'] = ((.40, .43, .
 
 # ---------------------------------------------------------------- paredes
 YP, YN, YI = 806.4, 818.7, 797.1                                       # painel de betão da fachada sul (faces interior e exterior) e forra
-PAR = ((256, 295.2, 336, YP), (295.2, 499.6, 336, 360.6), (499.6, 519.5, 125, 178.2), (499.6, 519.5, 268.3, 360.6), (519.5, 530.5, 149.4, 170.1), (519.5, 530.5, 276.4, 360.6), (519.5, 722.7, 125, 149.4), (698, 722.7, 78, 125), (722.7, 886.1, 78, 89.7),
+PAR = ((256, 295.2, 336, YP), (295.2, 499.6, 336, 360.6), (499.6, 519.5, 125, 149.4), (499.6, 530.5, 149.4, 178.2), (499.6, 530.5, 268.3, 360.6), (519.5, 722.7, 125, 149.4), (698, 722.7, 78, 125), (722.7, 886.1, 78, 89.7),
  (873.9, 886.1, 89.7, 264.1), (873.9, 886.1, 352.1, YP), (886.1, 1458.1, 78, 91.2), (886.1, 1017.6, 252.1, 265.4), (1105.6, 1166, 252.1, 265.4), (1166, 1191.4, 91.2, 274.9), (1166, 1177.8, 274.9, 287), (1166, 1177.8, 375, YP),
  (1177.8, 1258.2, 274.9, 288), (1346.2, 1458.1, 274.9, 288), (886.1, 1073.6, 384.8, 396.6), (1161.6, 1166, 384.8, 396.6), (1458.1, 1497, 78, YP),
  (295.2, 354.8, 772.1, YP), (553.8, 675.3, 781, YP), (886.1, 987.3, 770.8, YP), (1177.8, 1279, 781, YP))
@@ -29,7 +29,7 @@ def arquitetura():
     G[0] = 'casca'; p = lambda *a, z0=-.01, z1=H + .01, m='parede': caixa('parede', *a, z0, z1, m)
     for r in PAR: p(*r)
     for r in LIO: p(*r, m='specks')
-    for r in ((873.9, 886.1, 264.1, 352.1), (1073.6, 1161.6, 384.8, 396.6), (1166, 1177.8, 287, 375), (1017.6, 1105.6, 252.1, 265.4), (1258.2, 1346.2, 274.9, 288), (499.6, 519.5, 178.2, 268.3)): p(*r, z0=2.12)
+    for r in ((873.9, 886.1, 264.1, 352.1), (1073.6, 1161.6, 384.8, 396.6), (1166, 1177.8, 287, 375), (1017.6, 1105.6, 252.1, 265.4), (1258.2, 1346.2, 274.9, 288), (499.6, 530.5, 178.2, 268.3)): p(*r, z0=2.12)
     p(1017.6, 1105.6, 250.6, 252.1, z0=2.12, m='specks'); p(1258.2, 1346.2, 273.4, 274.9, z0=2.12, m='specks')
     for _, a, l, *_ in VAOS: p(a, a + l, YI, YP, z0=PADV)
     caixa('teto', 256, 1497, 78, 817, H, H + .12, 'teto')
@@ -38,14 +38,14 @@ def arquitetura():
     caixa('grescoz', 256, 415, 340, 817, -.1, 0, 'flowstone')      # faixa direita ao longo da bancada, até 60 cm à frente dos armários (estereotomia da planta do piso 3)
     G[0] = 'fixo'
     # rodapés 70 x 12 mm: (vira a, coordenada da face, início, fim)
-    for v, c, a, b in (('e',530.5,149.4,170.1),('e',530.5,276.4,360.6),('s',149.4,530.5,721),('w',873.9,149.4,258.1),('w',873.9,358.1,799),('n',781,553.8,675.3),('w',553.8,781,799),('e',675.3,781,799),('e',354.8,772.1,799),
+    for v, c, a, b in (('e',530.5,149.4,172.3),('e',530.5,274.2,360.6),('s',149.4,530.5,721),('w',873.9,149.4,258.1),('w',873.9,358.1,799),('n',781,553.8,675.3),('w',553.8,781,799),('e',675.3,781,799),('e',354.8,772.1,799),
                        ('s',265.4,886.1,1011.6),('s',265.4,1111.6,1166),('n',384.8,886.1,1067.6),('e',886.1,358.1,384.8),
                        ('e',886.1,456.7,770.8),('n',770.8,886.1,987.3),('e',987.3,770.8,799),('w',1166,396.6,799),
                        ('e',1177.8,381,781),('n',781,1177.8,1279),('e',1279,781,799),('s',288,1177.8,1252.2),('s',288,1352.2,1398),('w',1458.1,467,799)):
         t = 1.2; caixa('rodape', *{'e': (c, c + t, a, b), 'w': (c - t, c, a, b), 's': (a, b, c, c + t), 'n': (a, b, c - t, c)}[v], 0, .07, 'lacado', .002, 1)
     for e, x, y, l, es, d, s in PORTAS: com(T(x, y) if e == 'x' else Matrix.Translation(((x + es) / 100, -y / 100, 0)) @ Matrix.Rotation(-math.pi / 2, 4, 'Z'), porta, l, es, d, s)
     for f, a, l, k, xm in VAOS: com(eixo_vao(f, a, l), janela, l, k, xm)
-    com(_vira('e', 519.5, 268.3, 0), Y.entrada)
+    com(_vira('e', 530.5, 268.3, 0), Y.entrada)
 
 # ---------------------------------------------------------------- cozinha em L e roupeiros
 TT = 2.392; XC = (60.1, 120.2, 179.9, 232, 292.1, 351.3)
@@ -111,7 +111,7 @@ APARELHOS = [
     ('i2', 873.9, 470, 1.10, 'w', _I, _A), ('i2', 873.9, 477.1, 1.10, 'w', _I, _B), *par(873.9, 404, .30, 'w', 2, 'Conjunto de duas tomadas Schuko.', 'y'), *par(873.9, MOVEL, .62, 'w', 3, 'Conjunto de três tomadas Schuko, para a televisão.', 'y'),
     ('i1', 564, 781, 1.10, 'n', _I, _V), ('i2', 571.1, 781, 1.10, 'n', _I, _B), *par(614.5, 781, .30, 'n', 1, _tom, 'x'),
     ('i1', 886.1, 371, 1.10, 'e', _I, 'Comutador: aplique do corredor.'), ('i1', 1136, 265.4, 1.10, 's', _I, 'Comutador: aplique do corredor.'), ('i2', 1002, 265.4, 1.10, 's', _I, 'Comutador de lustre: espelho e focos da instalação sanitária.'), *par(977, 384.8, .30, 'n', 1, _tom, 'x'),
-    ('i1', 1064.5, 430, 1.10, 'e', _I, 'Comutador: apliques de cabeceira do quarto.'), ('i1', 1064.5, 437.1, 1.10, 'e', _I, 'Interruptor: focos do quarto.'), ('e', 1064.5, 430, 1.171, 'e', _E, 'Comando local do estore do quarto.'), *par(1064.5, 433.5, .30, 'e', 1, _tom, 'y'), ('i1', 976, 770.8, 1.10, 'n', _I, _V),
+    ('i1', 1064.5, 430, 1.10, 'e', _I, 'Comutador: apliques de cabeceira do quarto.'), ('i1', 1064.5, 430, 1.171, 'e', _I, 'Interruptor: focos do quarto.'), ('e', 1064.5, 430, 1.242, 'e', _E, 'Comando local do estore do quarto.'), *par(1064.5, 430, .30, 'e', 1, _tom, 'y'), ('i1', 976, 770.8, 1.10, 'n', _I, _V),
     *par(1166, 647, .30, 'w', 2, 'Conjunto de duas tomadas Schuko, para a televisão.', 'y'),
     ('i2', 1177.8, 394, 1.10, 'e', _I, 'Comutador duplo: focos e apliques da suite.'), ('e', 1177.8, 401.1, 1.10, 'e', _E, 'Comando local do estore da suite.'), *par(1177.8, 397.5, .30, 'e', 1, _tom, 'y'), ('i2', 1243, 288, 1.10, 's', _I, 'Comutador de lustre: espelho e focos da instalação sanitária.'),
     *par(1177.8, 597, .30, 'e', 2, 'Conjunto de duas tomadas Schuko, para a televisão.', 'y'), *par(1177.8, 757, .90, 'e', 2, 'Conjunto de duas tomadas Schuko à secretária.', 'y'), ('i1', 1458.1, 778, 1.10, 'w', _I, _V),
@@ -335,4 +335,3 @@ def interior(x, y):                                                   # divisão
     if x < 880: return 'cozinha' if y > 340 and x < 415 else 'entrada' if y < 345 else 'sala'
     if x < 1172: return 'quarto' if y > 391 else 'corredor' if y > 258 else 'is1'
     return 'suite' if y > 281 else 'is2' if x > 1178 else 'is1'
-LUZ_IGUAL = {2: 5, 1: 4}      # repor_faces.py: paredes junto ao aro da porta de entrada
