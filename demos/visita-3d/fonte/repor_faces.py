@@ -26,20 +26,22 @@ if os.environ.get('SO_REMATES'): R = []      # visita já entregue: junta só os
 PL = {}
 for g, m, n, q, *pl in getattr(cena, 'REMATES', ()):     # remates finos por cima de folgas entre peças: grupo, material@divisão, normal, quatro cantos em metros e, se preciso, o ponto do mesmo grupo de onde copiar a luz
     q = [Vector(v) for v in q]; n = Vector(n); q = q if (q[1] - q[0]).cross(q[2] - q[0]).dot(n) > 0 else q[::-1]; R.append((g, m, q, n, [(v.y if abs(n.x) > .5 else v.x, v.z) for v in q])); PL[len(R) - 1] = pl[0] if pl else None
-def recuar(me, d=.02):
-    """faces escondidas dentro das paredes que acabam mesmo à superfície: vistas de frente, a ponta aparecia como um tracejado escuro na junta. Recua essa ponta 2 cm para dentro da parede, com a luz e a textura a acompanhar"""
+def recuar(me, n1, d=.02):
+    """faces escondidas dentro das paredes que acabam mesmo à superfície: vistas de frente, a ponta aparecia como um tracejado escuro na junta. Recua essa ponta 2 cm para dentro da parede, com a luz e a textura a acompanhar. n1: primeira face reposta; nas que já lá estavam o recuo pára antes da parede à vista que faz canto com elas, senão abria uma fenda"""
     V = [f for f in me.polygons if abs(f.normal.z) < .1 and len(f.vertices) == 4 and max(abs(f.normal.x), abs(f.normal.y)) > .999]; D = {}; uvs = [l.data for l in me.uv_layers]; muda = {}
     for f in V: c = [me.vertices[i].co for i in f.vertices]; e = 0 if abs(f.normal.x) > .5 else 1; D[f.index] = (e, f.normal[e], c[0][e], min(q[1 - e] for q in c), max(q[1 - e] for q in c), min(q.z for q in c), max(q.z for q in c))
     for f in V:
-        e, _, p, a, b, z0, z1 = D[f.index]
+        e, nf, p, a, b, z0, z1 = D[f.index]
         if b - a < .05: continue
         for pt, dentro in ((a, 1), (b, -1)):             # ponta da face e sentido em que ela se estende
+            K = [dentro * (q[2] - pt) for i, q in D.items() if i < n1 and q[0] == 1 - e and q[1] * dentro > 0 and 5e-4 < dentro * (q[2] - pt) < d + .004 and q[5] < z1 - .05 and q[6] > z0 + .05 and q[3] < p + 5e-4 and q[4] > p - 5e-4] if f.index < n1 else []; r = min([d] + [k - .002 for k in K])
+            if r < .002: continue
             L = [q for q in D.values() if q[0] == 1 - e and abs(q[2] - pt) < 5e-4 and q[1] * dentro < 0 and q[5] < z0 + .01 and q[6] > z1 - .01]
-            if any(q[3] < p - .001 and q[4] > p - 5e-4 for q in L) and any(q[4] > p + .001 and q[3] < p + 5e-4 for q in L): muda.setdefault(f.index, []).append((1 - e, pt, a, b, dentro))
+            if any(q[3] < p - .001 and q[4] > p - 5e-4 for q in L) and any(q[4] > p + .001 and q[3] < p + 5e-4 for q in L): muda.setdefault(f.index, []).append((1 - e, pt, a, b, dentro, r))
     if not muda: return 0
     novo = {}
     for i, L in muda.items():
-        f = me.polygons[i]; ax = L[0][0]; a, b = L[0][2:4]; na = a + (d if any(q[4] == 1 for q in L) else 0); nb = b - (d if any(q[4] == -1 for q in L) else 0); c = {v: me.vertices[v].co.copy() for v in f.vertices}; M = np.array([[*c[v], 1] for v in f.vertices])
+        f = me.polygons[i]; ax = L[0][0]; a, b = L[0][2:4]; na = a + max([q[5] for q in L if q[4] == 1], default=0); nb = b - max([q[5] for q in L if q[4] == -1], default=0); c = {v: me.vertices[v].co.copy() for v in f.vertices}; M = np.array([[*c[v], 1] for v in f.vertices])
         U = [np.linalg.lstsq(M, np.array([u[j].uv[:] for j in f.loop_indices]), rcond=1e-6)[0] for u in uvs]; T = []
         for v in f.vertices: q = c[v]; q[ax] = na if abs(q[ax] - a) < 1e-4 else nb; T.append(q)
         for j, q in zip(f.loop_indices, T):
@@ -49,6 +51,31 @@ def recuar(me, d=.02):
     for i, T in novo.items():
         for j, q in zip(me.polygons[i].loop_indices, T): me.vertices[k].co = q; me.loops[j].vertex_index = k; k += 1
     me.update(calc_edges=True); return len(novo)
+def emprestar(me, n1, I, lm):
+    """topos de parede escuros que afloram numa junta (por cima de portas, tiras de 1 a 2 cm nos cantos): ficam com a luz da parede à vista mais próxima, senão a junta aparecia tracejada"""
+    T = len(I); D = {}; alvo = {}; amostra = lambda u: I[int(np.clip((1 - u[1]) * T, 0, T - 1)), int(np.clip(u[0] * T, 0, T - 1))]
+    for f in me.polygons:
+        if abs(f.normal.z) > .1 or len(f.vertices) != 4 or max(abs(f.normal.x), abs(f.normal.y)) < .999: continue
+        c = [me.vertices[i].co for i in f.vertices]; e = 0 if abs(f.normal.x) > .5 else 1; D[f.index] = (e, f.normal[e], c[0][e], min(q[1 - e] for q in c), max(q[1 - e] for q in c), min(q.z for q in c), max(q.z for q in c))
+    P = lambda e, p, u, z: Vector((p, u, z)) if e == 0 else Vector((u, p, z))
+    for i, (e, _, p, a, b, z0, z1) in D.items():
+        L = np.array([lm[j].uv[:] for j in me.polygons[i].loop_indices]); m = L.mean(0)
+        if np.median([amostra(m + (q - m) * h) for q in L for h in (0, .3, .6, .9)]) > 90: continue
+        if b - a < .03: alvo[i] = P(e, p, (a + b) / 2, 1.2); continue
+        for pt, dentro in ((a, 1), (b, -1)):
+            L = [q for q in D.values() if q[0] == 1 - e and abs(q[2] - pt) < 5e-4 and q[1] * dentro < 0 and min(q[6], z1) - max(q[5], z0) > .05]
+            if b - a < .45 and any(q[3] < p - .001 and q[4] > p - 5e-4 for q in L) and any(q[4] > p + .001 and q[3] < p + 5e-4 for q in L): alvo[i] = P(e, p, pt, 2.25)
+    for i, c in alvo.items():
+        op = []
+        for g, (e, _, p, a, b, z0, z1) in D.items():
+            if g >= n1 or g in alvo or b - a < .12 or z1 - z0 < .12: continue
+            q = P(e, p, min(max(c[1 - e], a + .04), b - .04), min(max(c.z, z0 + .04), z1 - .04)); op.append(((q - c).length, g, q))
+        for d, g, q in sorted(op, key=lambda o: o[0])[:12]:
+            fc = me.polygons[g]; v = np.array([me.vertices[j].co[:] for j in fc.vertices]); u = np.array([lm[j].uv[:] for j in fc.loop_indices]); m = np.r_[np.array(q[:]) - v[0], 1] @ np.linalg.lstsq(np.c_[v - v[0], np.ones(4)], u, rcond=1e-5)[0]
+            if d < .6 and amostra(m) > 110:
+                for j in me.polygons[i].loop_indices: lm[j].uv = m
+                break
+    return len(alvo)
 bpy.ops.wm.open_mainfile(filepath=f'{W}/r/pronta.blend')
 for k in K:
     o = bpy.data.objects['G_' + k]; me = o.data; mats = [m.name for m in me.materials]; lm = me.uv_layers['LM'].data; novas = []; I = np.asarray(Image.open(f'{W}/m_dia/luz_{k}.webp').convert('L')); T = len(I); uvm = {f.index: np.mean([lm[i].uv[:] for i in f.loop_indices], 0) for f in me.polygons if f.area > .0004}
@@ -62,12 +89,12 @@ for k in K:
         f = min(ok, key=lambda f: (f.center - c).length + (0 if mats[f.material_index] == m else 2) + (0 if f.normal.dot(n) > .9 else .6)); novas.append((q, uv, f.material_index, np.mean([lm[i].uv[:] for i in f.loop_indices], 0)))
     for a_, b_ in getattr(cena, 'LUZ_IGUAL', {}).items() if k == 'casca' else ():          # tiras estreitas quase tapadas: luz uniforme, igual à do meio da face vizinha
         l = np.mean([lm[i].uv[:] for i in me.polygons[b_].loop_indices], 0); [lm[i].uv.__setitem__(slice(0, 2), l) for i in me.polygons[a_].loop_indices]; print('luz igual', a_, b_, I[int((1 - l[1]) * T), int(l[0] * T)])
-    bm = bmesh.new(); bm.from_mesh(me); a, b = bm.loops.layers.uv['UVMap'], bm.loops.layers.uv['LM']
+    n1 = len(me.polygons); bm = bmesh.new(); bm.from_mesh(me); a, b = bm.loops.layers.uv['UVMap'], bm.loops.layers.uv['LM']
     for q, uv, mi, l in novas:
         F = bm.faces.new([bm.verts.new(v) for v in q]); F.material_index = mi
         for lp, t in zip(F.loops, uv): lp[a].uv = t; lp[b].uv = l
     bm.to_mesh(me); bm.free(); print(k, 'repostas', len(novas))
-    if k == 'casca': print('faces recuadas', recuar(me))
+    if k == 'casca': print('faces recuadas', recuar(me, n1)); print('luz igual à do lado', emprestar(me, n1, I, me.uv_layers['LM'].data))
 me = bpy.data.objects['G_movel'].data      # telas dos quadros: 2 mm à frente da moldura, senão as duas superfícies misturam-se quando vistas de lado
 for f in me.polygons:
     if me.materials[f.material_index].name.startswith(('quadro_x', 'quadro_w', 'quadro_a')) and f.area > 1:

@@ -211,7 +211,7 @@ def tapa_liso(x, y0, y1, z0=-.02, z1=1.78, r=.70):
         for A, B in ((V[0][0], V[0][1]), (V[1][1], V[1][0]), (V[0][1], V[1][1]), (V[1][0], V[0][0])): bm.faces.new((A[i], A[j], B[j], B[i]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = novo('tapa_aro', bm, 'bronze', True); o.data.set_sharp_from_angle(angle=math.radians(35))
     bm = bmesh.new()
-    for k in (-1, 1): bm.faces.new([bm.verts.new((X + k * .002, -p, z)) for p, z in (Q if k * s > 0 else Q[::-1])])
+    for k in (-1, 1): bm.faces.new([bm.verts.new((X + k * .002, -p, z)) for p, z in (Q[::-1] if k * s > 0 else Q)])
     novo('tapa_chapa', bm, 'bronze')
 def caixa_ac(L, vaos, portas, faces=(0, 1), prof=62):
     """caixa de ocultação das unidades exteriores (folhas 1015 e 1019, PO 01 e PO 04): tubo 30 x 30, lâminas em Z a cada 30 mm, topo e lados em chapa lisa, 1,10 m, à cor bronze. Local: comprimento em x, frente a sul (y = 0), fundo em y = -prof"""
