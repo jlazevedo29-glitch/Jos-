@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Leva os mapas de luz cozidos para a pasta da página: 3072 px (computador, sufixo _g) e 2048 px (telemóvel), reduzidos em luz linear.
-Uso: montar_mapas.py <cozidos> <página> [_n <pano_fora.exr>]"""
+Uso: montar_mapas.py <cozidos> <página> [_n]"""
 import sys, glob, os, shutil, subprocess, numpy as np; from PIL import Image
 O, D = sys.argv[1:3]; N = sys.argv[3] if len(sys.argv) > 3 else ''; aqui = os.path.dirname(os.path.abspath(__file__))
 def linear(a): a = a / 255.; return np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055)**2.4)**2
@@ -12,5 +12,4 @@ for g in ('casca', 'fixo', 'movel'):
 shutil.copy(f'{O}/luz_fora{N}.webp', D)
 for f in glob.glob(f'{O}/pano_*{N}.webp'):
     if 'pano_fora' not in f: shutil.copy(f, D)
-if N: subprocess.run([sys.executable, f'{aqui}/tratar_noite.py', sys.argv[4], f'{D}/pano_fora{N}.webp'], check=True)
-else: subprocess.run([sys.executable, f'{aqui}/tratar_vista.py', f'{O}/pano_fora.webp', f'{D}/pano_fora.webp'], check=True)
+shutil.copy(f'{aqui}/fundo/pano_fora{N}.webp', D)          # fundo B, céu e bruma, igual em todas as visitas (fundo_arvoredo.py + fundo_bruma.py)
