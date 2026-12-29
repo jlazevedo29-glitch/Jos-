@@ -26,6 +26,29 @@ if os.environ.get('SO_REMATES'): R = []      # visita já entregue: junta só os
 PL = {}
 for g, m, n, q, *pl in getattr(cena, 'REMATES', ()):     # remates finos por cima de folgas entre peças: grupo, material@divisão, normal, quatro cantos em metros e, se preciso, o ponto do mesmo grupo de onde copiar a luz
     q = [Vector(v) for v in q]; n = Vector(n); q = q if (q[1] - q[0]).cross(q[2] - q[0]).dot(n) > 0 else q[::-1]; R.append((g, m, q, n, [(v.y if abs(n.x) > .5 else v.x, v.z) for v in q])); PL[len(R) - 1] = pl[0] if pl else None
+def recuar(me, d=.02):
+    """faces escondidas dentro das paredes que acabam mesmo à superfície: vistas de frente, a ponta aparecia como um tracejado escuro na junta. Recua essa ponta 2 cm para dentro da parede, com a luz e a textura a acompanhar"""
+    V = [f for f in me.polygons if abs(f.normal.z) < .1 and len(f.vertices) == 4 and max(abs(f.normal.x), abs(f.normal.y)) > .999]; D = {}; uvs = [l.data for l in me.uv_layers]; muda = {}
+    for f in V: c = [me.vertices[i].co for i in f.vertices]; e = 0 if abs(f.normal.x) > .5 else 1; D[f.index] = (e, f.normal[e], c[0][e], min(q[1 - e] for q in c), max(q[1 - e] for q in c), min(q.z for q in c), max(q.z for q in c))
+    for f in V:
+        e, _, p, a, b, z0, z1 = D[f.index]
+        if b - a < .05: continue
+        for pt, dentro in ((a, 1), (b, -1)):             # ponta da face e sentido em que ela se estende
+            L = [q for q in D.values() if q[0] == 1 - e and abs(q[2] - pt) < 5e-4 and q[1] * dentro < 0 and q[5] < z0 + .01 and q[6] > z1 - .01]
+            if any(q[3] < p - .001 and q[4] > p - 5e-4 for q in L) and any(q[4] > p + .001 and q[3] < p + 5e-4 for q in L): muda.setdefault(f.index, []).append((1 - e, pt, a, b, dentro))
+    if not muda: return 0
+    novo = {}
+    for i, L in muda.items():
+        f = me.polygons[i]; ax = L[0][0]; a, b = L[0][2:4]; na = a + (d if any(q[4] == 1 for q in L) else 0); nb = b - (d if any(q[4] == -1 for q in L) else 0); c = {v: me.vertices[v].co.copy() for v in f.vertices}; M = np.array([[*c[v], 1] for v in f.vertices])
+        U = [np.linalg.lstsq(M, np.array([u[j].uv[:] for j in f.loop_indices]), rcond=1e-6)[0] for u in uvs]; T = []
+        for v in f.vertices: q = c[v]; q[ax] = na if abs(q[ax] - a) < 1e-4 else nb; T.append(q)
+        for j, q in zip(f.loop_indices, T):
+            for u, m in zip(uvs, U): u[j].uv = np.r_[q[:], 1] @ m
+        novo[i] = T
+    n0 = len(me.vertices); me.vertices.add(4 * len(novo)); k = n0
+    for i, T in novo.items():
+        for j, q in zip(me.polygons[i].loop_indices, T): me.vertices[k].co = q; me.loops[j].vertex_index = k; k += 1
+    me.update(calc_edges=True); return len(novo)
 bpy.ops.wm.open_mainfile(filepath=f'{W}/r/pronta.blend')
 for k in K:
     o = bpy.data.objects['G_' + k]; me = o.data; mats = [m.name for m in me.materials]; lm = me.uv_layers['LM'].data; novas = []; I = np.asarray(Image.open(f'{W}/m_dia/luz_{k}.webp').convert('L')); T = len(I); uvm = {f.index: np.mean([lm[i].uv[:] for i in f.loop_indices], 0) for f in me.polygons if f.area > .0004}
@@ -39,15 +62,15 @@ for k in K:
         f = min(ok, key=lambda f: (f.center - c).length + (0 if mats[f.material_index] == m else 2) + (0 if f.normal.dot(n) > .9 else .6)); novas.append((q, uv, f.material_index, np.mean([lm[i].uv[:] for i in f.loop_indices], 0)))
     for a_, b_ in getattr(cena, 'LUZ_IGUAL', {}).items() if k == 'casca' else ():          # tiras estreitas quase tapadas: luz uniforme, igual à do meio da face vizinha
         l = np.mean([lm[i].uv[:] for i in me.polygons[b_].loop_indices], 0); [lm[i].uv.__setitem__(slice(0, 2), l) for i in me.polygons[a_].loop_indices]; print('luz igual', a_, b_, I[int((1 - l[1]) * T), int(l[0] * T)])
-    if not novas: continue
     bm = bmesh.new(); bm.from_mesh(me); a, b = bm.loops.layers.uv['UVMap'], bm.loops.layers.uv['LM']
     for q, uv, mi, l in novas:
         F = bm.faces.new([bm.verts.new(v) for v in q]); F.material_index = mi
         for lp, t in zip(F.loops, uv): lp[a].uv = t; lp[b].uv = l
     bm.to_mesh(me); bm.free(); print(k, 'repostas', len(novas))
+    if k == 'casca': print('faces recuadas', recuar(me))
 me = bpy.data.objects['G_movel'].data      # telas dos quadros: 2 mm à frente da moldura, senão as duas superfícies misturam-se quando vistas de lado
 for f in me.polygons:
-    if me.materials[f.material_index].name.startswith(('quadro_x', 'quadro_w')) and f.area > 1:
+    if me.materials[f.material_index].name.startswith(('quadro_x', 'quadro_w', 'quadro_a')) and f.area > 1:
         n = f.normal.copy()
         for i in f.vertices: me.vertices[i].co += n * .002
 bpy.ops.wm.save_as_mainfile(filepath=f'{W}/r/pronta2.blend', copy=True)
