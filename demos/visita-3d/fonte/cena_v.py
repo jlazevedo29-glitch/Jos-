@@ -33,9 +33,9 @@ def arquitetura():
     p(1017.6, 1105.6, 250.6, 252.1, z0=2.12, m='specks'); p(1258.2, 1346.2, 273.4, 274.9, z0=2.12, m='specks')
     for _, a, l, *_ in VAOS: p(a, a + l, YI, YP, z0=PADV)
     caixa('teto', 256, 1497, 78, 817, H, H + .12, 'teto')
-    for r in ((499.6, 530.5, 78, 340), (530.5, 880, 78, 480.9), (415, 880, 480.9, 817), (880, 1172, 259, 817), (1172, 1497, 281, 817)): caixa('soalho', *r, -.1, 0, 'soalho')
+    for r in ((499.6, 530.5, 78, 340), (530.5, 880, 78, 340), (415, 880, 340, 817), (880, 1172, 259, 817), (1172, 1497, 281, 817)): caixa('soalho', *r, -.1, 0, 'soalho')
     for r in ((880, 1178.7, 78, 259), (1178.7, 1497, 78, 281)): caixa('flow', *r, -.1, 0, 'specks')
-    for r in ((256, 415, 340, 817), (415, 530.5, 340, 480.9)): caixa('grescoz', *r, -.1, 0, 'flowstone')
+    caixa('grescoz', 256, 415, 340, 817, -.1, 0, 'flowstone')      # faixa direita ao longo da bancada, até 60 cm à frente dos armários (estereotomia da planta do piso 3)
     G[0] = 'fixo'
     # rodapés 70 x 12 mm: (vira a, coordenada da face, início, fim)
     for v, c, a, b in (('e',530.5,149.4,170.1),('e',530.5,276.4,360.6),('s',149.4,530.5,721),('w',873.9,149.4,258.1),('w',873.9,358.1,799),('n',781,553.8,675.3),('w',553.8,781,799),('e',675.3,781,799),('e',354.8,772.1,799),
@@ -99,7 +99,7 @@ def sanitarias():
 # pontos centrados com os objetos, a pedido do cliente
 FOCOS = ((917, 502, 20, H), (1018, 502, 20, H), (1118, 502, 20, H), (1234, 347, 20, H), (1338, 347, 20, H),
          (408, 500, 18, H), (408, 600, 18, H), (408, 700, 18, H), (1053, 171, 18, H), (1130, 171, 18, H), (1218, 182, 18, H), (1302, 182, 18, H))
-MESA = (676, 376); SOFA = (448, 642); MC = (619, 642); ARCO = ((468, 512), (619, 642)); OLIVEIRA = (704, 750); MOVEL = 625; QUADRO = 627
+MESA = (676, 376); SOFA = (565.5, 652); ARCO = ((546, 520), (670, 652)); OLIVEIRA = (519, 745); MOVEL = 625; QUADRO = 627
 DISCOS = [(530.5, 318, 'e', 1.75), (873.9, 410, 'w', 1.75), (614.5, 781, 'n', 1.62), (977, 384.8, 'n', 1.75)]
 CAMAS = (('w', 1458.1, 600.6), ('e', 886.1, 647)); ESPELHO = 496
 PLP_EXT = ((614.5, YN, 's'), (936.7, YN, 's'), (1228, YN, 's')); PAVIM = None
@@ -119,10 +119,10 @@ APARELHOS = [
 CAB = [(tp, *loc(*c, u + (k - .5) * 7.1, 3.6), .78, c[0], tt, tx) for c in CAMAS for u in (-93, 95) for k, tp, tt, tx in ((0, 'i2', _I, 'Comutador duplo: focos e aplique de cabeceira.'), (1, 't', _T, 'Tomada Schuko à cabeceira.'))]
 def _u(): U.__dict__.update({k: globals()[k] for k in 'FOCOS DISCOS MESA CAMAS ESPELHOS TOALHEIROS PLP_EXT UIS UI_Z APARELHOS CAB'.split()})      # as funções da U passam a ler os pontos desta fração
 def eletrico():
-    _u(); U.PAPEL = MC; L = [q for q in U.eletrico() if q[4] != 'Candeeiro de chão']; b = ARCO[0]
+    _u(); U.PAPEL = ARCO[0]; L = [q for q in U.eletrico() if q[4] != 'Candeeiro de chão']; b = ARCO[0]
     for q in L:
         if q[4] == 'Foco de teto' and q[0] < 5: q[5] = 'Foco encastrado no teto falso. Proposta: ponto de luz a acrescentar ao projeto de eletricidade.'
-    for x, z, y, r in ((MC[0] - 12, 1.95, MC[1] - 8, .3), (b[0], .8, b[1], .22)): L.append([x / 100, z, y / 100, r, 'Candeeiro de pé', 'Candeeiro de pé em arco com base em mármore branco. Proposta de decoração, ligado a tomada.'])
+    for x, z, y, r in ((ARCO[1][0], 1.95, ARCO[1][1], .3), (b[0], .8, b[1], .22)): L.append([x / 100, z, y / 100, r, 'Candeeiro de pé', 'Candeeiro de pé em arco com base em mármore branco. Proposta de decoração, ligado a tomada.'])
     return L
 def eletricidade(): _u(); U.eletricidade()
 
@@ -137,13 +137,8 @@ def mobiliario():
     L = pecas(J.mobiliario); N = lambda *n: [o for o in L if base(o) in n]; G[0] = 'movel'
     cl = [o for o in L if meio(o)[0] > 500 and meio(o)[1] > 490 and base(o) not in ('cortina', 'calha', 'painel', 'painelt', 'ap', 'apa', 'apf', 'apt', 'apo')]
     for (v, x, y), t, m in zip(CAMAS, ({'terracota': 'salva', 'manta': 'areia'}, {'terracota': 'ocre', 'manta': 'salva'}), ((P.mesa_pedra, P.mesa_pedra), (P.mesa_latao, P.mesa_toro))): Y.cama(cl, v, x, y, t, m)
-    # zona de estar: sofá de costas para a cozinha, de frente para a televisão, com o candeeiro em arco por cima da mesa de centro
-    sofa(*SOFA); caixa('tapete', 500, 800, 540, 760, 0, .024, 'tapete', .011, 4); J.arco(*((p[0] / 100, -p[1] / 100) for p in ARCO))
-    x, y = MC; caixa('mc', x - 36, x + 36, y - 90, y + 90, .30, .345, 'madeira', .010, 3)                          # mesa de centro comprida, paralela ao sofá
-    for s in (-1, 1): caixa('mcp', x - 27, x + 27, y + s * 58 - 6, y + s * 58 + 6, .02, .30, 'madeira', .010, 3)
-    torno('tabuleiro', x, y - 44, [(.001, .353), (.185, .353), (.188, .378), (.198, .378), (.198, .347), (.19, .345), (.001, .345)], 'nogueira', 64)
-    torno('vasinho', x - 5, y - 49, [(.001, .354), (.045, .354), (.058, .39), (.052, .44), (.030, .48), (.033, .495), (.028, .495), (.001, .47)], 'papel', 40); ramos((x - 5) / 100, -(y - 49) / 100, .48, 9, .22, .13, 'areia', .006); torno('jarro', x + 7, y - 38, [(.001, .354), (.04, .354), (.045, .37), (.043, .42), (.036, .432), (.001, .434)], 'salva', 40)
-    caixa('liv', x - 14, x + 9, y + 12, y + 43, .3455, .367, 'livro2', .002, 1); caixa('liv', x - 12, x + 8, y + 14, y + 41, .367, .385, 'papel', .002, 1); torno('taca', x + 4, y + 66, [(.001, .346), (.04, .346), (.085, .375), (.092, .40), (.087, .40), (.075, .377), (.001, .355)], 'estremoz', 48)
+    # zona de estar: sofá no alinhamento do troço opaco da fachada, de frente para a televisão, com o candeeiro em arco por cima
+    sofa(*SOFA); caixa('tapete', 604, 826, 536, 768, 0, .024, 'tapete', .011, 4); J.arco(*((p[0] / 100, -p[1] / 100) for p in ARCO))
     A.oliveira(*OLIVEIRA)
     # móvel suspenso e televisão, na parede das três tomadas
     a0 = MOVEL - 82.5; o = caixa('mbaixo', 836, 873.7, a0, a0 + 165, .20, .50, 'madeira', .002, 1); o['veio'] = 1
@@ -269,6 +264,6 @@ def noturno(nova):
         for u in (-93, 93): nova('SPOT', 15, R(v, x, y, 23.5, 1.33, u), (1, .85, .68), spot_size=math.radians(150), spot_blend=.35, shadow_soft_size=.03)
     for x, y, v in ESPELHOS: nova('POINT', 7, R(v, x, y, 9, 2.06), (1, .85, .68), shadow_soft_size=.05)
 def interior(x, y):                                                   # divisão de um ponto (cm), para sondas e luz de dia
-    if x < 880: return 'cozinha' if y > 340 and x < (530 if y < 481 else 415) else 'entrada' if y < 345 else 'sala'
+    if x < 880: return 'cozinha' if y > 340 and x < 415 else 'entrada' if y < 345 else 'sala'
     if x < 1172: return 'quarto' if y > 391 else 'corredor' if y > 258 else 'is1'
     return 'suite' if y > 281 else 'is2' if x > 1178 else 'is1'
