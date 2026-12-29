@@ -53,13 +53,12 @@ def arquitetura():
     for v, c, a, b in (('e',116.9,119.8,447.9),('s',119.8,118.1,226.9),('e',225.7,102.1,119.8),('w',405.7,102.1,128.6),('n',447.9,118.1,187),('n',447.9,285,384.8),
                        ('e',479.3,462.6,536),('s',371.8,576.3,614.2),('w',615.4,371.8,413.8),('n',507.8,569.1,615.4),('w',570.3,507.8,536),
                        ('s',371.8,631,698.7),('e',629.8,371.8,413.8),('n',507.8,631,796.3),('e',697.5,102.1,371.8),('s',119.8,874.9,973.9),('w',975.1,119.8,448.9),('w',876.1,102.1,119.8),
-                       ('s',608.5,180.6,384.8),('s',549.3,573.3,736.3),('e',180.6,712.1,822.2),('s',822.2,43.1,181.8),('e',41.9,822.2,928.8),('n',928.8,43.1,182.9),('e',181.7,928.8,956.5),('w',470.6,928.8,956.5),('n',928.8,469.4,628.1),('e',626.9,928.8,956.5),('w',914.5,930,956.5)):
+                       ('s',608.5,180.6,384.8),('s',549.3,573.3,736.3),('e',180.6,712.1,822.2),('e',181.7,928.8,956.5),('w',470.6,928.8,956.5),('n',928.8,469.4,628.1),('e',626.9,928.8,956.5),('w',914.5,930,956.5)):
         t = 1.2; caixa('rodape', *{'e': (c, c + t, a, b), 'w': (c - t, c, a, b), 's': (a, b, c, c + t), 'n': (a, b, c - t, c)}[v], 0, .07, 'lacado', .002, 1)
     for e, x, y, l, es, d, s in PORTAS: com(T(x, y) if e == 'x' else Matrix.Translation(((x + es) / 100, -y / 100, 0)) @ Matrix.Rotation(-math.pi / 2, 4, 'Z'), porta, l, es, d, s)
     correr()
     for f, a, l, k, xm in VAOS: com(eixo_vao(f, a, l), janela, l, k, xm)
     com(_vira('e', 180.6, 706.1, 0), Y.entrada)                     # porta de entrada: dobradiça a norte, puxador a sul
-    com(_vira('n', 111, 928.8, 0), lambda: [caixa('qe', -21, 21, 0, 1.4, 1.30, 1.90, 'lacado', .002, 1), cil('qep', 0, 0, 0, .006, .008, 'inox', seg=20).data.transform(Matrix.Translation((.17, -.014, 1.60)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))])      # quadro elétrico, no recanto da sala
 
 # ---------------------------------------------------------------- cozinha e roupeiros
 TT = 2.392; XC = (60, 140.7, 200.7, 260.7, 320.7, 380.6)
@@ -91,6 +90,7 @@ def colunas():
     frentes(120, W, L, .1, .88, [], g); frentes(120, W, L, 1.36, TT, [], g); forno(120, W, .885, 1.355, L); puxador(126, L, .80, 0, 1); puxador(126, L, 1.44, 0, 1)
 def cozinha(): com(_vira('w', 976.3, 549.3, 0), bancada); com(_vira('s', 736.3, 549.3, 0), colunas)
 def roupeiros():
+    com(_vira('e', 41.9, 928.8, 0), roupeiro, 106.6, 138.7, [53.3], (48.3, 58.3), 2.392)                  # sala: o recanto do quadro elétrico fecha com duas portas lacadas à face da parede da televisão, a pedido do cliente
     com(_vira('w', 465.8, 128.7, 0), roupeiro, 239.9, 60, [60, 120, 180], (54, 66, 174, 186), 2.392)      # suite
     com(_vira('n', 465.8, 505.5, 0), roupeiro, 79.4, 46, [39.7], (34.7, 44.7), 2.392)                     # suite, junto à porta
     com(_vira('s', 384.8, 549.7, 0), roupeiro, 88.3, 56.3, [44.15], (39.15, 49.15), 2.392)                # entrada
@@ -113,7 +113,7 @@ def sanitarias():
 # ---------------------------------------------------------------- eletricidade (proposta) e AVAC (projeto: MCL-161, fração 2.15)
 FOCOS = ((235, 660, 20, H), (330, 660, 20, H), (547, 440, 20, H), (350, 190, 20, H), (350, 310, 20, H), (425, 412, 18, H), (663, 440, 18, H), (846, 405, 20, H), (930, 405, 20, H), (846, 660, 18, H), (846, 760, 18, H), (846, 860, 18, H),
          (227, 520, 18, H), (326, 528, 18, H), (567, 150, 18, H), (567, 285, 18, H))
-MESA = (742, 788); SOFA = (590, 768); MC = (396, 768); MOVEL = 768; QUADRO = 655; PE = (64, 846); POLTRONA = (127, 883, -72); PAPEL = (0, 0); APT = (25, -100, -232)
+MESA = (742, 788); SOFA = (590, 768); MC = (396, 768); MOVEL = 768; QUADRO = 655; PAPEL = (0, 0); APT = (25, -100, -232)
 DISCOS = [(334, 608.5, 's', 1.75), (548.75, 928.8, 'n', 1.62)]
 CAMAS = (('e', 116.9, 269.5), ('w', 975.1, 269.5))
 PLP_EXT = ((560, N0, 'n'), (548.75, S0, 's')); PAVIM = None
@@ -121,7 +121,7 @@ UIS = (('s', 172, 119.8, 'UI 2.15.2'), ('s', 925, 119.8, 'UI 2.15.1'), ('n', 548
 _V = 'Comutador: luzes do terraço.'; _A = 'Comutador duplo: apliques e candeeiro da mesa.'
 APARELHOS = [
     ('i1', 281, 608.5, 1.10, 's', _I, 'Interruptor: focos da entrada.'), ('i2', 288.1, 608.5, 1.10, 's', _I, _A), *par(284.5, 608.5, .30, 's', 1, _tom, 'x'), *par(180.6, MOVEL, .62, 'e', 3, 'Conjunto de três tomadas Schuko, para a televisão.', 'y'),
-    ('i2', 582, 549.3, 1.10, 's', _I, _A), *par(582, 549.3, .30, 's', 1, _tom, 'x'), ('i1', 482, 928.8, 1.10, 'n', _I, _V), ('e', 489.1, 928.8, 1.10, 'n', _E, 'Comando local dos estores da sala.'), *par(609, 928.8, .30, 'n', 1, _tom, 'x'), *par(41.9, 846, .30, 'e', 1, 'Tomada Schuko do candeeiro de pé.', 'y'),
+    ('i2', 582, 549.3, 1.10, 's', _I, _A), *par(582, 549.3, .30, 's', 1, _tom, 'x'), ('i1', 482, 928.8, 1.10, 'n', _I, _V), ('e', 489.1, 928.8, 1.10, 'n', _E, 'Comando local dos estores da sala.'), *par(609, 928.8, .30, 'n', 1, _tom, 'x'),
     ('i1', 975.1, 622, 1.10, 'w', _I, 'Comutador: luz da bancada.'), *par(975.1, 722, 1.10, 'w', 2, 'Conjunto de duas tomadas Schuko na bancada, IP21.', 'y'),
     ('i1', 615.4, 397, 1.10, 'w', _I, 'Comutador: foco do hall dos quartos.'), ('i2', 590, 371.8, 1.10, 's', _I, 'Comutador de lustre: espelho e focos da instalação sanitária.'),
     ('i1', 376, 447.9, 1.10, 'n', _I, 'Comutador: apliques de cabeceira.'), ('i1', 376, 447.9, 1.171, 'n', _I, 'Interruptor: focos da suite.'), ('e', 376, 447.9, 1.242, 'n', _E, 'Comando local do estore da suite.'), ('i2', 177, 447.9, 1.10, 'n', _I, 'Comutador de lustre: espelho e focos da instalação sanitária.'), *par(177, 447.9, .30, 'n', 1, _tom, 'x'),
@@ -134,7 +134,7 @@ def eletrico():
     for q in L:
         for a in ('Posição do projeto de eletricidade, centrada com o objeto.', 'Posição do projeto de eletricidade;', 'Alimentação prevista no projeto de eletricidade;'): q[5] = q[5].replace(a, nota if a[-1] == '.' else nota[:-1] + ';')
         q[5] = q[5].replace('da varanda', 'do terraço'); q[4] = q[4].replace('da varanda', 'do terraço')
-    L.append([PE[0] / 100, 1.42, PE[1] / 100, .24, 'Candeeiro de pé', 'Candeeiro de pé em latão, com abajur em linho. Proposta de decoração, ligado a tomada.']); return L
+    return L
 def eletricidade(): _u(); U.eletricidade()
 
 # ---------------------------------------------------------------- mobiliário
@@ -163,13 +163,11 @@ def mobiliario():
     # zona de estar: sofá de três lugares no troço opaco da fachada, de frente para a televisão; mesa de centro alinhada com os dois
     s = novas(V.sofa, 0, 0); poe(T(*SOFA) @ Matrix.Rotation(math.pi, 4, 'Z'), s); troca(s, {'sofa': 'sofa_ag', 'salva': 'ardosia', 'areia': 'camel'})
     caixa('tapete', 292, 540, SOFA[1] - 122, SOFA[1] + 122, 0, .024, 'tapete_v', .011, 4); troca(novas(V.mesa_japandi, *MC, 28, 56), {'salva': 'ardosia'})
-    # móvel suspenso e televisão, na parede entre a entrada e o recanto
+    # móvel suspenso e televisão, na parede entre a entrada e o armário
     a0, a1 = MOVEL - 53, MOVEL + 53; w = 180.6; o = caixa('mbaixo', w + .2, w + 35.9, a0, a1, .20, .50, 'madeira', .002, 1); o['veio'] = 1
     for i in range(2): o = caixa('mbaixof', w + 35.9, w + 37.9, a0 + 53 * i + .15, a0 + 53 * i + 52.85, .202, .498, 'madeira', .0015, 1); o['veio'] = 1; o['desl'] = i * .8
     caixa('tv', w + .3, w + 4.3, MOVEL - 30, MOVEL + 30, .85, 1.25, 'preto'); caixa('tv', w + 4.1, w + 6.5, MOVEL - 52, MOVEL + 52, .74, 1.33, 'preto', .002, 1); caixa('tve', w + 6.4, w + 6.7, MOVEL - 51.4, MOVEL + 51.4, .748, 1.322, 'ecra')
     caixa('liv', w + 8, w + 28, a0 + 8, a0 + 36, .501, .52, 'livro2', .002, 1); caixa('liv', w + 9, w + 26, a0 + 10, a0 + 34, .52, .536, 'papel', .002, 1); torno('taca', w + 18, a0 + 22, [(.001, .537), (.03, .537), (.058, .566), (.062, .588), (.058, .588), (.05, .57), (.001, .545)], 'ardosia', 40)
-    # recanto de leitura: poltrona concha e candeeiro de pé
-    V.concha_ch(*POLTRONA); P.candeeiro_pe(*PE)
     poe(T(*MESA) @ Matrix.Rotation(math.pi / 2, 4, 'Z'), novas(mesa6))
     # quadro alto pousado no chão, entre a porta dos quartos e a cozinha; no quarto, quadro suspenso em frente à cama
     troca(novas(pousado, _vira('s', QUADRO, 550.5, 0)), {'quadro2': 'quadro_ag1'}); com(_vira('e', 697.5, CAMAS[1][2], 0), U.quadro, 'quadro_ag2')
@@ -178,7 +176,7 @@ def mobiliario():
     for o in copia(c): q = meio(o)[0]; poe(K @ (T(APT[0], -76.5) if q < 170 else T(APT[1], -76.5) if q > 370 else T(APT[2], -76.5)), [o])
     tira(L); G[0] = 'movel'
     # véus de teto a chão; na sala, com cortinado em linho nas pontas
-    for M, F, C in ((_vira('n', 470.6, 928.8, 0), ((22, 112), (196, 266)), ((-8, 20), (268, 294))), (_vira('n', 914.5, 928.8, 0), ((24, 112), (196, 268)), ((1, 22), (270, 296))), (_vira('s', 225.7, 119.8, 0), ((1, 98), (160, 179)), ()), (_vira('s', 697.5, 119.8, 0), ((2, 19), (82, 177.5)), ())):
+    for M, F, C in ((_vira('n', 470.6, 928.8, 0), ((22, 112), (194, 258)), ((-8, 20), (260, 284))), (_vira('n', 914.5, 928.8, 0), ((24, 112), (196, 268)), ((1, 22), (270, 296))), (_vira('s', 225.7, 119.8, 0), ((1, 98), (160, 179)), ()), (_vira('s', 697.5, 119.8, 0), ((2, 19), (82, 177.5)), ())):
         for p, q in C: troca(novas(com, M, Y.veus, p, q, 8), {'veu': 'cortina'})
         for p, q in F: com(M, Y.veus, p, q, 8)
         com(M, lambda: caixa('calha', min(p for p, _ in (*F, *C)) - .9, max(q for _, q in (*F, *C)) + .9, 5.5, 10.5, 2.385, 2.40, 'branco'))
@@ -231,7 +229,7 @@ def reforcos(): return [(eixo_vao(f, a, l) @ Matrix.Translation((l / 200, .50, 1
 IS_LUZ = ((235, 520), (567, 270))
 SONDAS = {'sala': (4.6, -7.0, 1.35), 'cozinha': (8.6, -7.1, 1.35), 'hall': (5.45, -4.4, 1.35), 'suite': (3.6, -3.9, 1.35), 'quarto': (7.4, -4.1, 1.35), 'is1': (2.35, -5.1, 1.35), 'is2': (5.6, -2.7, 1.35)}
 NAV = (0.2, -9.8, 9.9, 9.2); INI = (3.0, -6.6); FORA = (5.5, -7.6, 1.5)
-CHEGADAS = {'Sala': (4.6, -6.3), 'Cozinha': (8.7, -7.2), 'Entrada': (3.0, -6.6), 'Hall': (5.45, -4.4), 'Suite': (3.6, -3.9), 'Quarto': (7.4, -4.1), 'IS suite': (2.3, -5.2), 'IS': (5.6, -2.6), 'Recanto': (1.9, -8.6)}
+CHEGADAS = {'Sala': (4.6, -6.3), 'Cozinha': (8.7, -7.2), 'Entrada': (3.0, -6.6), 'Hall': (5.45, -4.4), 'Suite': (3.6, -3.9), 'Quarto': (7.4, -4.1), 'IS suite': (2.3, -5.2), 'IS': (5.6, -2.6)}
 def tapar():
     """envolvente opaca só para o cálculo: caixa exterior menos os vãos, e o miolo dos caixilhos"""
     bm = bmesh.new()
@@ -258,7 +256,7 @@ def noturno(nova):
         nova('POINT', .28, R(v, x, y, 5, z), (1, .80, .58), shadow_soft_size=.012); q = nova('AREA', 6, R(v, x, y, 5.6, z), shape='DISK', size=.33); q.matrix_world = _vira(v, x, y, z) @ T(0, 5.6) @ Matrix.Rotation(math.radians(-90), 4, 'X'); q.visible_camera = False
     for x, y, v in PLP_EXT:
         for s, e in ((1, 8), (-1, 22)): q = nova('SPOT', e, R(v, x, y, 4, 2.0 + s * .085), spot_size=math.radians(115), spot_blend=.8, shadow_soft_size=.03); q.rotation_euler = (math.pi * (s > 0), 0, 0)
-    nova('POINT', 58, (MESA[0] / 100, -MESA[1] / 100, 1.72), (1, .85, .68), shadow_soft_size=.15); nova('POINT', 26, (PE[0] / 100, -PE[1] / 100, 1.44), (1, .85, .68), shadow_soft_size=.05)
+    nova('POINT', 58, (MESA[0] / 100, -MESA[1] / 100, 1.72), (1, .85, .68), shadow_soft_size=.15);
     for v, x, y in CAMAS:
         for u in (-93, 93): nova('SPOT', 15, R(v, x, y, 23.5, 1.33, u), (1, .85, .68), spot_size=math.radians(150), spot_blend=.35, shadow_soft_size=.03)
     for x, y, v in ESPELHOS: nova('POINT', 7, R(v, x, y, 9, 2.06), (1, .85, .68), shadow_soft_size=.05)
