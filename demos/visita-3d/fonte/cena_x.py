@@ -49,7 +49,9 @@ def arquitetura():
     com(eixo_vao('n', *VC[:2]), U.janela_fixa, VC[1], VC[2]); espelha(lambda: com(_vira('n', 479.7, 861, 0), Y.entrada))
 
 # ---------------------------------------------------------------- cozinha e roupeiros
-def cozinha(): espelha(U.cozinha)
+def cozinha():
+    """cozinha da U em espelho, com despenseiro no lugar do micro-ondas: este T1 não o tem"""
+    U.MICRO = False; espelha(U.cozinha); U.MICRO = True
 def roupeiros():
     com(_vira('n', 2008.4, 803.6, 0), roupeiro, 204.9, 58.2, [51.2, 102.45, 153.7], (46.2, 56.2, 148.7, 158.7), 2.392)      # entrada: quadro elétrico e máquina de lavar roupa
     caixa('roup', 2008.4, 2011.2, 745.4, 803.6, 0, 2.392, 'greige')

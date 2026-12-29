@@ -84,12 +84,15 @@ def coz_norte():
     for r in ((a, b, c, c + .4), (a, b, d - .4, d), (a, a + .4, c, d), (b - .4, b, c, d)): caixa('cuba', *r, .70, .886, 'inox')
     caixa('cuba', a, b, c, d, .696, .702, 'inox'); torno('ralo', 122, 29, [(.001, .7035), (.035, .7035), (.042, .7025)], 'cromado', 32)
     x, y = 1.22, -.05; cil('tor', 122, 5, .888, .90, .026, 'cromado', bisel=.003); tubo('tor', [(x, y, .89), (x, y, 1.12), (x, y, 1.27), (x, y - .05, 1.315), (x, y - .13, 1.315), (x, y - .185, 1.27), (x, y - .19, 1.17)], .0115, 'cromado', res=16); tubo('tor', [(x + .02, y, .955), (x + .075, y, .985)], .007, 'cromado', suave=False)
+MICRO = True                                                         # T2 e T3: coluna com micro-ondas; nos T1 é despenseiro (mapa de quantidades: forno compacto com micro-ondas)
 def coz_altos():
     """frente alta, de costas para as escadas; local: x de nascente para poente: despenseiro, micro-ondas, frigorífico encastrado e bomba de calor"""
     G[0] = 'fixo'; g = 'greige'; L = 58
     caixa('rodacoz', .1, 209.9, 0, 50, 0, .1, g); caixa('corpo', .1, 209.9, 0, 55.5, .1, TT, g)
-    frentes(.1, 90, L, .1, .88, [30], g); frentes(.1, 30, L, .88, TT, [], g); forno(30, 90, .885, 1.355, L); frentes(30, 90, L, 1.36, TT, [], g)
-    for x, z in ((24, .80), (24, .97), (36, .80), (36, 1.44)): puxador(x, L, z, 0, 1)
+    frentes(.1, 90, L, .1, .88, [30], g)
+    if MICRO: frentes(.1, 30, L, .88, TT, [], g); forno(30, 90, .885, 1.355, L); frentes(30, 90, L, 1.36, TT, [], g)
+    else: frentes(.1, 90, L, .88, 2.02, [30], g); frentes(.1, 90, L, 2.02, TT, [30], g)
+    for x, z in ((24, .80), (24, .97), (36, .80), (36, 1.44 if MICRO else .97)): puxador(x, L, z, 0, 1)
     for a, b, x in ((90, 150, 96), (150, 209.9, 156)):
         frentes(a, b, L, .1, .88, [], g); frentes(a, b, L, .88, 2.02, [], g); frentes(a, b, L, 2.02, TT, [], g)
         for z in (.80, .97): puxador(x, L, z, 0, 1)

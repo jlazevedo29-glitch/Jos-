@@ -42,6 +42,8 @@ t("ve = [dv === 'Inst. sanitária' || dv === 'Corredor', dv === 'IS da suite' ||
 t("[[10.53, 7.980, Math.PI], [13.02, 7.980, Math.PI]]", "[[17.33, 7.980, Math.PI]]")
 t("{ c = k; o.userData.i = 2; } else o.userData.i = k.x < 11.8 ? 0 : 1; }", "{ c = k; o.userData.i = 1; } else o.userData.i = 0; }")
 t("new THREE.Vector3(Math.cos(f), Math.sin(f), 0)", "new THREE.Vector3(-Math.cos(f), Math.sin(f), 0)")
-assert 'fração U' not in s and 'is2' not in s.replace("|| s === 'is2'", ''), 'sobras da U'
+t("if ((z > 1.75 || z > 1.62 && y < .88) && ['preto', 'inox'].includes(n)) return z > 3.3 ? ['Micro-ondas', 'Equipamento encastrado na coluna, à cor preta.'] :", "if ((z > 1.75 || z > 1.62 && y < .88) && ['preto', 'inox'].includes(n)) return")      # T1: sem micro-ondas
+t(": false ? ['Micro-ondas', 'Equipamento encastrado na coluna, à cor preta.']", "")
+assert 'fração U' not in s and 'is2' not in s.replace("|| s === 'is2'", '') and 'Micro-ondas' not in s, 'sobras da U'
 D = f'{R}/visita-3d-x'; open(f'{D}/index.html', 'w').write(s); shutil.copy(f'{R}/../site/assets/plantas/X.svg', f'{D}/planta-X.svg')
 for q in ('sala', 'quarto', 'is'): shutil.copy(f'{R}/visita-3d-u/imagem_{q}.webp', D)
