@@ -335,3 +335,4 @@ def interior(x, y):                                                   # divisão
     if x < 880: return 'cozinha' if y > 340 and x < 415 else 'entrada' if y < 345 else 'sala'
     if x < 1172: return 'quarto' if y > 391 else 'corredor' if y > 258 else 'is1'
     return 'suite' if y > 281 else 'is2' if x > 1178 else 'is1'
+LUZ_IGUAL = {2: 5, 1: 4}      # repor_faces.py: paredes junto ao aro da porta de entrada

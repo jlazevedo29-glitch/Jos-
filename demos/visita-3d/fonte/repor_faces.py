@@ -1,0 +1,47 @@
+"""Repõe faces apagadas por engano em 'cozer.py preparar' (só visíveis por frestas): procura-as com muitos mais pontos de vista e junta-as ao modelo com a luz da superfície igual mais próxima.
+Os mapas de luz não mudam, por isso não é preciso voltar a calcular. Uso: repor_faces.py <trabalho> <circulacao.json>   (grava r/bruto.glb e r/pronta2.blend)"""
+import sys, os, json, math, random, numpy as np, bpy, bmesh; from PIL import Image; from mathutils import Vector; from mathutils.bvhtree import BVHTree
+W, J = sys.argv[1:3]; nav = json.load(open(J)); p = nav['passo']; r = random.Random(7); livres = [(nav['x0'] + (i + .5) * p, nav['y0'] + (j + .5) * p) for j, l in enumerate(nav['linhas']) for i, v in enumerate(l) if v == '1']
+bpy.ops.wm.open_mainfile(filepath=f'{W}/r/pronta.blend'); K = ('casca', 'fixo'); chave = lambda c, n: (*(round(v * 500) for v in c), *(round(v * 5) for v in n)); vivas = set()
+for k in K:
+    for f in bpy.data.objects['G_' + k].data.polygons:
+        for d in np.ndindex(3, 3, 3): vivas.add(tuple(a + b - 1 for a, b in zip(chave(f.center, f.normal)[:3], d)) + chave(f.center, f.normal)[3:])
+import importlib; cena = importlib.import_module(os.environ['CENA'])
+bpy.ops.wm.open_mainfile(filepath=f'{W}/r/cena.blend'); vs, fs, mortas = [], [], []
+for o in bpy.data.objects:
+    if o.type != 'MESH' or o.get('grupo') not in ('casca', 'fixo', 'movel') or o['mat'] in ('folha', 'vidro', 'veu'): continue
+    b = len(vs); vs += [v.co.copy() for v in o.data.vertices]; fs += [[b + i for i in f.vertices] for f in o.data.polygons]
+    if o['grupo'] in K:
+        c = sum((Vector(q) for q in o.bound_box), Vector()) / 8; uv = o.data.uv_layers.get('UVMap')
+        mortas += [(o['grupo'], f"{o['mat']}@{cena.interior(c.x * 100, -c.y * 100)}", [o.data.vertices[i].co.copy() for i in f.vertices], f.normal.copy(), [uv.data[i].uv[:] for i in f.loop_indices], o.name) for f in o.data.polygons if f.area > .0015 and len(f.vertices) == 4 and chave(f.center, f.normal) not in vivas]
+bvh = BVHTree.FromPolygons(vs, fs); print('apagadas', len(mortas)); R = []
+for g, m, q, n, uv, nome in mortas:
+    A, B, C, D = q; k = 0
+    if g == 'casca' or nome.startswith(('corpo', 'rodacoz')): R.append((g, m, q, n, uv)); continue          # paredes e corpos dos armários: todas, sem depender da amostragem
+    for _ in range(900):
+        u, w = r.random(), r.random(); P = (A * (1 - u) + B * u) * (1 - w) + (D * (1 - u) + C * u) * w; x, y = r.choice(livres); v = Vector((x, y, 1.58)) - P; L = v.length; v /= L
+        if v.dot(n) > .004 and bvh.ray_cast(P + n * .0012 + v * .0008, v, L)[0] is None: k += 1
+    if k: R.append((g, m, q, n, uv))
+bpy.ops.wm.open_mainfile(filepath=f'{W}/r/pronta.blend')
+for k in K:
+    o = bpy.data.objects['G_' + k]; me = o.data; mats = [m.name for m in me.materials]; lm = me.uv_layers['LM'].data; novas = []; I = np.asarray(Image.open(f'{W}/m_dia/luz_{k}.webp').convert('L')); T = len(I); uvm = {f.index: np.mean([lm[i].uv[:] for i in f.loop_indices], 0) for f in me.polygons if f.area > .0004}
+    claro = {i for i, u in uvm.items() if I[min(T - 1, int((1 - u[1]) * T)), min(T - 1, int(u[0] * T))] > 70}      # só copia luz de superfícies à vista
+    for g, m, q, n, uv in R:
+        if g != k: continue
+        c = sum(q, Vector()) / 4; ok = [f for f in me.polygons if mats[f.material_index].split('@')[0] == m.split('@')[0] and f.area > .02 and f.index in claro] or [f for f in me.polygons if mats[f.material_index].split('@')[0] == m.split('@')[0]]
+        f = min(ok, key=lambda f: (f.center - c).length + (0 if mats[f.material_index] == m else 2) + (0 if f.normal.dot(n) > .9 else .6)); novas.append((q, uv, f.material_index, np.mean([lm[i].uv[:] for i in f.loop_indices], 0)))
+    for a_, b_ in getattr(cena, 'LUZ_IGUAL', {}).items() if k == 'casca' else ():          # tiras estreitas quase tapadas: luz uniforme, igual à do meio da face vizinha
+        l = np.mean([lm[i].uv[:] for i in me.polygons[b_].loop_indices], 0); [lm[i].uv.__setitem__(slice(0, 2), l) for i in me.polygons[a_].loop_indices]; print('luz igual', a_, b_, I[int((1 - l[1]) * T), int(l[0] * T)])
+    if not novas: continue
+    bm = bmesh.new(); bm.from_mesh(me); a, b = bm.loops.layers.uv['UVMap'], bm.loops.layers.uv['LM']
+    for q, uv, mi, l in novas:
+        F = bm.faces.new([bm.verts.new(v) for v in q]); F.material_index = mi
+        for lp, t in zip(F.loops, uv): lp[a].uv = t; lp[b].uv = l
+    bm.to_mesh(me); bm.free(); print(k, 'repostas', len(novas))
+bpy.ops.wm.save_as_mainfile(filepath=f'{W}/r/pronta2.blend', copy=True)
+for m in bpy.data.materials:
+    if ('@' in m.name or m.name == 'espelho') and m.node_tree: m.node_tree.nodes.clear()
+bpy.ops.object.select_all(action='DESELECT')
+for o in bpy.data.objects:
+    if o.name.startswith(('G_', 'espelho')): o.select_set(True); o.data.uv_layers.active = o.data.uv_layers[0]
+bpy.ops.export_scene.gltf(filepath=f'{W}/r/bruto.glb', use_selection=True, export_image_format='NONE', export_yup=True, export_apply=False, export_animations=False, export_tangents=False); sys.stdout.flush(); os._exit(0)
