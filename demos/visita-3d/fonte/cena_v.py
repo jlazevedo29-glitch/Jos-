@@ -10,7 +10,7 @@ from cena_a import loc, pousado
 from cena_u import forno
 from mathutils import Vector, Matrix
 # paleta própria desta fração: bouclé cru, verde-sálvia e ocre
-DEF['ocre'] = ((.60, .40, .19), *DEF['manta'][1:]); DEF['salva'] = ((.40, .43, .34), *DEF['manta'][1:]); DEF['tapete_v'] = ((.93, .855, .74), 'boucle', (.42, .42), 1, 0, 'boucle_n'); DEF['quadro_v1'] = (None, 'quadro_v1', 'uv', .85, 0, None); DEF['quadro_v2'] = (None, 'quadro_v2', 'uv', .85, 0, None)
+DEF['ocre'] = ((.60, .40, .19), *DEF['manta'][1:]); DEF['salva'] = ((.40, .43, .34), *DEF['manta'][1:]); DEF['pele_ch'] = ((.020, .019, .018), None, 1, .42, 0, None); DEF['tapete_v'] = ((.93, .855, .74), 'boucle', (.42, .42), 1, 0, 'boucle_n'); DEF['quadro_v1'] = (None, 'quadro_v1', 'uv', .85, 0, None); DEF['quadro_v2'] = (None, 'quadro_v2', 'uv', .85, 0, None)
 
 # ---------------------------------------------------------------- paredes
 YP, YN, YI = 806.4, 818.7, 797.1                                       # painel de betão da fachada sul (faces interior e exterior) e forra
@@ -99,7 +99,7 @@ def sanitarias():
 # pontos centrados com os objetos, a pedido do cliente
 FOCOS = ((917, 502, 20, H), (1018, 502, 20, H), (1118, 502, 20, H), (1234, 347, 20, H), (1338, 347, 20, H),
          (408, 500, 18, H), (408, 600, 18, H), (408, 700, 18, H), (1053, 171, 18, H), (1130, 171, 18, H), (1218, 182, 18, H), (1302, 182, 18, H))
-MESA = (676, 332); SOFA = (538, 652); MC = (706, 652); POLTRONA = (806, 494, 147); MOVEL = 625; QUADRO = 627
+MESA = (674, 322); SOFA = (538, 652); MC = (706, 652); POLTRONA = (806, 496, 147); MOVEL = 625; QUADRO = 627
 DISCOS = [(530.5, 318, 'e', 1.75), (873.9, 410, 'w', 1.75), (614.5, 781, 'n', 1.62), (977, 384.8, 'n', 1.75)]
 CAMAS = (('w', 1458.1, 600.6), ('e', 886.1, 647)); ESPELHO = 496
 PLP_EXT = ((614.5, YN, 's'), (936.7, YN, 's'), (1228, YN, 's')); PAVIM = None
@@ -132,31 +132,58 @@ def sofa(x, y):
     for s in (-1, 1): b('sofabr', x + 2, x + 96, *sorted((y + s * 107.5, y + s * 85.5)), .04, .60, raio=.10, barriga=.02)
     for i in range(3): p = y - 85.2 + 56.8 * i; b('sofae', x, x + 30, p + .3, p + 56.5, .20, .76, raio=.10, barriga=.022); b('sofaas', x + 26, x + 98, p + .3, p + 56.5, .22, .45, raio=.085, barriga=.028)
     for yy, xx, d, m, rz, inc in ((-62, 47, .50, 'salva', 10, 68), (-40, 60, .42, 'papel', -9, 62), (60, 47, .50, 'areia', -12, 68), (35, 58, .46, 'salva', 8, 64)): J.almofada('alm', Vector(((x + xx) / 100, -(y + yy) / 100, .44 + d * .44)), (d, d, .17), m, (0, math.radians(inc), math.radians(rz)), 2.5)
-def elefante(x, y, ang):
-    """poltrona tipo Elephant (75 x 80, altura 96, assento a 38 cm): conchas em contraplacado de carvalho moldado, costas largas em orelha, estrutura em carvalho maciço. local: y para a frente"""
-    n0 = len(GRUPOS['movel']); X = lambda a: Matrix.Rotation(math.radians(a), 4, 'X'); V = Matrix.Rotation(math.pi, 4, 'Y') @ Matrix.Scale(-1, 4, (1, 0, 0))
-    def concha(M, w, h, larg, curva, queda, exp, e=.013, n=40, nh=36):
-        bm = bmesh.new(); F = []
-        for d in (0, e):
+def concha_ch(x, y, ang):
+    """poltrona tipo CH07 / Shell Chair (92 x 83, altura 74, assento a 35 cm), imagem do cliente: conchas em nogueira com aresta clara, almofadas em pele preta, três pés laminados. local: y para a frente"""
+    n0 = len(GRUPOS['movel']); X = lambda a: Matrix.Rotation(math.radians(a), 4, 'X'); V = Matrix.Rotation(math.pi, 4, 'Y') @ Matrix.Scale(-1, 4, (1, 0, 0)); sm = lambda t: (lambda t: t * t * (3 - 2 * t))(max(0, min(1, t)))
+    def fecha(nome, bm, M, m):
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); uv = bm.loops.layers.uv.new('UVMap'); e = DEF[m][2]; ex, ey = e if isinstance(e, tuple) else (e, e)
+        for f in bm.faces:
+            for l in f.loops: l[uv].uv = (l.vert.co.x / ex + .3, l.vert.co.y / ey + .2)
+        bm.transform(M); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = novo(nome, bm, m, True); o['uvp'] = 1; o.data.set_sharp_from_angle(angle=math.radians(50)); return o
+    def concha(M, w, h, larg, z, exp, e, m, alm=0, n=44, nh=36):
+        """placa curva; alm > 0: almofada abaulada assente a 'e' da placa"""
+        F = []
+        for lado in (0, 1):
             L = []
             for i in range(n + 1):
                 for j in range(nh + 1):
-                    u, v = (math.sin((2 * k / m - 1) * math.pi / 2) for k, m in ((i, n), (j, nh))); k = max(abs(u), abs(v)); q = k / ((abs(u)**exp + abs(v)**exp)**(1 / exp)) if k > 1e-6 else 1
-                    a, b = u * q, v * q; px = a * w / 2 * larg(b); L.append(bm.verts.new((px, b * h / 2, curva(px, b) - queda(b) + d)))
+                    u, v = (math.sin((2 * k / q - 1) * math.pi / 2) for k, q in ((i, n), (j, nh))); k = max(abs(u), abs(v)); q = k / ((abs(u)**exp + abs(v)**exp)**(1 / exp)) if k > 1e-6 else 1
+                    a, b = u * q, v * q; px, py = a * w / 2 * larg(b), b * h / 2; L.append((px, py, z(px, py) + (e + lado * alm * (.80 + .20 * (1 - k * k)) * max(0, 1 - k**10)**.45 if alm else lado * e)))
             F.append(L)
-        q = nh + 1
+        q = nh + 1; B = [i * q for i in range(n + 1)] + [n * q + j for j in range(1, q)] + [i * q + nh for i in range(n - 1, -1, -1)] + [j for j in range(nh - 1, 0, -1)]
+        bm = bmesh.new()
         for l, L in enumerate(F):
+            W = [bm.verts.new(c) for c in L]
             for i in range(n):
-                for j in range(nh): c = (L[i * q + j], L[(i + 1) * q + j], L[(i + 1) * q + j + 1], L[i * q + j + 1]); bm.faces.new(c if l else c[::-1])
-        B = [i * q for i in range(n + 1)] + [n * q + j for j in range(1, q)] + [i * q + nh for i in range(n - 1, -1, -1)] + [j for j in range(nh - 1, 0, -1)]
-        for a, b in zip(B, B[1:] + B[:1]): bm.faces.new((F[0][a], F[0][b], F[1][b], F[1][a]))
-        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); uv = bm.loops.layers.uv.new('UVMap'); [setattr(l[uv], 'uv', (l.vert.co.x / .7 + .3, l.vert.co.y / 1.1 + .2)) for f in bm.faces for l in f.loops]; bm.transform(M); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = novo('elef', bm, 'madeira', True); o['uvp'] = 1; o.data.set_sharp_from_angle(angle=math.radians(50))
-    sm = lambda t: (lambda t: t * t * (3 - 2 * t))(max(0, min(1, t)))
-    concha(Matrix.Translation((0, .055, .372)) @ X(7), .62, .58, lambda b: .93 + .07 * b, lambda x, b: .42 * x * x, lambda b: .055 * max(0, b - .45)**2 / .30, 3.4)                       # assento, com a frente a cair
-    concha(Matrix.Translation((0, -.325, .640)) @ X(90 + 17) @ V, .75, .66, lambda b: .66 + .34 * sm((b + .85) / 1.05), lambda x, b: 1.05 * x * x * (.55 + .45 * sm((b + 1) / 1.3)), lambda b: 0, 2.7)      # costas: estreitas em baixo, orelhas largas em cima
-    for s in (-1, 1):
-        perna((s * .222, .205, .385), (s * .285, .275, 0), .019, .013); perna((s * .150, -.318, .565), (s * .270, -.425, 0), .019, .013); perna((s * .236, .218, .300), (s * .192, -.352, .300), .014, .014)
-    for v, h, w in ((.216, .300, .232), (-.350, .300, .195)): perna((-w, v, h), (w, v, h), .014, .014)
+                for j in range(nh): c = (W[i * q + j], W[(i + 1) * q + j], W[(i + 1) * q + j + 1], W[i * q + j + 1]); bm.faces.new(c if l else c[::-1])
+        if alm: fecha('chalm', bm, M, m); return
+        bb = bmesh.new(); P, Q = ([bb.verts.new(F[l][k]) for k in B] for l in (0, 1))                       # aresta do contraplacado, mais clara
+        for k in range(len(B)): t = (k + 1) % len(B); bb.faces.new((P[k], P[t], Q[t], Q[k]))
+        # duas faces num só objeto: as normais ficam para fora porque a aresta fecha a peça
+        for k in range(len(B)): t = (k + 1) % len(B); bm.verts.ensure_lookup_table(); bm.faces.new((bm.verts[B[k]], bm.verts[B[t]], bm.verts[len(F[0]) + B[t]], bm.verts[len(F[0]) + B[k]]))
+        fecha('chconcha', bm, M, m); c = [sum(v.co[i] for v in bb.verts) / len(bb.verts) for i in range(2)]
+        for v in bb.verts: d = Vector((v.co.x - c[0], v.co.y - c[1], 0)); v.co += d.normalized() * .0004
+        fecha('charesta', bb, M, 'madeira')
+    A = Matrix.Translation((0, .070, .350)) @ X(9); C = Matrix.Translation((0, -.345, .522)) @ X(90 + 32) @ V
+    za = lambda x, y: .92 * abs(x)**2.05 - .25 * max(0, y - .10)**2 * 4; la = lambda b: 1 - .05 * b
+    concha(A, .92, .50, la, za, 2.25, .012, 'nogueira2'); concha(A, .50, .42, lambda b: .90 + .10 * b, za, 2.6, .0125, 'pele_ch', .030)
+    zc = lambda x, y: .75 * x * x + .22 * y * y; lc = lambda b: .90 + .10 * sm((b + 1) / .55) - .24 * sm((b + .45) / 1.45)
+    concha(C, .52, .53, lc, zc, 3.3, .012, 'nogueira2'); concha(C, .475, .475, lc, zc, 3.3, .0125, 'pele_ch', .028)
+    def pe(pts, larg, esp, eixo):
+        """fita laminada curva, larga em cima e estreita no chão; 'eixo' é a direção da largura"""
+        E = Vector(eixo); P = [Vector(q) for q in pts]; R = []
+        for k in range(len(P) - 1):
+            a, b, c, d = P[max(0, k - 1)], P[k], P[k + 1], P[min(len(P) - 1, k + 2)]
+            for t in (i / 8 for i in range(8)): R.append(.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3))
+        R.append(P[-1]); bm = bmesh.new(); an = []; n = len(R) - 1; r = .0045
+        for k, q in enumerate(R):
+            t = (R[min(n, k + 1)] - R[max(0, k - 1)]).normalized(); e = (E - t * E.dot(t)).normalized(); f = t.cross(e); w = (larg[0] + (larg[1] - larg[0]) * sm(k / n * 1.7)) / 2; h = (esp[0] + (esp[1] - esp[0]) * sm(k / n * 1.5)) / 2
+            an.append([bm.verts.new(q + e * a + f * b) for a, b in ((-w + r, -h), (w - r, -h), (w, -h + r), (w, h - r), (w - r, h), (-w + r, h), (-w, h - r), (-w, -h + r))])
+        for a, b in zip(an, an[1:]):
+            for i in range(8): bm.faces.new((a[i], a[(i + 1) % 8], b[(i + 1) % 8], b[i]))
+        bm.faces.new(an[0]); bm.faces.new(an[-1][::-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = novo('chpe', bm, 'nogueira2', True); o.data.set_sharp_from_angle(angle=math.radians(35))
+    for s in (-1, 1): pe([(s * .355, .285, .001), (s * .318, .235, .15), (s * .283, .188, .285), (s * .235, .160, .338), (s * .150, .135, .334), (0, .11, .327)], (.030, .085), (.026, .022), (0, 1, 0))
+    pe([(0, -.455, .001), (0, -.385, .13), (0, -.315, .245), (0, -.245, .285), (0, -.12, .300), (0, .06, .322)], (.032, .095), (.026, .022), (1, 0, 0))
     for o in GRUPOS['movel'][n0:]: o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4); o.data.transform(Matrix.Translation((x / 100, -y / 100, 0)) @ Matrix.Rotation(math.radians(ang), 4, 'Z'))
 def mesa_japandi(x, y, a=30, b=58):
     """mesa de centro japandi em carvalho, 60 x 116 x 34 cm: tampo de cantos muito redondos, aresta em quilha, pés torneados e prateleira de ripas"""
@@ -181,7 +208,7 @@ def mobiliario():
     cl = [o for o in L if meio(o)[0] > 500 and meio(o)[1] > 490 and base(o) not in ('cortina', 'calha', 'painel', 'painelt', 'ap', 'apa', 'apf', 'apt', 'apo')]
     for (v, x, y), t, m in zip(CAMAS, ({'terracota': 'salva', 'manta': 'areia'}, {'terracota': 'ocre', 'manta': 'salva'}), ((P.mesa_pedra, P.mesa_pedra), (P.mesa_latao, P.mesa_toro))): Y.cama(cl, v, x, y, t, m)
     # zona de estar: sofá no alinhamento do troço opaco da fachada, de frente para a televisão, com mesa de centro japandi
-    sofa(*SOFA); caixa('tapete', 548, 814, 526, 770, 0, .024, 'tapete_v', .011, 4); mesa_japandi(*MC); elefante(*POLTRONA)
+    sofa(*SOFA); caixa('tapete', 548, 814, 526, 770, 0, .024, 'tapete_v', .011, 4); mesa_japandi(*MC); concha_ch(*POLTRONA)
     # móvel suspenso e televisão, na parede das três tomadas
     a0 = MOVEL - 82.5; o = caixa('mbaixo', 836, 873.7, a0, a0 + 165, .20, .50, 'madeira', .002, 1); o['veio'] = 1
     for i in range(3): o = caixa('mbaixof', 834, 836, a0 + 55 * i + .15, a0 + 55 * i + 54.85, .202, .498, 'madeira', .0015, 1); o['veio'] = 1; o['desl'] = i * .8
@@ -273,9 +300,9 @@ DIA = dict(sol=3.2, ceu=2.8, tom=(1.18, .97, .74))
 def reforcos(): return [(eixo_vao(f, a, l) @ Matrix.Translation((l / 200, .50, 1.2)) @ Matrix.Rotation(math.radians(90), 4, 'X'), l / 100, e) for (f, a, l, *_), e in zip(VAOS, (26, 26, 14, 16))]
 IS_LUZ = ((1060, 171), (1290, 182))
 SONDAS = {'sala': (6.6, -5.4, 1.35), 'entrada': (6.9, -2.5, 1.35), 'cozinha': (4.1, -5.6, 1.35), 'corredor': (10.3, -3.25, 1.35), 'suite': (12.4, -5.4, 1.35), 'quarto': (11.2, -5.4, 1.35), 'is1': (10.6, -1.8, 1.35), 'is2': (13.0, -1.9, 1.35)}
-NAV = (2.4, -9.4, 13.0, 9.0); INI = (6.0, -2.05); FORA = (8.0, -6.0, 1.5)
+NAV = (2.4, -9.4, 13.0, 9.0); INI = (5.95, -1.95); FORA = (8.0, -6.0, 1.5)
 CAMS_EXTRA = [(11.94, -ESPELHO / 100 + u, z) for u in (-.55, 0, .55) for z in (.12, .7, 1.3, 1.95)]      # pontos junto ao espelho da suite
-CHEGADAS = {'Sala': (6.7, -4.75), 'Cozinha': (4.05, -4.8), 'Entrada': (6.0, -2.05), 'Corredor': (9.4, -3.25), 'Suite': (12.35, -3.9), 'Quarto': (11.2, -5.0), 'IS suite': (13.15, -2.1), 'IS': (10.4, -1.9)}
+CHEGADAS = {'Sala': (6.7, -4.75), 'Cozinha': (4.05, -4.8), 'Entrada': (5.95, -1.95), 'Corredor': (9.4, -3.25), 'Suite': (12.35, -3.9), 'Quarto': (11.2, -5.0), 'IS suite': (13.15, -2.1), 'IS': (10.4, -1.9)}
 def tapar():
     """envolvente opaca só para o cálculo: caixa exterior menos os vãos, e o miolo dos caixilhos"""
     bm = bmesh.new()
