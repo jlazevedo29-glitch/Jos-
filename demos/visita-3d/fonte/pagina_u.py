@@ -25,7 +25,7 @@ bloco("const SONDAS = {", "let MAT;", """const SONDAS = {
   fora:     { p: [0, 0, 0], a: [-1e4, -1e4, -1e4], b: [1e4, 1e4, 1e4] } };
 """)
 bloco("const DIV = {", "let nav, yaw", """const DIV = {
-  'Sala': [8.42, 5.3, 4.2, 4.3, 1.12], 'Cozinha': [4.5, 4.2, 1.7, 1.6, 1.1], 'Entrada': [4.6, 8.1, 6.6, 4.0, 1.2], 'Corredor': [9.15, 5.42, 12.2, 5.62, 1.25], 'Suite': [12.25, 4.9, 13.8, 1.9, .95], 'IS da suite': [13.35, 6.55, 12.3, 7.95, 1.0], 'Quarto': [11.3, 3.95, 9.1, 1.9, .9], 'Inst. sanitária': [10.75, 6.72, 9.7, 8.0, 1.0] };
+  'Sala': [8.42, 5.3, 4.2, 4.3, 1.12], 'Cozinha': [4.3, 2.95, 1.5, 1.7, 1.05], 'Entrada': [4.6, 8.1, 6.6, 4.0, 1.2], 'Corredor': [9.15, 5.42, 12.2, 5.62, 1.25], 'Suite': [12.3, 4.1, 13.7, 1.7, 1.0], 'IS da suite': [13.35, 6.55, 12.3, 7.95, 1.0], 'Quarto': [11.3, 3.95, 9.1, 1.9, .9], 'Inst. sanitária': [10.75, 6.72, 9.7, 8.0, 1.0] };
 const nomeDe = (x, z) => x < 8.8 ? (x < 3.75 && z < 4 ? 'Cozinha' : z > 7.0 && x < 5.2 ? 'Entrada' : 'Sala') : z < 6.14 && x > 11.72 ? 'Suite' : x > 11.78 ? 'IS da suite' : z < 4.92 ? 'Quarto' : z < 6.36 ? 'Corredor' : 'Inst. sanitária';
 """)
 i = s.index("  const is1 = x > 10 "); j = s.index("  if (n === 'vidro' || n === 'cromado' && (is1", i)
@@ -34,6 +34,7 @@ s = s[:i] + """  const is1 = x > 8.85 && x < 11.68 && z > 6.4 && z < 8.05, is2 =
   if (g === 'especial' && z < 5) return ['Espelho pousado', 'Espelho de 1,20 × 2,10 m com moldura em carvalho. Elemento ilustrativo, não incluído na fração.'];
   if (g === 'movel') return DECOR;
   if (g === 'fora') return n === 'bronze' ? ['Guarda e pilares da varanda', 'Aço lacado à cor bronze.'] : n === 'branco' ? ['Unidade exterior', 'Unidade exterior do ar condicionado, na posição do projeto de AVAC. Modelo ilustrativo.'] : z < -.62 ? ['Envolvente', 'Representação ilustrativa do espaço exterior.'] : y < .02 ? ['Pavimento da varanda', 'Lajetas de betão.'] : ['Betão', 'Painéis de fachada em betão pré-fabricado à vista, pigmentado à cor bege.'];
+  if (x > 3.7 && x < 4.9 && z > 8.45 && ['lacado', 'inox', 'cromado', 'junta', 'preto'].includes(n) && y > .001) return ['Porta de entrada', 'Porta TRIA Invita S.1, em madeira lacada pelo interior.'];
   if (vao && ['bronze', 'vidro', 'inox'].includes(n)) return ['Janela', x < 3.2 ? 'Caixilho fixo em PVC Caixiave W76 com película à cor bronze e vidro duplo.' : 'Caixilho em PVC Caixiave W76 com película à cor bronze e vidro duplo.'];
 """ + s[j:]
 t("is1 && Math.abs(z - 2.4) < .06 && x > 10.1 || is2 && Math.abs(x - 13.337) < .06 && z > 6.1", "is1 && Math.abs(x - 9.782) < .06 || is2 && Math.abs(x - 13.66) < .06")
