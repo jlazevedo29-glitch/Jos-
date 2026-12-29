@@ -24,7 +24,7 @@ bloco("const SONDAS = {", "let MAT;", """const SONDAS = {
   fora:     { p: [0, 0, 0], a: [-1e4, -1e4, -1e4], b: [1e4, 1e4, 1e4] } };
 """)
 bloco("const DIV = {", "let nav, yaw", """const DIV = {
-  'Sala': [20.95, 5.3, 18.7, 1.9, 1.0], 'Cozinha': [21.75, 2.9, 23.6, 1.7, 1.05], 'Entrada': [20.6, 8.05, 19.7, 3.0, 1.15], 'Corredor': [17.9, 6.35, 16.89, 5.95, 1.35], 'Quarto': [17.4, 5.2, 15.7, 2.2, .85], 'Inst. sanitária': [17.2, 7.02, 16.0, 7.95, 1.0] };
+  'Sala': [20.95, 5.3, 18.7, 1.9, 1.0], 'Cozinha': [21.75, 2.9, 23.6, 1.7, 1.05], 'Entrada': [20.6, 8.05, 19.7, 3.0, 1.15], 'Corredor': [17.88, 6.38, 17.05, 5.45, 1.25], 'Quarto': [17.4, 5.2, 15.7, 2.2, .85], 'Inst. sanitária': [17.2, 7.02, 16.0, 7.95, 1.0] };
 const nomeDe = (x, z) => x > 18.01 ? (x > 21.35 && z < 4 ? 'Cozinha' : z > 7.2 && x > 20.1 ? 'Entrada' : 'Sala') : z < 5.65 || x < 16.83 && z < 6.25 ? 'Quarto' : z < 6.7 && x > 16.83 ? 'Corredor' : 'Inst. sanitária';
 """)
 bloco("  const is1 = x > 8.85", "  if (g === 'especial' && z < 5)", """  const is1 = x > 14.9 && x < 17.92 && z < 8.05 && (z > 6.72 || x < 16.8 && z > 6.3), is = is1, coz = x > 21.28 && z < 4, altos = z > 3.3 || x < 21.92;

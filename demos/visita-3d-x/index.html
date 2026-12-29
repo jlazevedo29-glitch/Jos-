@@ -149,7 +149,7 @@ function material(chave, grupo, env) {
 
 /* Divisões: posição de chegada e para onde se olha (x, z do modelo; z cresce para sul) */
 const DIV = {
-  'Sala': [20.95, 5.3, 18.7, 1.9, 1.0], 'Cozinha': [21.75, 2.9, 23.6, 1.7, 1.05], 'Entrada': [20.6, 8.05, 19.7, 3.0, 1.15], 'Corredor': [17.9, 6.35, 16.89, 5.95, 1.35], 'Quarto': [17.4, 5.2, 15.7, 2.2, .85], 'Inst. sanitária': [17.2, 7.02, 16.0, 7.95, 1.0] };
+  'Sala': [20.95, 5.3, 18.7, 1.9, 1.0], 'Cozinha': [21.75, 2.9, 23.6, 1.7, 1.05], 'Entrada': [20.6, 8.05, 19.7, 3.0, 1.15], 'Corredor': [17.88, 6.38, 17.05, 5.45, 1.25], 'Quarto': [17.4, 5.2, 15.7, 2.2, .85], 'Inst. sanitária': [17.2, 7.02, 16.0, 7.95, 1.0] };
 const nomeDe = (x, z) => x > 18.01 ? (x > 21.35 && z < 4 ? 'Cozinha' : z > 7.2 && x > 20.1 ? 'Entrada' : 'Sala') : z < 5.65 || x < 16.83 && z < 6.25 ? 'Quarto' : z < 6.7 && x > 16.83 ? 'Corredor' : 'Inst. sanitária';
 let nav, yaw = 0, pit = 0, rota = [], olhar = null, vel = new THREE.Vector2();
 const pos = new THREE.Vector2(DIV.Sala[0], DIV.Sala[1]);
