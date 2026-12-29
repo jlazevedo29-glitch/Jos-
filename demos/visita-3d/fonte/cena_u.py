@@ -304,6 +304,7 @@ IS_LUZ = ((1060, 725), (1290, 712))
 SONDAS = {'sala': (6.9, -4.9, 1.35), 'cozinha': (2.6, -2.4, 1.35), 'corredor': (10.4, -5.6, 1.35), 'suite': (12.4, -3.6, 1.35), 'quarto': (11.2, -3.6, 1.35), 'is1': (10.6, -7.2, 1.35), 'is2': (13.0, -7.1, 1.35)}
 NAV = (0.2, -9.2, 15.0, 10.0); INI = (4.5, -7.6); FORA = (8.0, -2.6, 1.5)
 CAMS_EXTRA = [(11.94, -ESPELHO / 100 + u, z) for u in (-.55, 0, .55) for z in (.12, .7, 1.3, 1.95)]      # pontos junto ao espelho da suite
+REMATES = (('fixo', 'carvalho@cozinha', (1, 0, 0), [(1.586, -1.580, .10), (1.586, -1.645, .10), (1.586, -1.645, .868), (1.586, -1.580, .868)]),)      # canto dos móveis baixos
 CHEGADAS = {'Sala': (6.2, -4.9), 'Cozinha': (2.6, -2.5), 'Entrada': (4.5, -7.6), 'Corredor': (10.2, -5.6), 'Suite': (12.2, -4.3), 'Quarto': (11.3, -3.7), 'IS suite': (13.1, -7.0), 'IS': (10.4, -7.0)}
 def tapar():
     """envolvente opaca só para o cálculo: caixa exterior menos os vãos, e o miolo dos caixilhos"""

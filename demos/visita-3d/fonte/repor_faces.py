@@ -22,6 +22,7 @@ for g, m, q, n, uv, nome in mortas:
         u, w = r.random(), r.random(); P = (A * (1 - u) + B * u) * (1 - w) + (D * (1 - u) + C * u) * w; x, y = r.choice(livres); v = Vector((x, y, 1.58)) - P; L = v.length; v /= L
         if v.dot(n) > .004 and bvh.ray_cast(P + n * .0012 + v * .0008, v, L)[0] is None: k += 1
     if k: R.append((g, m, q, n, uv))
+if os.environ.get('SO_REMATES'): R = []      # visita já entregue: junta só os remates, sem mexer no resto
 PL = {}
 for g, m, n, q, *pl in getattr(cena, 'REMATES', ()):     # remates finos por cima de folgas entre peças: grupo, material@divisão, normal, quatro cantos em metros e, se preciso, o ponto do mesmo grupo de onde copiar a luz
     q = [Vector(v) for v in q]; n = Vector(n); q = q if (q[1] - q[0]).cross(q[2] - q[0]).dot(n) > 0 else q[::-1]; R.append((g, m, q, n, [(v.y if abs(n.x) > .5 else v.x, v.z) for v in q])); PL[len(R) - 1] = pl[0] if pl else None
