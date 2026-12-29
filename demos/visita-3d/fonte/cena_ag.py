@@ -113,7 +113,7 @@ def sanitarias():
 # ---------------------------------------------------------------- eletricidade (proposta) e AVAC (projeto: MCL-161, fração 2.15)
 FOCOS = ((235, 660, 20, H), (330, 660, 20, H), (547, 440, 20, H), (350, 190, 20, H), (350, 310, 20, H), (425, 412, 18, H), (663, 440, 18, H), (846, 405, 20, H), (930, 405, 20, H), (846, 660, 18, H), (846, 760, 18, H), (846, 860, 18, H),
          (227, 520, 18, H), (326, 528, 18, H), (567, 150, 18, H), (567, 285, 18, H))
-MESA = (742, 788); SOFA = (590, 768); MC = (396, 768); MOVEL = 768; QUADRO = 655; PAPEL = (0, 0); APT = (25, -100, -232)
+MESA = (742, 788); SOFA = (590, 773); MC = (396, 768); MOVEL = 768; QUADRO = 655; PAPEL = (0, 0); APT = (25, -100, -232)
 DISCOS = [(334, 608.5, 's', 1.75), (548.75, 928.8, 'n', 1.62)]
 CAMAS = (('e', 116.9, 269.5), ('w', 975.1, 269.5))
 PLP_EXT = ((560, N0, 'n'), (548.75, S0, 's')); PAVIM = None
@@ -161,7 +161,8 @@ def mobiliario():
     cl = [o for o in L if meio(o)[0] > 500 and meio(o)[1] > 490 and base(o) not in ('cortina', 'calha', 'painel', 'painelt', 'ap', 'apa', 'apf', 'apt', 'apo')]
     for c, t, m in zip(CAMAS, ({'terracota': 'ardosia', 'manta': 'areia'}, {'terracota': 'camel', 'manta': 'areia'}), ((P.mesa_latao, P.mesa_latao), (mesa_caixa, mesa_caixa))): Y.cama(cl, *c, t, m)
     # zona de estar: sofá de três lugares no troço opaco da fachada, de frente para a televisão; mesa de centro alinhada com os dois
-    s = novas(V.sofa, 0, 0); poe(T(*SOFA) @ Matrix.Rotation(math.pi, 4, 'Z'), s); troca(s, {'sofa': 'sofa_ag', 'salva': 'ardosia', 'areia': 'camel'})
+    s = novas(V.sofa, 0, 0); poe(T(*SOFA) @ Matrix.Rotation(math.pi, 4, 'Z') @ Matrix.Diagonal((1, .95, 1, 1)), s)      # 209 cm: deixa 63 cm entre o sofá e o armário da entrada
+    troca(s, {'sofa': 'sofa_ag', 'salva': 'ardosia', 'areia': 'camel'})
     caixa('tapete', 292, 540, SOFA[1] - 122, SOFA[1] + 122, 0, .024, 'tapete_v', .011, 4); troca(novas(V.mesa_japandi, *MC, 28, 56), {'salva': 'ardosia'})
     # móvel suspenso e televisão, na parede entre a entrada e o armário
     a0, a1 = MOVEL - 53, MOVEL + 53; w = 180.6; o = caixa('mbaixo', w + .2, w + 35.9, a0, a1, .20, .50, 'madeira', .002, 1); o['veio'] = 1
