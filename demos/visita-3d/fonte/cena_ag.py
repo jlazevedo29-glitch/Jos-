@@ -200,11 +200,52 @@ def mobiliario_exterior():
     n1 = len(GRUPOS['fora']); A.oliveira(170, 1190)
     A.poltrona_ext(508, 10, math.radians(160)); A.poltrona_ext(612, 10, math.radians(-160)); mesa_ext(560, 14, .22, .44)
     for o in GRUPOS['fora'][n0:]: o.data.transform(Matrix.Translation((0, 0, -.02)) @ o.matrix_world); o.matrix_world = I4.copy()
-PALA = (-751, 2743, -16, 1074)          # contorno da cobertura (C01, alinhado pelos eixos com o P05): a pala avança 98 cm da fachada norte, 97,5 cm da sul e 52 cm do topo; a altura do bordo (37 cm) é tirada das imagens da fachada
+def tapa_liso(x, y0, y1, z0=-.02, z1=1.78, r=.70):
+    """tapa-vistas de separação entre terraços, a pedido do cliente: chapa lisa à cor dos caixilhos, com 1,80 m acima das lajetas e a ponta do lado da guarda em quarto de círculo, como a dos outros tapa-vistas. y0: parede; y1: ponta. Aro em barra 50 x 10 mm, como na TP 03"""
+    s = 1 if y1 > y0 else -1; a, b = y0 / 100, y1 / 100
+    def cont(d): R = r - d; return [(a + s * d, z0 + d), (b - s * d, z0 + d), *[(b - s * r + s * R * math.cos(t), z1 - r + R * math.sin(t)) for t in [math.pi / 2 * i / 28 for i in range(29)]], (a + s * d, z1 - d)]
+    P, Q = cont(0), cont(.01); n = len(P); bm = bmesh.new(); X = x / 100
+    V = [[[bm.verts.new((X + k * .025, -p, z)) for p, z in L] for k in (-1, 1)] for L in (P, Q)]
+    for i in range(n):
+        j = (i + 1) % n
+        for A, B in ((V[0][0], V[0][1]), (V[1][1], V[1][0]), (V[0][1], V[1][1]), (V[1][0], V[0][0])): bm.faces.new((A[i], A[j], B[j], B[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = novo('tapa_aro', bm, 'bronze', True); o.data.set_sharp_from_angle(angle=math.radians(35))
+    bm = bmesh.new()
+    for k in (-1, 1): bm.faces.new([bm.verts.new((X + k * .002, -p, z)) for p, z in (Q if k * s > 0 else Q[::-1])])
+    novo('tapa_chapa', bm, 'bronze')
+def caixa_ac(L, vaos, portas, faces=(0, 1), prof=62):
+    """caixa de ocultação das unidades exteriores (folhas 1015 e 1019, PO 01 e PO 04): tubo 30 x 30, lâminas em Z a cada 30 mm, topo e lados em chapa lisa, 1,10 m, à cor bronze. Local: comprimento em x, frente a sul (y = 0), fundo em y = -prof"""
+    b = 'bronze'; Z0, Z1 = .03, 1.08; e = 3; c = [L * i / vaos for i in range(vaos + 1)]; X = [min(max(0, q - e / 2), L - e) for q in c]
+    for x in X:
+        for y in (-prof, -e): caixa('ac_tubo', x, x + e, y, y + e, Z0, Z1 - .03, b, .002, 1)
+        for y in (-prof + 1.5, -1.5): cil('ac_pe', x + e / 2, y, -.02, Z0, .012, b)
+    caixa('ac_topo', -.2, L + .2, -prof - .2, .2, Z1 - .03, Z1, b, .002, 1)
+    for x in (.3, L - .5): caixa('ac_lado', x, x + .2, -prof + e, -e, Z0, Z1 - .03, b)
+    for f in (0, 1):
+        y0 = -e if f == 0 else -prof; s = 1 if f == 0 else -1; yf = 0 if f == 0 else -prof
+        if f not in faces: caixa('ac_lado', e, L - e, *sorted((yf - s * .5, yf - s * .7)), Z0, Z1 - .03, b); continue
+        for p, q in zip(X, X[1:]):
+            p, q = p + e + .3, q - .3; bm = bmesh.new(); z = Z0 + .03
+            for zz in (Z0 + .015, Z1 - .045): caixa('ac_barra', p, q, *sorted((yf - s * .2, yf - s * 2.6)), zz - .015, zz + .015, b)
+            while z < Z1 - .075:                                        # lâmina: aba de cima, plano inclinado, aba de baixo
+                R = [(-.4, z + .027), (-.4, z + .020), (-2.4, z + .003), (-2.4, z - .004)][::-1]; V = [[bm.verts.new((u / 100, -(yf + s * y) / 100, w)) for y, w in R] for u in (p, q)]
+                for i in range(3): bm.faces.new((V[0][i], V[1][i], V[1][i + 1], V[0][i + 1]))
+                z += .03
+            bm.normal_update()
+            if sum(-f_.normal.y * s for f_ in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
+            novo('ac_lamina', bm, b)
+            caixa('ac_fundo', p, q, *sorted((yf - s * 3.0, yf - s * 3.2)), Z0, Z1 - .03, b)
+        for x in portas.get(f, ()): caixa('ac_fecho', x - 2.5, x + 2.5, *sorted((yf - s * .4, yf + s * .1)), .52, .564, b, .001, 1); caixa('ac_chave', x - .3, x + .3, *sorted((yf + s * .1, yf + s * .15)), .535, .549, 'preto')
+def separacoes(dx=0):
+    """PO 04 entre a AG e a fração do lado, PO 01 da AF e os quatro tapa-vistas lisos; dx: passagem para as coordenadas da AF"""
+    com(_vira('w', 963.7 + dx, -216.3, 0), caixa_ac, 288.4, 4, {0: (135,), 1: (153,)}); com(_vira('n', -250.8 + dx, -6, 0), caixa_ac, 130, 2, {}, (0,), 76.8)
+    tapa_liso(994.7 + dx, 82, -216, 1.085, 1.78, .69)                       # por cima da caixa dupla: 70 cm de chapa, 1,80 m no total
+    tapa_liso(994.7 + dx, 976.6, 1260); tapa_liso(-45 + dx, 36.9, -218); tapa_liso(-82 + dx, 1010.1, 1260)      # sul, entre a AG e a do lado; norte e sul, entre a AF e a AG, a partir do corpo das escadas
+PALA = (-751, 2743, -16, 1074)          # contorno da cobertura (C01, alinhado pelos eixos com o P05): a pala avança 98 cm da fachada norte, 97,5 cm da sul e 52 cm do topo; a altura do bordo (39 cm, de 2,61 a 3,00 m) é a dos cortes A a C (folhas 114 a 116)
 def exterior():
     """piso recuado: terraço a norte e a sul com lajetas 50 x 50, guarda de 1,10 m no limite das lajetas, faixa de godo até ao bordo da cobertura de baixo e unidades exteriores a norte. O desenho da guarda é ilustrativo"""
     G[0] = 'fora'; X0, X1 = -995, 2500; GN, GS = -224, 1266; XE = -699          # XE: topo poente do edifício; X0: limite das lajetas desse lado
-    caixa('lajes', *PALA, 2.61, 2.98, 'betao'); caixa('lajes', -1155, X1, -377, 1380, -.36, -.075, 'betao')          # laje da cobertura com a pala a toda a volta; em baixo, a cobertura do piso 4
+    caixa('lajes', *PALA, 2.61, 3.00, 'betao'); caixa('lajes', -1155, X1, -377, 1380, -.36, -.075, 'betao')          # laje da cobertura com a pala a toda a volta; em baixo, a cobertura do piso 4
     caixa('fach', XE, XE + 12, N0, S0, -.075, 2.61, 'betao')
     caixa('murete', X0 - 6, X0 + 6, GN, GS, -.075, .04, 'betao'); caixa('godo', -1141, X0 - 6, -363, 1366, -.075, -.03, 'creme'); caixa('corrimao', X0 - 2.5, X0 + 2.5, GN, GS, 1.06, 1.08, 'bronze', .002, 1); caixa('corrimao', X0 - 1, X0 + 1, GN, GS, .07, .09, 'bronze'); caixa('murete', -1155, -1141, -377, 1380, -.075, .10, 'betao'); k = GN + 5
     while k < GS: caixa('balaustres', X0 - .75, X0 + .75, k - .75, k + .75, .09, 1.06, 'bronze'); k += 11
@@ -223,7 +264,7 @@ def exterior():
             if g == f: b += [a + 5, a + l - 5]; caixa('fach', a + 5, a + l - 5, *c, 2.13, 2.61, 'betao')
         for p, q in zip(b[::2], [*b[1::2], r[1]]): caixa('fach', p, q, *c, -.075, 2.61, 'betao')
     caixa('fach', -194, 104, 37, N0, -.075, 2.61, 'betao'); caixa('fach', -194, 29, S0, 1010, -.075, 2.61, 'betao')      # corpo das escadas
-    for y in (-93, 23): caixa('ue', 970, 1018, y - 51, y + 51, .06, .78, 'branco', .012, 3); caixa('uep', 973, 1015, y - 40, y - 34, -.02, .06, 'junta'); caixa('uep', 973, 1015, y + 34, y + 40, -.02, .06, 'junta')      # UE 2.15 e a da fração do lado
+    separacoes()
     mobiliario_exterior()
 def envolvente():
     """a envolvente da V, dos dois lados e dois pisos mais abaixo: ilustrativo"""

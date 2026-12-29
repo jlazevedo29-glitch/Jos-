@@ -157,7 +157,7 @@ def mobiliario_exterior():
 def exterior():
     """piso recuado, no canto poente: terraço em L e a norte, com lajetas 50 x 50, guarda de 1,10 m no limite das lajetas, faixa de godo até ao bordo da cobertura de baixo e pala a toda a volta (ver cena_ag). O desenho da guarda é ilustrativo"""
     G[0] = 'fora'; X0, X1 = -235, 2400; GN, GS = -224, 1266
-    caixa('lajes', 9, 3503, -16, 1074, 2.61, 2.98, 'betao'); caixa('lajes', -395, X1, -377, 1380, -.36, -.075, 'betao')
+    caixa('lajes', 9, 3503, -16, 1074, 2.61, 3.00, 'betao'); caixa('lajes', -395, X1, -377, 1380, -.36, -.075, 'betao')
     caixa('murete', X0 - 6, X0 + 6, GN, GS, -.075, .04, 'betao'); caixa('godo', -381, X0 - 6, -363, 1366, -.075, -.03, 'creme'); caixa('corrimao', X0 - 2.5, X0 + 2.5, GN, GS, 1.06, 1.08, 'bronze', .002, 1); caixa('corrimao', X0 - 1, X0 + 1, GN, GS, .07, .09, 'bronze'); caixa('murete', -395, -381, -377, 1380, -.075, .10, 'betao'); k = GN + 5
     while k < GS: caixa('balaustres', X0 - .75, X0 + .75, k - .75, k + .75, .09, 1.06, 'bronze'); k += 11
     for xa, xb, a, b in ((X0 + 7, W0, GN + 7, GS - 7), (W0, X1, GN + 7, N0), (W0, X1, S0, GS - 7)):      # poente, norte e sul
@@ -174,7 +174,7 @@ def exterior():
     for f, a, l, *_ in VAOS[:2]: caixa('fach', W0, W1, p, a + 6, -.075, 2.61, 'betao'); caixa('fach', W0, W1, a + 6, a + l - 5, 2.13, 2.61, 'betao'); p = a + l - 5
     caixa('fach', W0, W1, p, S1, -.075, 2.61, 'betao')
     caixa('fach', 566, 864, 37, N0, -.075, 2.61, 'betao'); caixa('fach', 566, 789, S0, 1010, -.075, 2.61, 'betao')      # corpo das escadas
-    caixa('ue', 394, 494, 36, 74, .06, .78, 'branco', .012, 3); caixa('uep', 402, 408, 39, 71, -.02, .06, 'junta'); caixa('uep', 480, 486, 39, 71, -.02, .06, 'junta')      # UE 2.14
+    AG.separacoes(760)
     mobiliario_exterior()
 def envolvente(): AG.envolvente()
 def construir(tex):
