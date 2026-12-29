@@ -162,7 +162,7 @@ def concha_ch(x, y, ang):
         # duas faces num só objeto: as normais ficam para fora porque a aresta fecha a peça
         for k in range(len(B)): t = (k + 1) % len(B); bm.verts.ensure_lookup_table(); bm.faces.new((bm.verts[B[k]], bm.verts[B[t]], bm.verts[len(F[0]) + B[t]], bm.verts[len(F[0]) + B[k]]))
         fecha('chconcha', bm, M, m); c = [sum(v.co[i] for v in bb.verts) / len(bb.verts) for i in range(2)]
-        for v in bb.verts: d = Vector((v.co.x - c[0], v.co.y - c[1], 0)); v.co += d.normalized() * .0004
+        for v in bb.verts: d = Vector((v.co.x - c[0], v.co.y - c[1], 0)); v.co += d.normalized() * .0012
         fecha('charesta', bb, M, 'madeira')
     A = Matrix.Translation((0, .070, .350)) @ X(9); C = Matrix.Translation((0, -.345, .522)) @ X(90 + 32) @ V
     za = lambda x, y: .92 * abs(x)**2.05 - .25 * max(0, y - .10)**2 * 4; la = lambda b: 1 - .05 * b
