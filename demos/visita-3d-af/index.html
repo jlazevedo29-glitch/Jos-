@@ -309,7 +309,7 @@ function desenha() {
 function ciclo(t) {
   const dt = Math.min(.05, (t - ult) / 1000 || .016); 
   if (ult && !document.hidden) { quadros = quadros * .96 + (t - ult) * .04; if (quadros > 34 && dpr > 1 && t > 6000) { dpr = Math.max(1, dpr - .25); R.setPixelRatio(dpr); tamanho(); quadros = 16; } }
-  ult = t; brilho += (brilhoAlvo - brilho) * (1 - Math.exp(-dt * 14)); olho += (((modo === 'noite' ? { 'Corredor': 1.35, 'Quarto': 1.12 } : { 'Inst. sanitária': 1.15, 'Quarto': 1.05, 'Corredor': 1.4 })[divAtual] || 1) - olho) * (1 - Math.exp(-dt * 2)); R.toneMappingExposure = EXPO[modo] * brilho * olho; anda(dt); desenha(); requestAnimationFrame(ciclo);
+  ult = t; brilho += (brilhoAlvo - brilho) * (1 - Math.exp(-dt * 14)); olho += (((modo === 'noite' ? { 'Corredor': 1.35, 'Quarto': 1.12 } : { 'Inst. sanitária': 1.15, 'Quarto': .92, 'Sala': .88, 'Cozinha': .9, 'Corredor': 1.4 })[divAtual] || 1) - olho) * (1 - Math.exp(-dt * 2)); R.toneMappingExposure = EXPO[modo] * brilho * olho; anda(dt); desenha(); requestAnimationFrame(ciclo);
 }
 (async () => {
   try {
