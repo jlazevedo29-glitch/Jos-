@@ -3,7 +3,7 @@
 Usa os materiais, peças e regras da J, Y, A e U. x para nascente, y para sul; mesmo eixo x da U, que lhe fica nas costas; canto noroeste da cozinha em (295,2; 360,6)."""
 import bpy, bmesh, math
 import cena as J, cena_y as Y, cena_a as A, cena_u as U, pecas_y as P
-from cena import caixa, cil, torno, tubo, novo, ramos, folhas, puxador, frentes, uv_metros, _vira, GRUPOS, G, MATS, DEF, H
+from cena import caixa, cil, torno, tubo, novo, ramos, folhas, perna, puxador, frentes, uv_metros, _vira, GRUPOS, G, MATS, DEF, H
 from cena_y import com, poe, T, base, meio, pecas, copia, tira, porta, area, I4, par, _c, _I, _E, _T, _t as _tom, PADV
 from cena_d import janela, roupeiro
 from cena_a import loc, pousado
@@ -99,7 +99,7 @@ def sanitarias():
 # pontos centrados com os objetos, a pedido do cliente
 FOCOS = ((917, 502, 20, H), (1018, 502, 20, H), (1118, 502, 20, H), (1234, 347, 20, H), (1338, 347, 20, H),
          (408, 500, 18, H), (408, 600, 18, H), (408, 700, 18, H), (1053, 171, 18, H), (1130, 171, 18, H), (1218, 182, 18, H), (1302, 182, 18, H))
-MESA = (676, 376); SOFA = (565.5, 652); ARCO = ((543, 740), (674, 617)); OLIVEIRA = (528, 548); APOIO = (687, 560); MOVEL = 625; QUADRO = 627
+MESA = (676, 332); SOFA = (538, 652); MC = (706, 652); POLTRONA = (806, 494, 147); MOVEL = 625; QUADRO = 627
 DISCOS = [(530.5, 318, 'e', 1.75), (873.9, 410, 'w', 1.75), (614.5, 781, 'n', 1.62), (977, 384.8, 'n', 1.75)]
 CAMAS = (('w', 1458.1, 600.6), ('e', 886.1, 647)); ESPELHO = 496
 PLP_EXT = ((614.5, YN, 's'), (936.7, YN, 's'), (1228, YN, 's')); PAVIM = None
@@ -119,10 +119,9 @@ APARELHOS = [
 CAB = [(tp, *loc(*c, u + (k - .5) * 7.1, 3.6), .78, c[0], tt, tx) for c in CAMAS for u in (-93, 95) for k, tp, tt, tx in ((0, 'i2', _I, 'Comutador duplo: focos e aplique de cabeceira.'), (1, 't', _T, 'Tomada Schuko à cabeceira.'))]
 def _u(): U.__dict__.update({k: globals()[k] for k in 'FOCOS DISCOS MESA CAMAS ESPELHOS TOALHEIROS PLP_EXT UIS UI_Z APARELHOS CAB'.split()})      # as funções da U passam a ler os pontos desta fração
 def eletrico():
-    _u(); U.PAPEL = ARCO[0]; L = [q for q in U.eletrico() if q[4] != 'Candeeiro de chão']; b = ARCO[0]
+    _u(); L = [q for q in U.eletrico() if q[4] != 'Candeeiro de chão']
     for q in L:
         if q[4] == 'Foco de teto' and q[0] < 5: q[5] = 'Foco encastrado no teto falso. Proposta: ponto de luz a acrescentar ao projeto de eletricidade.'
-    for x, z, y, r in ((ARCO[1][0], 1.95, ARCO[1][1], .3), (b[0], .8, b[1], .22)): L.append([x / 100, z, y / 100, r, 'Candeeiro de pé', 'Candeeiro de pé em arco com base em mármore branco. Proposta de decoração, ligado a tomada.'])
     return L
 def eletricidade(): _u(); U.eletricidade()
 
@@ -133,15 +132,56 @@ def sofa(x, y):
     for s in (-1, 1): b('sofabr', x + 2, x + 96, *sorted((y + s * 107.5, y + s * 85.5)), .04, .60, raio=.10, barriga=.02)
     for i in range(3): p = y - 85.2 + 56.8 * i; b('sofae', x, x + 30, p + .3, p + 56.5, .20, .76, raio=.10, barriga=.022); b('sofaas', x + 26, x + 98, p + .3, p + 56.5, .22, .45, raio=.085, barriga=.028)
     for yy, xx, d, m, rz, inc in ((-62, 47, .50, 'salva', 10, 68), (-40, 60, .42, 'papel', -9, 62), (60, 47, .50, 'areia', -12, 68), (35, 58, .46, 'salva', 8, 64)): J.almofada('alm', Vector(((x + xx) / 100, -(y + yy) / 100, .44 + d * .44)), (d, d, .17), m, (0, math.radians(inc), math.radians(rz)), 2.5)
+def elefante(x, y, ang):
+    """poltrona tipo Elephant (75 x 80, altura 96, assento a 38 cm): conchas em contraplacado de carvalho moldado, costas largas em orelha, estrutura em carvalho maciço. local: y para a frente"""
+    n0 = len(GRUPOS['movel']); X = lambda a: Matrix.Rotation(math.radians(a), 4, 'X'); V = Matrix.Rotation(math.pi, 4, 'Y') @ Matrix.Scale(-1, 4, (1, 0, 0))
+    def concha(M, w, h, larg, curva, queda, exp, e=.013, n=40, nh=36):
+        bm = bmesh.new(); F = []
+        for d in (0, e):
+            L = []
+            for i in range(n + 1):
+                for j in range(nh + 1):
+                    u, v = (math.sin((2 * k / m - 1) * math.pi / 2) for k, m in ((i, n), (j, nh))); k = max(abs(u), abs(v)); q = k / ((abs(u)**exp + abs(v)**exp)**(1 / exp)) if k > 1e-6 else 1
+                    a, b = u * q, v * q; px = a * w / 2 * larg(b); L.append(bm.verts.new((px, b * h / 2, curva(px, b) - queda(b) + d)))
+            F.append(L)
+        q = nh + 1
+        for l, L in enumerate(F):
+            for i in range(n):
+                for j in range(nh): c = (L[i * q + j], L[(i + 1) * q + j], L[(i + 1) * q + j + 1], L[i * q + j + 1]); bm.faces.new(c if l else c[::-1])
+        B = [i * q for i in range(n + 1)] + [n * q + j for j in range(1, q)] + [i * q + nh for i in range(n - 1, -1, -1)] + [j for j in range(nh - 1, 0, -1)]
+        for a, b in zip(B, B[1:] + B[:1]): bm.faces.new((F[0][a], F[0][b], F[1][b], F[1][a]))
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); uv = bm.loops.layers.uv.new('UVMap'); [setattr(l[uv], 'uv', (l.vert.co.x / .7 + .3, l.vert.co.y / 1.1 + .2)) for f in bm.faces for l in f.loops]; bm.transform(M); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = novo('elef', bm, 'madeira', True); o['uvp'] = 1; o.data.set_sharp_from_angle(angle=math.radians(50))
+    sm = lambda t: (lambda t: t * t * (3 - 2 * t))(max(0, min(1, t)))
+    concha(Matrix.Translation((0, .055, .372)) @ X(7), .62, .58, lambda b: .93 + .07 * b, lambda x, b: .42 * x * x, lambda b: .055 * max(0, b - .45)**2 / .30, 3.4)                       # assento, com a frente a cair
+    concha(Matrix.Translation((0, -.325, .640)) @ X(90 + 17) @ V, .75, .66, lambda b: .66 + .34 * sm((b + .85) / 1.05), lambda x, b: 1.05 * x * x * (.55 + .45 * sm((b + 1) / 1.3)), lambda b: 0, 2.7)      # costas: estreitas em baixo, orelhas largas em cima
+    for s in (-1, 1):
+        perna((s * .222, .205, .385), (s * .285, .275, 0), .019, .013); perna((s * .150, -.318, .565), (s * .270, -.425, 0), .019, .013); perna((s * .236, .218, .300), (s * .192, -.352, .300), .014, .014)
+    for v, h, w in ((.216, .300, .232), (-.350, .300, .195)): perna((-w, v, h), (w, v, h), .014, .014)
+    for o in GRUPOS['movel'][n0:]: o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4); o.data.transform(Matrix.Translation((x / 100, -y / 100, 0)) @ Matrix.Rotation(math.radians(ang), 4, 'Z'))
+def mesa_japandi(x, y, a=30, b=58):
+    """mesa de centro japandi em carvalho, 60 x 116 x 34 cm: tampo de cantos muito redondos, aresta em quilha, pés torneados e prateleira de ripas"""
+    def ov(d, n=112):
+        P = []
+        for i in range(n): t = 2 * math.pi * i / n; c, s = math.cos(t), math.sin(t); P.append((x + (a - d) * math.copysign(abs(c) ** (2 / 3.2), c), y + (b - d) * math.copysign(abs(s) ** (2 / 3.2), s)))
+        return P
+    bm = bmesh.new(); an = [[bm.verts.new((u / 100, -v / 100, z)) for u, v in ov(d)] for d, z in ((3.2, .306), (1.2, .320), (.25, .331), (0, .336), (.25, .341), (.8, .344))]; n = len(an[0])
+    for p, q in zip(an, an[1:]):
+        for i in range(n): bm.faces.new((p[i], p[(i + 1) % n], q[(i + 1) % n], q[i]))
+    t = [bm.faces.new(an[0]), bm.faces.new(an[-1])]; bmesh.ops.triangulate(bm, faces=t); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); o = novo('mc', bm, 'madeira', True); o.data.set_sharp_from_angle(angle=math.radians(35))
+    for s in (-1, 1):
+        for q in (-1, 1): torno('mcp', x + s * 19, y + q * 42, [(.001, .024), (.013, .024), (.015, .028), (.021, .30), (.021, .310), (.001, .310)], 'madeira', 32)
+        caixa('mct', x + s * 19 - 1.3, x + s * 19 + 1.3, y - 41, y + 41, .118, .142, 'madeira', .004, 2)
+    for i in range(9): v = y - 34 + i * 8.5; caixa('mcr', x - 21, x + 21, v - 1.6, v + 1.6, .142, .154, 'madeira', .003, 2)
+    torno('tabuleiro', x, y - 24, [(.001, .3445), (.150, .3445), (.158, .350), (.163, .372), (.157, .372), (.150, .354), (.001, .354)], 'nogueira', 72)
+    torno('jarro', x - 4, y - 27, [(.001, .355), (.036, .355), (.056, .385), (.058, .42), (.040, .462), (.022, .478), (.024, .500), (.019, .500), (.001, .47)], 'salva', 48); ramos((x - 4) / 100, -(y - 27) / 100, .485, 6, .26, .10, 'areia', .006)
+    torno('copo', x + 6, y - 18, [(.001, .355), (.028, .355), (.034, .366), (.035, .415), (.031, .415), (.029, .370), (.001, .366)], 'papel', 36)
+    caixa('liv', x - 12, x + 10, y + 12, y + 41, .3445, .366, 'livro2', .002, 1); caixa('liv', x - 10, x + 8, y + 14, y + 39, .366, .383, 'papel', .002, 1)
 def mobiliario():
     L = pecas(J.mobiliario); N = lambda *n: [o for o in L if base(o) in n]; G[0] = 'movel'
     cl = [o for o in L if meio(o)[0] > 500 and meio(o)[1] > 490 and base(o) not in ('cortina', 'calha', 'painel', 'painelt', 'ap', 'apa', 'apf', 'apt', 'apo')]
     for (v, x, y), t, m in zip(CAMAS, ({'terracota': 'salva', 'manta': 'areia'}, {'terracota': 'ocre', 'manta': 'salva'}), ((P.mesa_pedra, P.mesa_pedra), (P.mesa_latao, P.mesa_toro))): Y.cama(cl, v, x, y, t, m)
-    # zona de estar: sofá no alinhamento do troço opaco da fachada, de frente para a televisão, com o candeeiro em arco por cima
-    sofa(*SOFA); caixa('tapete', 548, 826, 526, 770, 0, .024, 'tapete_v', .011, 4); J.arco(*((p[0] / 100, -p[1] / 100) for p in ARCO))
-    x, y = APOIO; torno('mp', x, y, [(.001, .455), (.19, .455), (.20, .462), (.20, .478), (.192, .485), (.001, .485)], 'estremoz', 72); torno('mpp', x, y, [(.001, .024), (.115, .024), (.12, .034), (.035, .10), (.030, .40), (.07, .455)], 'estremoz', 56)      # mesa de apoio junto ao braço do sofá
-    torno('jarro', x - 5, y - 4, [(.001, .486), (.04, .486), (.052, .515), (.046, .56), (.028, .59), (.031, .605), (.026, .605), (.001, .58)], 'salva', 40); torno('copo', x + 7, y + 5, [(.001, .486), (.032, .486), (.036, .495), (.036, .56), (.032, .56), (.031, .50), (.001, .495)], 'areia', 36)
-    A.oliveira(*OLIVEIRA)
+    # zona de estar: sofá no alinhamento do troço opaco da fachada, de frente para a televisão, com mesa de centro japandi
+    sofa(*SOFA); caixa('tapete', 548, 814, 526, 770, 0, .024, 'tapete_v', .011, 4); mesa_japandi(*MC); elefante(*POLTRONA)
     # móvel suspenso e televisão, na parede das três tomadas
     a0 = MOVEL - 82.5; o = caixa('mbaixo', 836, 873.7, a0, a0 + 165, .20, .50, 'madeira', .002, 1); o['veio'] = 1
     for i in range(3): o = caixa('mbaixof', 834, 836, a0 + 55 * i + .15, a0 + 55 * i + 54.85, .202, .498, 'madeira', .0015, 1); o['veio'] = 1; o['desl'] = i * .8
@@ -217,7 +257,7 @@ def construir(tex):
             o['grupo'] = n
             if n == 'longe': continue
             if o.matrix_world != I4: o.data.transform(o.matrix_world); o.matrix_world = I4.copy()
-            uv_metros(o)
+            if not o.get('uvp'): uv_metros(o)
     return GRUPOS
 
 # ---------------------------------------------------------------- luz
@@ -233,9 +273,9 @@ DIA = dict(sol=3.2, ceu=2.8, tom=(1.18, .97, .74))
 def reforcos(): return [(eixo_vao(f, a, l) @ Matrix.Translation((l / 200, .50, 1.2)) @ Matrix.Rotation(math.radians(90), 4, 'X'), l / 100, e) for (f, a, l, *_), e in zip(VAOS, (26, 26, 14, 16))]
 IS_LUZ = ((1060, 171), (1290, 182))
 SONDAS = {'sala': (6.6, -5.4, 1.35), 'entrada': (6.9, -2.5, 1.35), 'cozinha': (4.1, -5.6, 1.35), 'corredor': (10.3, -3.25, 1.35), 'suite': (12.4, -5.4, 1.35), 'quarto': (11.2, -5.4, 1.35), 'is1': (10.6, -1.8, 1.35), 'is2': (13.0, -1.9, 1.35)}
-NAV = (2.4, -9.4, 13.0, 9.0); INI = (6.2, -2.4); FORA = (8.0, -6.0, 1.5)
+NAV = (2.4, -9.4, 13.0, 9.0); INI = (6.0, -2.05); FORA = (8.0, -6.0, 1.5)
 CAMS_EXTRA = [(11.94, -ESPELHO / 100 + u, z) for u in (-.55, 0, .55) for z in (.12, .7, 1.3, 1.95)]      # pontos junto ao espelho da suite
-CHEGADAS = {'Sala': (7.9, -4.95), 'Cozinha': (4.05, -4.8), 'Entrada': (6.2, -2.4), 'Corredor': (9.4, -3.25), 'Suite': (12.35, -3.9), 'Quarto': (11.2, -5.0), 'IS suite': (13.15, -2.1), 'IS': (10.4, -1.9)}
+CHEGADAS = {'Sala': (6.7, -4.75), 'Cozinha': (4.05, -4.8), 'Entrada': (6.0, -2.05), 'Corredor': (9.4, -3.25), 'Suite': (12.35, -3.9), 'Quarto': (11.2, -5.0), 'IS suite': (13.15, -2.1), 'IS': (10.4, -1.9)}
 def tapar():
     """envolvente opaca só para o cálculo: caixa exterior menos os vãos, e o miolo dos caixilhos"""
     bm = bmesh.new()
@@ -261,7 +301,6 @@ def noturno(nova):
     for x, y, v in PLP_EXT:
         for s, e in ((1, 8), (-1, 22)): q = nova('SPOT', e, R(v, x, y, 4, 2.0 + s * .085), spot_size=math.radians(115), spot_blend=.8, shadow_soft_size=.03); q.rotation_euler = (math.pi * (s > 0), 0, 0)
     nova('POINT', 62, (MESA[0] / 100, -MESA[1] / 100, 1.72), (1, .85, .68), shadow_soft_size=.15)
-    a, b = (Vector((p[0] / 100, -p[1] / 100)) for p in ARCO); p = a + (b - a).normalized() * 1.80; nova('POINT', 70, (p.x, p.y, 1.875), shadow_soft_size=.03)
     for v, x, y in CAMAS:
         for u in (-93, 93): nova('SPOT', 15, R(v, x, y, 23.5, 1.33, u), (1, .85, .68), spot_size=math.radians(150), spot_blend=.35, shadow_soft_size=.03)
     for x, y, v in ESPELHOS: nova('POINT', 7, R(v, x, y, 9, 2.06), (1, .85, .68), shadow_soft_size=.05)
