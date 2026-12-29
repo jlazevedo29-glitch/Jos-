@@ -99,8 +99,8 @@ def sanitarias():
 # pontos centrados com os objetos, a pedido do cliente
 FOCOS = ((917, 502, 20, H), (1018, 502, 20, H), (1118, 502, 20, H), (1234, 347, 20, H), (1338, 347, 20, H),
          (408, 500, 18, H), (408, 600, 18, H), (408, 700, 18, H), (1053, 171, 18, H), (1130, 171, 18, H), (1218, 182, 18, H), (1302, 182, 18, H))
-MESA = (702, 392); SOFA = (448, 546); MC = (646, 606); MP = (714, 648); ARCO = ((470, 526), (646, 606)); OLIVEIRA = (700, 750); MOVEL = 615; QUADRO = 627
-DISCOS = [(530.5, 318, 'e', 1.75), (873.9, 392, 'w', 1.75), (614.5, 781, 'n', 1.62), (977, 384.8, 'n', 1.75)]
+MESA = (676, 376); SOFA = (448, 642); MC = (619, 642); ARCO = ((468, 512), (619, 642)); OLIVEIRA = (704, 750); MOVEL = 625; QUADRO = 627
+DISCOS = [(530.5, 318, 'e', 1.75), (873.9, 410, 'w', 1.75), (614.5, 781, 'n', 1.62), (977, 384.8, 'n', 1.75)]
 CAMAS = (('w', 1458.1, 600.6), ('e', 886.1, 647)); ESPELHO = 496
 PLP_EXT = ((614.5, YN, 's'), (936.7, YN, 's'), (1228, YN, 's')); PAVIM = None
 UIS = (('n', 1228, 781, 'UI 2.10.1'), ('n', 936.7, 770.8, 'UI 2.10.2'), ('n', 614.5, 781, 'UI 2.10.3')); UI_Z = J.UI_Z
@@ -128,39 +128,38 @@ def eletricidade(): _u(); U.eletricidade()
 
 # ---------------------------------------------------------------- mobiliário
 def sofa(x, y):
-    """sofá em L em bouclé cru, 194 x 232 cm, de frente para a televisão, com a chaise do lado da janela; x, y: canto noroeste"""
-    b = Y.bloco; b('sofab', x + 6, x + 92, y + 6, y + 226, .035, .25, raio=.05, barriga=.006); b('sofab', x + 84, x + 188, y + 140, y + 226, .035, .25, raio=.05, barriga=.006)
-    b('sofabr', x + 2, x + 98, y, y + 24, .04, .60, raio=.10, barriga=.02)
-    for p, q in ((24, 81), (81.6, 138), (138.6, 229)): b('sofae', x, x + 30, y + p, y + q, .20, .76, raio=.10, barriga=.022)
-    for p, q, e in ((24.5, 80.8, 100), (81.4, 137.6, 100), (138.4, 230, 194)): b('sofaas', x + 26, x + e, y + p, y + q, .22, .45, raio=.085, barriga=.028)
-    for yy, xx, d, m, rz, inc in ((48, 47, .50, 'salva', 10, 68), (70, 59, .42, 'papel', -9, 62), (206, 47, .54, 'areia', -10, 68), (180, 58, .48, 'salva', 7, 64), (154, 50, .42, 'ocre', 14, 66)): J.almofada('alm', Vector(((x + xx) / 100, -(y + yy) / 100, .44 + d * .44)), (d, d, .17), m, (0, math.radians(inc), math.radians(rz)), 2.5)
+    """sofá direito de três lugares em bouclé cru, 215 x 98 cm, encosto a poente em x; y: eixo"""
+    b = Y.bloco; b('sofab', x + 6, x + 92, y - 104, y + 104, .035, .25, raio=.05, barriga=.006)
+    for s in (-1, 1): b('sofabr', x + 2, x + 96, *sorted((y + s * 107.5, y + s * 85.5)), .04, .60, raio=.10, barriga=.02)
+    for i in range(3): p = y - 85.2 + 56.8 * i; b('sofae', x, x + 30, p + .3, p + 56.5, .20, .76, raio=.10, barriga=.022); b('sofaas', x + 26, x + 98, p + .3, p + 56.5, .22, .45, raio=.085, barriga=.028)
+    for yy, xx, d, m, rz, inc in ((-62, 47, .50, 'salva', 10, 68), (-40, 60, .42, 'papel', -9, 62), (60, 47, .50, 'areia', -12, 68), (35, 58, .46, 'salva', 8, 64)): J.almofada('alm', Vector(((x + xx) / 100, -(y + yy) / 100, .44 + d * .44)), (d, d, .17), m, (0, math.radians(inc), math.radians(rz)), 2.5)
 def mobiliario():
     L = pecas(J.mobiliario); N = lambda *n: [o for o in L if base(o) in n]; G[0] = 'movel'
     cl = [o for o in L if meio(o)[0] > 500 and meio(o)[1] > 490 and base(o) not in ('cortina', 'calha', 'painel', 'painelt', 'ap', 'apa', 'apf', 'apt', 'apo')]
     for (v, x, y), t, m in zip(CAMAS, ({'terracota': 'salva', 'manta': 'areia'}, {'terracota': 'ocre', 'manta': 'salva'}), ((P.mesa_pedra, P.mesa_pedra), (P.mesa_latao, P.mesa_toro))): Y.cama(cl, v, x, y, t, m)
     # zona de estar: sofá de costas para a cozinha, de frente para a televisão, com o candeeiro em arco por cima da mesa de centro
-    sofa(*SOFA); caixa('tapete', 500, 806, 556, 772, 0, .024, 'tapete', .011, 4); J.arco(*((p[0] / 100, -p[1] / 100) for p in ARCO))
-    x, y = MC; torno('mc', x, y, [(.001, .345), (.41, .345), (.425, .35), (.43, .362), (.428, .378), (.42, .385), (.001, .385)], 'madeira', 96); torno('mcp', x, y, [(.001, .02), (.212, .02), (.22, .03), (.22, .345)], 'madeira', 72)
-    torno('mp', *MP, [(.001, .29), (.235, .29), (.25, .298), (.25, .322), (.24, .33), (.001, .33)], 'estremoz', 88); torno('mpp', *MP, [(.001, .02), (.155, .02), (.16, .03), (.13, .29)], 'estremoz', 64)
-    torno('tabuleiro', x - 8, y - 8, [(.001, .393), (.165, .393), (.168, .418), (.178, .418), (.178, .387), (.17, .385), (.001, .385)], 'nogueira', 64)
-    torno('vasinho', x - 13, y - 5, [(.001, .394), (.045, .394), (.058, .43), (.052, .48), (.030, .52), (.033, .535), (.028, .535), (.001, .51)], 'papel', 40); ramos((x - 13) / 100, -(y - 5) / 100, .52, 9, .20, .13, 'areia', .006); torno('jarro', x - 2, y - 14, [(.001, .394), (.04, .394), (.045, .41), (.043, .46), (.036, .472), (.001, .474)], 'salva', 40)
-    caixa('liv', x + 4, x + 27, y + 4, y + 21, .3855, .406, 'livro2', .002, 1); caixa('liv', x + 5, x + 25, y + 5, y + 20, .406, .424, 'papel', .002, 1); torno('taca', *MP, [(.001, .331), (.04, .331), (.085, .36), (.092, .385), (.087, .385), (.075, .362), (.001, .34)], 'areia', 48)
+    sofa(*SOFA); caixa('tapete', 500, 800, 540, 760, 0, .024, 'tapete', .011, 4); J.arco(*((p[0] / 100, -p[1] / 100) for p in ARCO))
+    x, y = MC; caixa('mc', x - 36, x + 36, y - 90, y + 90, .30, .345, 'madeira', .010, 3)                          # mesa de centro comprida, paralela ao sofá
+    for s in (-1, 1): caixa('mcp', x - 27, x + 27, y + s * 58 - 6, y + s * 58 + 6, .02, .30, 'madeira', .010, 3)
+    torno('tabuleiro', x, y - 44, [(.001, .353), (.185, .353), (.188, .378), (.198, .378), (.198, .347), (.19, .345), (.001, .345)], 'nogueira', 64)
+    torno('vasinho', x - 5, y - 49, [(.001, .354), (.045, .354), (.058, .39), (.052, .44), (.030, .48), (.033, .495), (.028, .495), (.001, .47)], 'papel', 40); ramos((x - 5) / 100, -(y - 49) / 100, .48, 9, .22, .13, 'areia', .006); torno('jarro', x + 7, y - 38, [(.001, .354), (.04, .354), (.045, .37), (.043, .42), (.036, .432), (.001, .434)], 'salva', 40)
+    caixa('liv', x - 14, x + 9, y + 12, y + 43, .3455, .367, 'livro2', .002, 1); caixa('liv', x - 12, x + 8, y + 14, y + 41, .367, .385, 'papel', .002, 1); torno('taca', x + 4, y + 66, [(.001, .346), (.04, .346), (.085, .375), (.092, .40), (.087, .40), (.075, .377), (.001, .355)], 'estremoz', 48)
     A.oliveira(*OLIVEIRA)
     # móvel suspenso e televisão, na parede das três tomadas
     a0 = MOVEL - 82.5; o = caixa('mbaixo', 836, 873.7, a0, a0 + 165, .20, .50, 'madeira', .002, 1); o['veio'] = 1
     for i in range(3): o = caixa('mbaixof', 834, 836, a0 + 55 * i + .15, a0 + 55 * i + 54.85, .202, .498, 'madeira', .0015, 1); o['veio'] = 1; o['desl'] = i * .8
     caixa('tv', 869.6, 873.6, MOVEL - 40, MOVEL + 40, .85, 1.35, 'preto'); caixa('tv', 867.4, 869.8, MOVEL - 72.5, MOVEL + 72.5, .72, 1.535, 'preto', .002, 1); caixa('tve', 867.2, 867.5, MOVEL - 71.8, MOVEL + 71.8, .73, 1.528, 'ecra')
     caixa('liv', 844, 866, a0 + 10, a0 + 40, .501, .52, 'livro2', .002, 1); caixa('liv', 845, 864, a0 + 12, a0 + 38, .52, .536, 'papel', .002, 1); torno('taca', 855, a0 + 25, [(.001, .537), (.03, .537), (.058, .566), (.062, .588), (.058, .588), (.05, .57), (.001, .545)], 'areia', 40)
-    # mesa de refeições 180 x 90 no sentido da sala, seis lugares: dois nas pontas
-    x, y = MESA; caixa('mj', x - 45, x + 45, y - 90, y + 90, .715, .75, 'madeira', .008, 3)
-    for s in (-1, 1): caixa('mjp', x - 30, x + 30, y + s * 58 - 5, y + s * 58 + 5, 0, .715, 'madeira', .012, 3)
+    # mesa de refeições 160 x 90 atravessada na sala, seis lugares: dois nas pontas (esquema do cliente)
+    x, y = MESA; caixa('mj', x - 80, x + 80, y - 45, y + 45, .715, .75, 'madeira', .008, 3)['veio'] = 1
+    for s in (-1, 1): caixa('mjp', x + s * 50 - 5, x + s * 50 + 5, y - 30, y + 30, 0, .715, 'madeira', .012, 3)
     for q in (-1, 1):
-        for dy in (-36, 36): Y.cadeira_m(x + q * 55, y + dy, q * math.pi / 2)
-        Y.cadeira_m(x, y + q * 101, 0 if q > 0 else math.pi)
-    caixa('caminho', x - 17, x + 17, y - 52, y + 52, .7503, .7525, 'linho', .001, 1)
-    torno('jarra', x, y - 6, [(.001, .753), (.06, .753), (.082, .80), (.082, .87), (.055, .935), (.036, .96), (.040, .985), (.034, .985), (.03, .96), (.001, .94)], 'papel', 56); folhas('ramagem', (x / 100, -(y - 6) / 100, 1.12), 420, .26, .36, .05)
-    torno('prato', x + 2, y + 30, [(.001, .753), (.10, .753), (.14, .775), (.142, .781), (.10, .762), (.001, .76)], 'nogueira', 56)
-    for a, d, h in ((.3, .042, 0), (2.4, .042, 0), (4.5, .042, 0), (1.2, .005, .055)): torno('fruta', x + 2 + 100 * d * math.cos(a), y + 30 + 100 * d * math.sin(a), [(.001, 0), (.02, .003), (.034, .018), (.038, .036), (.034, .055), (.02, .068), (.001, .071)], 'laranja', 28, .762 + h)
+        for dx in (-33, 33): Y.cadeira_m(x + dx, y + q * 55, 0 if q > 0 else math.pi)
+        Y.cadeira_m(x + q * 91, y, q * math.pi / 2)
+    caixa('caminho', x - 48, x + 48, y - 17, y + 17, .7503, .7525, 'linho', .001, 1)
+    torno('jarra', x - 6, y, [(.001, .753), (.06, .753), (.082, .80), (.082, .87), (.055, .935), (.036, .96), (.040, .985), (.034, .985), (.03, .96), (.001, .94)], 'papel', 56); folhas('ramagem', ((x - 6) / 100, -y / 100, 1.12), 420, .26, .36, .05)
+    torno('prato', x + 28, y + 2, [(.001, .753), (.10, .753), (.14, .775), (.142, .781), (.10, .762), (.001, .76)], 'nogueira', 56)
+    for a, d, h in ((.3, .042, 0), (2.4, .042, 0), (4.5, .042, 0), (1.2, .005, .055)): torno('fruta', x + 28 + 100 * d * math.cos(a), y + 2 + 100 * d * math.sin(a), [(.001, 0), (.02, .003), (.034, .018), (.038, .036), (.034, .055), (.02, .068), (.001, .071)], 'laranja', 28, .762 + h)
     p = []
     for i in range(73): t = math.pi * (i / 72 - .5) * .97; p.append((.33 * math.cos(t)**.72 + .045 - .0025 * (i % 2), 1.72 + .125 * math.sin(t)))
     torno('cand', x, y, p, 'papel', 80); tubo('cabo', [(x / 100, -y / 100, 1.53), (x / 100, -y / 100, 1.98)], .006, 'preto', suave=False); tubo('cabo', [(x / 100, -y / 100, 1.98), (x / 100, -y / 100, H)], .0028, 'preto', suave=False); cil('floreta', x, y, H - .03, H, .055, 'preto', bisel=.004); torno('lamp', x, y, [(.001, 1.67), (.03, 1.68), (.045, 1.72), (.03, 1.76), (.001, 1.77)], 'luz', 24)
@@ -239,7 +238,7 @@ IS_LUZ = ((1060, 171), (1290, 182))
 SONDAS = {'sala': (6.6, -5.4, 1.35), 'entrada': (6.9, -2.5, 1.35), 'cozinha': (4.1, -5.6, 1.35), 'corredor': (10.3, -3.25, 1.35), 'suite': (12.4, -5.4, 1.35), 'quarto': (11.2, -5.4, 1.35), 'is1': (10.6, -1.8, 1.35), 'is2': (13.0, -1.9, 1.35)}
 NAV = (2.4, -9.4, 13.0, 9.0); INI = (6.2, -2.4); FORA = (8.0, -6.0, 1.5)
 CAMS_EXTRA = [(11.94, -ESPELHO / 100 + u, z) for u in (-.55, 0, .55) for z in (.12, .7, 1.3, 1.95)]      # pontos junto ao espelho da suite
-CHEGADAS = {'Sala': (5.75, -4.65), 'Cozinha': (4.05, -4.8), 'Entrada': (6.2, -2.4), 'Corredor': (9.4, -3.25), 'Suite': (12.35, -3.9), 'Quarto': (11.2, -5.0), 'IS suite': (13.15, -2.1), 'IS': (10.4, -1.9)}
+CHEGADAS = {'Sala': (7.9, -4.95), 'Cozinha': (4.05, -4.8), 'Entrada': (6.2, -2.4), 'Corredor': (9.4, -3.25), 'Suite': (12.35, -3.9), 'Quarto': (11.2, -5.0), 'IS suite': (13.15, -2.1), 'IS': (10.4, -1.9)}
 def tapar():
     """envolvente opaca só para o cálculo: caixa exterior menos os vãos, e o miolo dos caixilhos"""
     bm = bmesh.new()
