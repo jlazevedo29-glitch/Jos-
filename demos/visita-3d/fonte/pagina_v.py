@@ -26,13 +26,14 @@ bloco("const SONDAS = {", "let MAT;", """const SONDAS = {
   fora:     { p: [0, 0, 0], a: [-1e4, -1e4, -1e4], b: [1e4, 1e4, 1e4] } };
 """)
 bloco("const DIV = {", "let nav, yaw", """const DIV = {
-  'Sala': [5.02, 4.7, 7.9, 6.6, .8], 'Cozinha': [4.7, 7.15, 3.4, 4.4, 1.1], 'Entrada': [5.95, 1.95, 7.5, 5.6, 1.0], 'Corredor': [9.15, 3.25, 12.2, 3.35, 1.25], 'Suite': [12.35, 3.9, 13.9, 6.9, .9], 'IS da suite': [13.3, 2.3, 12.5, 1.0, 1.0], 'Quarto': [11.2, 5.0, 9.4, 7.0, .9], 'Inst. sanitária': [10.9, 2.15, 9.8, .95, 1.0] };
+  'Sala': [5.02, 4.7, 7.9, 6.6, .8], 'Cozinha': [4.7, 7.15, 3.4, 4.4, 1.1], 'Entrada': [5.95, 1.95, 7.5, 5.6, 1.0], 'Corredor': [9.1, 3.1, 12.2, 3.3, 1.25], 'Suite': [12.3, 4.95, 14.1, 6.9, .85], 'IS da suite': [13.3, 2.3, 12.5, 1.0, 1.0], 'Quarto': [11.2, 5.0, 9.4, 7.0, .9], 'Inst. sanitária': [10.9, 2.15, 9.8, .95, 1.0] };
 const nomeDe = (x, z) => x < 8.8 ? (x < 4.9 && z > 3.6 ? 'Cozinha' : z < 2.7 ? 'Entrada' : 'Sala') : x > 11.72 ? (z < 2.82 ? 'IS da suite' : 'Suite') : z < 2.6 ? 'Inst. sanitária' : z < 3.92 ? 'Corredor' : 'Quarto';
 """)
 bloco("  const is1 = x > 8.85", "  if (g === 'movel') return DECOR;", """  const is1 = x > 8.85 && x < 11.68 && z > .9 && z < 2.53, is2 = x > 11.9 && z > .9 && z < 2.76, is = is1 || is2, col = z > 3.6 && z < 4.25 && x > 3.5, mic = x < 3.6 && z > 7.1, coz = col && x < 5.32 || x < 3.6 && z > 3.6;
   const vao = !is && z > 7.95;
   if (g === 'especial' && z > 3.5) return ['Espelho pousado', 'Espelho de 1,20 × 2,10 m com moldura em carvalho. Elemento ilustrativo, não incluído na fração.'];
 """)
+t("  if (g === 'fora') return n === 'bronze'", "  if (g === 'fora' && z < 7.7 && x < 3) return acabamento('greige', 'fixo', { x: 3.2, y, z });      // junta entre portas da cozinha\n  if (g === 'fora') return n === 'bronze'")
 t("z < -.62 ? ['Envolvente'", "z > 9.25 ? ['Envolvente'")
 t("if (x > 3.7 && x < 4.9 && z > 8.45 &&", "if (x < 5.4 && z > 1.7 && z < 2.76 &&")
 bloco("  if (vao && ['bronze'", "  if (n === 'vidro' ||", "  if (vao && ['bronze', 'vidro', 'inox'].includes(n)) return ['Janela', 'Caixilho em PVC Caixiave W76 com película à cor bronze e vidro duplo.'];\n")
@@ -45,6 +46,7 @@ t("cerâmico Aleluia Flow Stone Sand, 45 × 90 cm", "cerâmico Aleluia Flow Ston
 t("Os candeeiros da mesa e de chão e os dois focos da cozinha são proposta de decoração.", "O candeeiro da mesa e os três focos da cozinha são proposta de decoração.")
 t("dv === 'IS da suite' || dv === 'Suite' && pos.y > 5.3, dv === 'Suite' && pos.y <= 5.3]", "dv === 'IS da suite' || dv === 'Suite' && pos.y < 3.7 && pos.x > 12.5, dv === 'Suite' && !(pos.y < 3.7 && pos.x > 12.5)]")
 t("[[10.53, 7.980, Math.PI], [13.02, 7.980, Math.PI]]", "[[10.53, .969, 0], [13.02, .969, 0]]")
+t("'IS da suite': 1.1, 'Quarto': 1.15, 'Suite': 1.2, 'Entrada': 1.25", "'IS da suite': 1.1, 'Quarto': .98, 'Suite': 1.02, 'Entrada': 1.15")
 assert 'fração U' not in s, 'sobras da U'
 D = f'{R}/visita-3d-v'; open(f'{D}/index.html', 'w').write(s); shutil.copy(f'{R}/../site/assets/plantas/V.svg', f'{D}/planta-V.svg')
 for q in ('sala', 'quarto', 'is'): shutil.copy(f'{R}/visita-3d-u/imagem_{q}.webp', D)

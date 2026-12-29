@@ -151,7 +151,7 @@ function material(chave, grupo, env) {
 
 /* Divisões: posição de chegada e para onde se olha (x, z do modelo; z cresce para sul) */
 const DIV = {
-  'Sala': [5.02, 4.7, 7.9, 6.6, .8], 'Cozinha': [4.7, 7.15, 3.4, 4.4, 1.1], 'Entrada': [5.95, 1.95, 7.5, 5.6, 1.0], 'Corredor': [9.15, 3.25, 12.2, 3.35, 1.25], 'Suite': [12.35, 3.9, 13.9, 6.9, .9], 'IS da suite': [13.3, 2.3, 12.5, 1.0, 1.0], 'Quarto': [11.2, 5.0, 9.4, 7.0, .9], 'Inst. sanitária': [10.9, 2.15, 9.8, .95, 1.0] };
+  'Sala': [5.02, 4.7, 7.9, 6.6, .8], 'Cozinha': [4.7, 7.15, 3.4, 4.4, 1.1], 'Entrada': [5.95, 1.95, 7.5, 5.6, 1.0], 'Corredor': [9.1, 3.1, 12.2, 3.3, 1.25], 'Suite': [12.3, 4.95, 14.1, 6.9, .85], 'IS da suite': [13.3, 2.3, 12.5, 1.0, 1.0], 'Quarto': [11.2, 5.0, 9.4, 7.0, .9], 'Inst. sanitária': [10.9, 2.15, 9.8, .95, 1.0] };
 const nomeDe = (x, z) => x < 8.8 ? (x < 4.9 && z > 3.6 ? 'Cozinha' : z < 2.7 ? 'Entrada' : 'Sala') : x > 11.72 ? (z < 2.82 ? 'IS da suite' : 'Suite') : z < 2.6 ? 'Inst. sanitária' : z < 3.92 ? 'Corredor' : 'Quarto';
 let nav, yaw = 0, pit = 0, rota = [], olhar = null, vel = new THREE.Vector2();
 const pos = new THREE.Vector2(DIV.Sala[0], DIV.Sala[1]);
@@ -183,6 +183,7 @@ function acabamento(n, g, { x, y, z }) {
   const vao = !is && z > 7.95;
   if (g === 'especial' && z > 3.5) return ['Espelho pousado', 'Espelho de 1,20 × 2,10 m com moldura em carvalho. Elemento ilustrativo, não incluído na fração.'];
   if (g === 'movel') return DECOR;
+  if (g === 'fora' && z < 7.7 && x < 3) return acabamento('greige', 'fixo', { x: 3.2, y, z });      // junta entre portas da cozinha
   if (g === 'fora') return n === 'bronze' ? ['Guarda e pilares da varanda', 'Aço lacado à cor bronze.'] : n === 'branco' ? ['Unidade exterior', 'Unidade exterior do ar condicionado, na posição do projeto de AVAC. Modelo ilustrativo.'] : z > 9.25 ? ['Envolvente', 'Representação ilustrativa do espaço exterior.'] : y < .02 ? ['Pavimento da varanda', 'Lajetas de betão.'] : ['Betão', 'Painéis de fachada em betão pré-fabricado à vista, pigmentado à cor bege.'];
   if (x < 5.4 && z > 1.7 && z < 2.76 && ['lacado', 'inox', 'cromado', 'junta', 'preto'].includes(n) && y > .001) return ['Porta de entrada', 'Porta TRIA Invita S.1, em madeira lacada pelo interior.'];
   if (vao && ['bronze', 'vidro', 'inox'].includes(n)) return ['Janela', 'Caixilho em PVC Caixiave W76 com película à cor bronze e vidro duplo.'];
@@ -308,7 +309,7 @@ function desenha() {
 function ciclo(t) {
   const dt = Math.min(.05, (t - ult) / 1000 || .016); 
   if (ult && !document.hidden) { quadros = quadros * .96 + (t - ult) * .04; if (quadros > 34 && dpr > 1 && t > 6000) { dpr = Math.max(1, dpr - .25); R.setPixelRatio(dpr); tamanho(); quadros = 16; } }
-  ult = t; brilho += (brilhoAlvo - brilho) * (1 - Math.exp(-dt * 14)); olho += (((modo === 'noite' ? { 'Entrada': 1.2, 'Corredor': 1.35, 'Quarto': 1.12, 'Suite': 1.12 } : { 'Inst. sanitária': 1.15, 'IS da suite': 1.1, 'Quarto': 1.15, 'Suite': 1.2, 'Entrada': 1.25, 'Corredor': 1.5 })[divAtual] || 1) - olho) * (1 - Math.exp(-dt * 2)); R.toneMappingExposure = EXPO[modo] * brilho * olho; anda(dt); desenha(); requestAnimationFrame(ciclo);
+  ult = t; brilho += (brilhoAlvo - brilho) * (1 - Math.exp(-dt * 14)); olho += (((modo === 'noite' ? { 'Entrada': 1.2, 'Corredor': 1.35, 'Quarto': 1.12, 'Suite': 1.12 } : { 'Inst. sanitária': 1.15, 'IS da suite': 1.1, 'Quarto': .98, 'Suite': 1.02, 'Entrada': 1.15, 'Corredor': 1.5 })[divAtual] || 1) - olho) * (1 - Math.exp(-dt * 2)); R.toneMappingExposure = EXPO[modo] * brilho * olho; anda(dt); desenha(); requestAnimationFrame(ciclo);
 }
 (async () => {
   try {
