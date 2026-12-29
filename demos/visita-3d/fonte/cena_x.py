@@ -191,6 +191,9 @@ IS_LUZ = ((1690, 735),)
 SONDAS = {'sala': (18.95, -4.4, 1.35), 'cozinha': (22.4, -2.4, 1.35), 'entrada': (20.6, -7.4, 1.35), 'corredor': (17.45, -6.17, 1.35), 'quarto': (17.3, -3.4, 1.35), 'is1': (16.9, -7.2, 1.35)}
 NAV = (14.4, -9.2, 10.2, 10.0); INI = (20.6, -7.9); FORA = (19.5, -2.6, 1.5)
 CAMS_EXTRA = [(17.73, -ESPELHO / 100 + u, z) for u in (-.55, 0, .55) for z in (.12, .7, 1.3, 1.95)]      # pontos junto ao espelho do quarto
+def _rx(x, y0, y1, z0, z1): return [(x, -y0, z0), (x, -y1, z0), (x, -y1, z1), (x, -y0, z1)]      # retângulo vertical virado a nascente ou a poente
+REMATES = (('fixo', 'carvalho@cozinha', (-1, 0, 0), _rx(23.414, 1.580, 1.645, .10, .868)), ('casca', 'parede@cozinha', (-1, 0, 0), _rx(21.2982, 1.236, 1.250, 0, 2.40), (21.299, -1.232, 1.2)), ('fixo', 'greige@cozinha', (-1, 0, 0), _rx(21.2984, 1.244, 1.568, .06, .106)), ('casca', 'parede@entrada', (1, 0, 0), _rx(20.1146, 8.022, 8.040, 0, 2.40), (20.114, -8.05, 1.2)))
+LUZ_IGUAL = {33: 32, 34: 32}                                         # tiras de parede ao lado do aro da porta de entrada
 CHEGADAS = {'Sala': (18.95, -4.7), 'Cozinha': (22.4, -2.5), 'Entrada': (20.6, -7.9), 'Corredor': (17.45, -6.17), 'Quarto': (17.35, -3.2), 'IS': (16.6, -7.2)}
 def tapar():
     """envolvente opaca só para o cálculo: caixa exterior menos os vãos, e o miolo dos caixilhos"""

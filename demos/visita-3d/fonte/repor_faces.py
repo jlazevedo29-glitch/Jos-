@@ -22,12 +22,18 @@ for g, m, q, n, uv, nome in mortas:
         u, w = r.random(), r.random(); P = (A * (1 - u) + B * u) * (1 - w) + (D * (1 - u) + C * u) * w; x, y = r.choice(livres); v = Vector((x, y, 1.58)) - P; L = v.length; v /= L
         if v.dot(n) > .004 and bvh.ray_cast(P + n * .0012 + v * .0008, v, L)[0] is None: k += 1
     if k: R.append((g, m, q, n, uv))
+PL = {}
+for g, m, n, q, *pl in getattr(cena, 'REMATES', ()):     # remates finos por cima de folgas entre peças: grupo, material@divisão, normal, quatro cantos em metros e, se preciso, o ponto do mesmo grupo de onde copiar a luz
+    q = [Vector(v) for v in q]; n = Vector(n); q = q if (q[1] - q[0]).cross(q[2] - q[0]).dot(n) > 0 else q[::-1]; R.append((g, m, q, n, [(v.y if abs(n.x) > .5 else v.x, v.z) for v in q])); PL[len(R) - 1] = pl[0] if pl else None
 bpy.ops.wm.open_mainfile(filepath=f'{W}/r/pronta.blend')
 for k in K:
     o = bpy.data.objects['G_' + k]; me = o.data; mats = [m.name for m in me.materials]; lm = me.uv_layers['LM'].data; novas = []; I = np.asarray(Image.open(f'{W}/m_dia/luz_{k}.webp').convert('L')); T = len(I); uvm = {f.index: np.mean([lm[i].uv[:] for i in f.loop_indices], 0) for f in me.polygons if f.area > .0004}
     claro = {i for i, u in uvm.items() if I[min(T - 1, int((1 - u[1]) * T)), min(T - 1, int(u[0] * T))] > 70}      # só copia luz de superfícies à vista
-    for g, m, q, n, uv in R:
+    for iR, (g, m, q, n, uv) in enumerate(R):
         if g != k: continue
+        if PL.get(iR):
+            pt = Vector(PL[iR]); ok, p, _, fi = o.closest_point_on_mesh(pt); fc = me.polygons[fi]; v = np.array([me.vertices[i].co[:] for i in fc.vertices]); u = np.array([lm[i].uv[:] for i in fc.loop_indices])
+            t = np.r_[np.array(p[:]) - v[0], 1] @ np.linalg.lstsq(np.c_[v - v[0], np.ones(len(v))], u, rcond=1e-5)[0]; novas.append((q, uv, next(i for i, x in enumerate(mats) if x == m), t)); continue
         c = sum(q, Vector()) / 4; ok = [f for f in me.polygons if mats[f.material_index].split('@')[0] == m.split('@')[0] and f.area > .02 and f.index in claro] or [f for f in me.polygons if mats[f.material_index].split('@')[0] == m.split('@')[0]]
         f = min(ok, key=lambda f: (f.center - c).length + (0 if mats[f.material_index] == m else 2) + (0 if f.normal.dot(n) > .9 else .6)); novas.append((q, uv, f.material_index, np.mean([lm[i].uv[:] for i in f.loop_indices], 0)))
     for a_, b_ in getattr(cena, 'LUZ_IGUAL', {}).items() if k == 'casca' else ():          # tiras estreitas quase tapadas: luz uniforme, igual à do meio da face vizinha
