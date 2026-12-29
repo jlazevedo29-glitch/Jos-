@@ -47,7 +47,7 @@ for k in K:
     bm.to_mesh(me); bm.free(); print(k, 'repostas', len(novas))
 me = bpy.data.objects['G_movel'].data      # telas dos quadros: 2 mm à frente da moldura, senão as duas superfícies misturam-se quando vistas de lado
 for f in me.polygons:
-    if me.materials[f.material_index].name.startswith('quadro_x') and f.area > 1:
+    if me.materials[f.material_index].name.startswith(('quadro_x', 'quadro_w')) and f.area > 1:
         n = f.normal.copy()
         for i in f.vertices: me.vertices[i].co += n * .002
 bpy.ops.wm.save_as_mainfile(filepath=f'{W}/r/pronta2.blend', copy=True)
