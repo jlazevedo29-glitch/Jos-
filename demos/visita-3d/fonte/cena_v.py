@@ -10,7 +10,7 @@ from cena_a import loc, pousado
 from cena_u import forno
 from mathutils import Vector, Matrix
 # paleta própria desta fração: bouclé cru, verde-sálvia e ocre
-DEF['ocre'] = ((.60, .40, .19), *DEF['manta'][1:]); DEF['salva'] = ((.40, .43, .34), *DEF['manta'][1:]); DEF['quadro_v1'] = (None, 'quadro_v1', 'uv', .85, 0, None); DEF['quadro_v2'] = (None, 'quadro_v2', 'uv', .85, 0, None)
+DEF['ocre'] = ((.60, .40, .19), *DEF['manta'][1:]); DEF['salva'] = ((.40, .43, .34), *DEF['manta'][1:]); DEF['tapete_v'] = ((.93, .855, .74), 'boucle', (.42, .42), 1, 0, 'boucle_n'); DEF['quadro_v1'] = (None, 'quadro_v1', 'uv', .85, 0, None); DEF['quadro_v2'] = (None, 'quadro_v2', 'uv', .85, 0, None)
 
 # ---------------------------------------------------------------- paredes
 YP, YN, YI = 806.4, 818.7, 797.1                                       # painel de betão da fachada sul (faces interior e exterior) e forra
@@ -99,7 +99,7 @@ def sanitarias():
 # pontos centrados com os objetos, a pedido do cliente
 FOCOS = ((917, 502, 20, H), (1018, 502, 20, H), (1118, 502, 20, H), (1234, 347, 20, H), (1338, 347, 20, H),
          (408, 500, 18, H), (408, 600, 18, H), (408, 700, 18, H), (1053, 171, 18, H), (1130, 171, 18, H), (1218, 182, 18, H), (1302, 182, 18, H))
-MESA = (676, 376); SOFA = (565.5, 652); ARCO = ((546, 520), (670, 652)); OLIVEIRA = (519, 745); MOVEL = 625; QUADRO = 627
+MESA = (676, 376); SOFA = (565.5, 652); ARCO = ((543, 740), (674, 617)); OLIVEIRA = (528, 548); APOIO = (687, 560); MOVEL = 625; QUADRO = 627
 DISCOS = [(530.5, 318, 'e', 1.75), (873.9, 410, 'w', 1.75), (614.5, 781, 'n', 1.62), (977, 384.8, 'n', 1.75)]
 CAMAS = (('w', 1458.1, 600.6), ('e', 886.1, 647)); ESPELHO = 496
 PLP_EXT = ((614.5, YN, 's'), (936.7, YN, 's'), (1228, YN, 's')); PAVIM = None
@@ -138,7 +138,9 @@ def mobiliario():
     cl = [o for o in L if meio(o)[0] > 500 and meio(o)[1] > 490 and base(o) not in ('cortina', 'calha', 'painel', 'painelt', 'ap', 'apa', 'apf', 'apt', 'apo')]
     for (v, x, y), t, m in zip(CAMAS, ({'terracota': 'salva', 'manta': 'areia'}, {'terracota': 'ocre', 'manta': 'salva'}), ((P.mesa_pedra, P.mesa_pedra), (P.mesa_latao, P.mesa_toro))): Y.cama(cl, v, x, y, t, m)
     # zona de estar: sofá no alinhamento do troço opaco da fachada, de frente para a televisão, com o candeeiro em arco por cima
-    sofa(*SOFA); caixa('tapete', 604, 826, 536, 768, 0, .024, 'tapete', .011, 4); J.arco(*((p[0] / 100, -p[1] / 100) for p in ARCO))
+    sofa(*SOFA); caixa('tapete', 548, 826, 526, 770, 0, .024, 'tapete_v', .011, 4); J.arco(*((p[0] / 100, -p[1] / 100) for p in ARCO))
+    x, y = APOIO; torno('mp', x, y, [(.001, .455), (.19, .455), (.20, .462), (.20, .478), (.192, .485), (.001, .485)], 'estremoz', 72); torno('mpp', x, y, [(.001, .024), (.115, .024), (.12, .034), (.035, .10), (.030, .40), (.07, .455)], 'estremoz', 56)      # mesa de apoio junto ao braço do sofá
+    torno('jarro', x - 5, y - 4, [(.001, .486), (.04, .486), (.052, .515), (.046, .56), (.028, .59), (.031, .605), (.026, .605), (.001, .58)], 'salva', 40); torno('copo', x + 7, y + 5, [(.001, .486), (.032, .486), (.036, .495), (.036, .56), (.032, .56), (.031, .50), (.001, .495)], 'areia', 36)
     A.oliveira(*OLIVEIRA)
     # móvel suspenso e televisão, na parede das três tomadas
     a0 = MOVEL - 82.5; o = caixa('mbaixo', 836, 873.7, a0, a0 + 165, .20, .50, 'madeira', .002, 1); o['veio'] = 1
