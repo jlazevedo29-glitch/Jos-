@@ -346,9 +346,9 @@ DIA = dict(sol=3.2, ceu=4.0, tom=(1.17, .97, .77))
 def reforcos(): return [(eixo_vao(f, a, l) @ Matrix.Translation((l / 200, .50, 1.2)) @ Matrix.Rotation(math.radians(90), 4, 'X'), l / 100, e) for (f, a, l, *_), e in zip(VAOS, (52, 26))]
 IS_LUZ = ((690, 750),)
 SONDAS = {'sala': (4.55, -5.4, 1.35), 'cozinha': (1.95, -2.6, 1.35), 'entrada': (4.9, -7.3, 1.35), 'corredor': (6.15, -6.44, 1.35), 'quarto': (7.0, -4.6, 1.35), 'is1': (6.9, -7.5, 1.35)}
-NAV = (0.4, -9.1, 8.8, 14.4); ILHAS = ((5.0, 1.2),); INI = (5.05, -7.5); FORA = (5.0, 1.6, 1.5)
+NAV = (0.4, -9.1, 8.8, 8.2); INI = (5.05, -7.5); FORA = (5.0, 1.6, 1.5)
 CAMS_EXTRA = []
-CHEGADAS = {'Sala': (4.55, -5.5), 'Cozinha': (1.95, -2.7), 'Entrada': (5.05, -7.5), 'Quarto': (6.6, -4.9), 'IS': (6.75, -7.5), 'Terraço': (5.0, 1.2)}
+CHEGADAS = {'Sala': (4.55, -5.5), 'Cozinha': (1.95, -2.7), 'Entrada': (5.05, -7.5), 'Quarto': (6.6, -4.9), 'IS': (6.75, -7.5)}
 def tapar():
     """envolvente opaca só para o cálculo: caixa exterior menos os vãos, e o miolo dos caixilhos"""
     bm = bmesh.new()

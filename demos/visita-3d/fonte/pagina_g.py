@@ -1,4 +1,4 @@
-"""Gera a página da fração G (demos/visita-3d-g/index.html) a partir da página da fração H. O terraço é uma zona à parte: passa-se da sala ou do quarto para lá com um escurecer curto."""
+"""Gera a página da fração G (demos/visita-3d-g/index.html) a partir da página da fração H.  O terraço vê-se da sala e do quarto; por decisão do cliente, para já não se anda nele."""
 import os, shutil
 R = os.path.dirname(os.path.abspath(__file__)) + '/../..'; s = open(f'{R}/visita-3d-h/index.html').read()
 def t(a, b, n=1):
@@ -6,7 +6,7 @@ def t(a, b, n=1):
 def bloco(a, b, novo):
     global s; assert s.count(a) == 1, a; i = s.index(a); j = s.index(b, i); s = s[:i] + novo + s[j:]
 t('<title>Terrea, visita 3D à fração H</title>', '<title>Terrea, visita 3D à fração G</title>')
-bloco('<meta name="claude:search"', '<link rel="stylesheet"', '<meta name="claude:search" content="Visita virtual em 3D a um apartamento T1 do empreendimento Terrea (fração G, 48,3 m², piso 1, a norte, com terraço de 41 m²). A pessoa anda pela sala com cozinha aberta, entrada, corredor, quarto, instalação sanitária e terraço na primeira pessoa, com rato, teclado ou toque, como numa visita Matterport. Luz natural e luz da noite realistas, planta com a posição e atalhos por divisão.">\n')
+bloco('<meta name="claude:search"', '<link rel="stylesheet"', '<meta name="claude:search" content="Visita virtual em 3D a um apartamento T1 do empreendimento Terrea (fração G, 48,3 m², piso 1, a norte, com terraço de 41 m²). A pessoa anda pela sala com cozinha aberta, entrada, corredor, quarto e instalação sanitária na primeira pessoa, com rato, teclado ou toque, como numa visita Matterport. Luz natural e luz da noite realistas, terraço mobilado visto das janelas, planta com a posição e atalhos por divisão.">\n')
 t('<h1>Fração H, T1</h1>', '<h1>Fração G, T1</h1>'); t('</span> · 41,3 m² · Piso 1</p>', '</span> · 48,3 m² + terraço · Piso 1</p>'); t('A preparar a visita à fração H', 'A preparar a visita à fração G'); t('planta-H.svg', 'planta-G.svg')
 MX, MZ, ML, MA = .353, -5.9, 9.15, 14.95
 t('width:98.78%;left:0.58%;top:0.95%', 'width:100%;left:0;top:0'); t('aspect-ratio:11.3/7.36', f'aspect-ratio:{ML}/{MA}')
@@ -22,16 +22,10 @@ bloco("const SONDAS = {", "let MAT;", """const SONDAS = {
   fora:     { p: [0, 0, 0], a: [-1e4, -1e4, -1e4], b: [1e4, 1e4, 1e4] } };
 """)
 bloco("const DIV = {", "let nav, yaw", """const DIV = {
-  'Sala': [5.0, 6.3, 3.9, 1.6, .95], 'Cozinha': [2.35, 3.45, .9, 2.1, 1.1], 'Entrada': [5.05, 7.6, 3.2, 5.0, .95], 'Quarto': [6.35, 5.3, 8.1, 2.3, .85], 'Inst. sanitária': [6.35, 7.2, 7.6, 7.75, 1.0], 'Terraço': [5.0, .1, 4.6, -4.5, .95] };
-const LAFORA = z => z < .85, nomeDe = (x, z) => LAFORA(z) ? 'Terraço' : x < 5.65 ? (x < 2.504 && z < 4.21 ? 'Cozinha' : z > 6.9 ? 'Entrada' : 'Sala') : z < 5.89 ? 'Quarto' : x < 6.755 && z < 6.98 ? 'Corredor' : 'Inst. sanitária';
+  'Sala': [5.0, 6.3, 3.9, 1.6, .95], 'Cozinha': [2.35, 3.45, .9, 2.1, 1.1], 'Entrada': [5.05, 7.6, 3.2, 5.0, .95], 'Quarto': [6.35, 5.3, 8.1, 2.3, .85], 'Inst. sanitária': [6.35, 7.2, 7.6, 7.75, 1.0] };
+const nomeDe = (x, z) => x < 5.65 ? (x < 2.504 && z < 4.21 ? 'Cozinha' : z > 6.9 ? 'Entrada' : 'Sala') : z < 5.89 ? 'Quarto' : x < 6.755 && z < 6.98 ? 'Corredor' : 'Inst. sanitária';
 """)
-# passagem para o terraço e de volta
-bloco("function irPara(nome) {", "\n", """function salta(x, z, ol) { if (salta.a) return; salta.a = 1; const p = perto(x, z) || [x, z], f = () => { pos.set(...p); rota = []; vel.set(0, 0); if (ol) { yaw = ol.yaw; pit = ol.pit; } olhar = null; brilhoAlvo = 1; salta.a = 0; }; if (matchMedia('(prefers-reduced-motion:reduce)').matches) return f(); brilhoAlvo = .04; setTimeout(f, 280); }
-function vaiA(x, z) { const p = perto(x, z); if (p && LAFORA(p[1]) !== LAFORA(pos.y)) { rota = []; salta(...p); } else rota = caminho(x, z); }
-function irPara(nome) { const d = DIV[nome], [a, b] = dirPara(d[0], d[1], d[2], d[3], d[4]); if (LAFORA(d[1]) !== LAFORA(pos.y)) salta(d[0], d[1], { yaw: a, pit: b }); else { rota = caminho(d[0], d[1]); olhar = { yaw: a, pit: b }; } tela.focus({ preventScroll: true }); }""")
-t("if (q) { rota = caminho(q.x, q.z);", "if (q) { vaiA(q.x, q.z);"); t("rota = caminho(MX + (e.clientX - r.left) / r.width * ML, MZ + (e.clientY - r.top) / r.height * MA);", "vaiA(MX + (e.clientX - r.left) / r.width * ML, MZ + (e.clientY - r.top) / r.height * MA);")
-t("'Quarto': 1.12, 'Suite': 1.12 }", "'Quarto': 1.12, 'Terraço': 1.5 }"); t("'Quarto': .98, 'Suite': 1.02,", "'Quarto': .98, 'Terraço': .45,")
-t("const PAV = z => z === 'Cozinha' ? 'cerâmico Aleluia Flow Stone Sand, 45 × 90 cm, junto à bancada, e madeira na restante área'", "const PAV = z => z === 'Terraço' ? 'lajetas de betão, 50 × 50 cm' : z === 'Cozinha' ? 'cerâmico Aleluia Flow Stone Sand, 45 × 90 cm'")
+t("const PAV = z => z === 'Cozinha' ? 'cerâmico Aleluia Flow Stone Sand, 45 × 90 cm, junto à bancada, e madeira na restante área'", "const PAV = z => z === 'Cozinha' ? 'cerâmico Aleluia Flow Stone Sand, 45 × 90 cm'")
 bloco("  const is1 = x > 5.88", "  if (g === 'movel') return DECOR;", """  const is1 = x > 5.7 && x < 8.52 && z > 6.56 && z < 8.33 && (z > 7.03 || x > 6.81), is = is1, altos = x > 1.89, coz = x < 2.52 && z < 4.22 && z > 1;
   const vao = !is && z < 1.02 && z > .7;
 """)
@@ -53,7 +47,7 @@ bloco("    if (x < 6.55 && z < 1.96 &&", "  }\n", "")
 t("const ent = x > 5.7 && x < 6.42 && z > 2.9 && z < 4.95, roup = ent || x > 9.95 && z > 3.35 && z < 5.9;", "const ent = x < 4.54 && z > 7.98, roup = ent || x > 6.8 && z > 4.62 && z < 6.45;")
 t("Inclui o quadro elétrico. O aro em carvalho segue a imagem de conceito.", "Inclui o quadro elétrico e a máquina de lavar roupa.")
 t("Os três focos da cozinha são proposta de decoração.", "Os dois focos da cozinha e as lanternas do terraço são proposta de decoração.")
-t("h.point.z > 6.09) h = hs.find(k => k.object.userData.n !== 'vidro' && k.object.userData.g === 'fora' && k.point.z > 6.88 && k.point.z < 7.75) || h;   // através da janela", "!LAFORA(pos.y) && h.point.z < 1.02) h = hs.find(k => k.object.userData.n !== 'vidro' && k.object.userData.g === 'fora' && k.point.z < .85) || h;   // da sala e do quarto toca-se no que está no terraço")
+t("h.point.z > 6.09) h = hs.find(k => k.object.userData.n !== 'vidro' && k.object.userData.g === 'fora' && k.point.z > 6.88 && k.point.z < 7.75) || h;   // através da janela", "h.point.z < 1.02) h = hs.find(k => k.object.userData.n !== 'vidro' && k.object.userData.g === 'fora' && k.point.z < .85) || h;   // da sala e do quarto toca-se no que está no terraço")
 t("ve = [dv === 'Inst. sanitária' || pos.x > 4 && pos.x < 5.83 && pos.y > 1.6 && pos.y < 3.2]", "ve = [dv === 'Inst. sanitária' || dv === 'Corredor' || dv === 'Quarto']")
 t("[[7.054, 3.224, Math.PI]]", "[[6.17, 8.269, Math.PI]]")
 assert 'fração H' not in s and 'planta-H' not in s, 'sobras da H'

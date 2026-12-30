@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Terrea, visita 3D à fração G</title>
-<meta name="claude:search" content="Visita virtual em 3D a um apartamento T1 do empreendimento Terrea (fração G, 48,3 m², piso 1, a norte, com terraço de 41 m²). A pessoa anda pela sala com cozinha aberta, entrada, corredor, quarto, instalação sanitária e terraço na primeira pessoa, com rato, teclado ou toque, como numa visita Matterport. Luz natural e luz da noite realistas, planta com a posição e atalhos por divisão.">
+<meta name="claude:search" content="Visita virtual em 3D a um apartamento T1 do empreendimento Terrea (fração G, 48,3 m², piso 1, a norte, com terraço de 41 m²). A pessoa anda pela sala com cozinha aberta, entrada, corredor, quarto e instalação sanitária na primeira pessoa, com rato, teclado ou toque, como numa visita Matterport. Luz natural e luz da noite realistas, terraço mobilado visto das janelas, planta com a posição e atalhos por divisão.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Instrument+Sans:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#f4efe7;--paper:#fbf8f3;--ink:#2f2a24;--mute:#7c7062;--line:#e3d9cb;--acc:#a8613f}
@@ -149,8 +149,8 @@ function material(chave, grupo, env) {
 
 /* Divisões: posição de chegada e para onde se olha (x, z do modelo; z cresce para sul) */
 const DIV = {
-  'Sala': [5.0, 6.3, 3.9, 1.6, .95], 'Cozinha': [2.35, 3.45, .9, 2.1, 1.1], 'Entrada': [5.05, 7.6, 3.2, 5.0, .95], 'Quarto': [6.35, 5.3, 8.1, 2.3, .85], 'Inst. sanitária': [6.35, 7.2, 7.6, 7.75, 1.0], 'Terraço': [5.0, .1, 4.6, -4.5, .95] };
-const LAFORA = z => z < .85, nomeDe = (x, z) => LAFORA(z) ? 'Terraço' : x < 5.65 ? (x < 2.504 && z < 4.21 ? 'Cozinha' : z > 6.9 ? 'Entrada' : 'Sala') : z < 5.89 ? 'Quarto' : x < 6.755 && z < 6.98 ? 'Corredor' : 'Inst. sanitária';
+  'Sala': [5.0, 6.3, 3.9, 1.6, .95], 'Cozinha': [2.35, 3.45, .9, 2.1, 1.1], 'Entrada': [5.05, 7.6, 3.2, 5.0, .95], 'Quarto': [6.35, 5.3, 8.1, 2.3, .85], 'Inst. sanitária': [6.35, 7.2, 7.6, 7.75, 1.0] };
+const nomeDe = (x, z) => x < 5.65 ? (x < 2.504 && z < 4.21 ? 'Cozinha' : z > 6.9 ? 'Entrada' : 'Sala') : z < 5.89 ? 'Quarto' : x < 6.755 && z < 6.98 ? 'Corredor' : 'Inst. sanitária';
 let nav, yaw = 0, pit = 0, rota = [], olhar = null, vel = new THREE.Vector2();
 const pos = new THREE.Vector2(DIV.Sala[0], DIV.Sala[1]);
 const cel = (x, z) => [Math.floor((x - nav.x0) / nav.passo), Math.floor((-z - nav.y0) / nav.passo)];
@@ -169,12 +169,10 @@ function caminho(x, z) {
   const s = []; let a = A, i = 0; while (i < ps.length - 1) { let j = ps.length - 1; while (j > i + 1 && !reta(a, ps[j])) j--; s.push(ps[j]); a = ps[j]; i = j; } return s;
 }
 const dirPara = (x, z, X, Z, y) => [Math.atan2(-(X - x), -(Z - z)), Math.atan2(y - OLHOS, Math.hypot(X - x, Z - z))];
-function salta(x, z, ol) { if (salta.a) return; salta.a = 1; const p = perto(x, z) || [x, z], f = () => { pos.set(...p); rota = []; vel.set(0, 0); if (ol) { yaw = ol.yaw; pit = ol.pit; } olhar = null; brilhoAlvo = 1; salta.a = 0; }; if (matchMedia('(prefers-reduced-motion:reduce)').matches) return f(); brilhoAlvo = .04; setTimeout(f, 280); }
-function vaiA(x, z) { const p = perto(x, z); if (p && LAFORA(p[1]) !== LAFORA(pos.y)) { rota = []; salta(...p); } else rota = caminho(x, z); }
-function irPara(nome) { const d = DIV[nome], [a, b] = dirPara(d[0], d[1], d[2], d[3], d[4]); if (LAFORA(d[1]) !== LAFORA(pos.y)) salta(d[0], d[1], { yaw: a, pit: b }); else { rota = caminho(d[0], d[1]); olhar = { yaw: a, pit: b }; } tela.focus({ preventScroll: true }); }
+function irPara(nome) { const d = DIV[nome]; rota = caminho(d[0], d[1]); const [a, b] = dirPara(d[0], d[1], d[2], d[3], d[4]); olhar = { yaw: a, pit: b }; tela.focus({ preventScroll: true }); }
 
 /* Acabamentos: mapa de quantidades (cap. 1.6 a 1.13), mapa de vãos e folhas 207, 209 e 1011. Reconhece a superfície pelo material, grupo e posição (x, y altura, z para sul) */
-const PAV = z => z === 'Terraço' ? 'lajetas de betão, 50 × 50 cm' : z === 'Cozinha' ? 'cerâmico Aleluia Flow Stone Sand, 45 × 90 cm' : /^(Inst|IS)/.test(z) ? 'cerâmico Aleluia Specks' : 'multicamada LICO Wood Longus, Cortina Oak Alabaster';
+const PAV = z => z === 'Cozinha' ? 'cerâmico Aleluia Flow Stone Sand, 45 × 90 cm' : /^(Inst|IS)/.test(z) ? 'cerâmico Aleluia Specks' : 'multicamada LICO Wood Longus, Cortina Oak Alabaster';
 const DECOR = ['Mobiliário e decoração', 'Elemento ilustrativo, não incluído na fração.'];
 function acabamento(n, g, { x, y, z }) {
   // aparelhagem, luminárias e ar condicionado: o mais próximo do ponto tocado (posições vindas dos projetos de especialidade)
@@ -225,7 +223,7 @@ function fechaAcab() { $('acab').hidden = true; marca.visible = false; }
 function toca(e) {                                                  // true: tocou numa superfície com acabamento; false: chão, segue a andar
   noChao(e); const hs = raio.intersectObjects(tudo, false).filter(h => h.object.visible || h.object.userData.n === 'espelho'); let h = hs[0]; if (!h) return false;
   if (h.object.userData.n === 'vidro') { const k = hs.find(k => k.object.userData.n !== 'vidro'); if (k && k.object.userData.g === 'fora' && k.distance < h.distance + 2) h = k; }   // através da janela: guarda da varanda
-  if (h.object.userData.n === 'vidro' && !LAFORA(pos.y) && h.point.z < 1.02) h = hs.find(k => k.object.userData.n !== 'vidro' && k.object.userData.g === 'fora' && k.point.z < .85) || h;   // da sala e do quarto toca-se no que está no terraço
+  if (h.object.userData.n === 'vidro' && h.point.z < 1.02) h = hs.find(k => k.object.userData.n !== 'vidro' && k.object.userData.g === 'fora' && k.point.z < .85) || h;   // da sala e do quarto toca-se no que está no terraço
   const nv = h.face.normal.clone().transformDirection(h.object.matrixWorld), u = h.object.userData; if (h.point.y < .06 && nv.y > .7 && u.n !== 'inox') return false;
   const a = acabamento(u.n, u.g, h.point); if (!a) return false; const [d] = [nomeDe(pos.x, pos.y)];
   if (nv.dot(raio.ray.direction) > 0) nv.negate(); marca.position.copy(h.point).addScaledVector(nv, .004); marca.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nv); marca.scale.setScalar(Math.max(.7, h.distance / 2.2)); marca.visible = true;
@@ -273,7 +271,7 @@ tela.addEventListener('pointermove', e => {
   if (!P) { if (e.pointerType === 'mouse' && nav) { const q = noChao(e), c = q && q.y < .1 && perto(q.x, q.z, .3); alvoM.visible = !!c; if (c) alvoM.position.set(c[0], .022, c[1]); } return; }
   if (e.pointerId !== P.id) return; const s = 2.6 / Math.min(innerHeight, 900); if (Math.hypot(e.clientX - P.x0, e.clientY - P.y0) > 6) { P.m = 1; olhar = null; alvoM.visible = false; }
   yaw += (e.clientX - P.x) * s; pit = Math.max(-1.25, Math.min(1.1, pit + (e.clientY - P.y) * s)); P.x = e.clientX; P.y = e.clientY; });
-const larga = e => { if (!P || e.pointerId !== P.id) return; if (!P.m && e.type === 'pointerup' && performance.now() - P.t < 500) { if (toca(e)) { P = null; tela.classList.remove('arrasta'); return; } fechaAcab(); const q = noChao(e); if (q) { vaiA(q.x, q.z); olhar = null; some(); } } P = null; tela.classList.remove('arrasta'); };
+const larga = e => { if (!P || e.pointerId !== P.id) return; if (!P.m && e.type === 'pointerup' && performance.now() - P.t < 500) { if (toca(e)) { P = null; tela.classList.remove('arrasta'); return; } fechaAcab(); const q = noChao(e); if (q) { rota = caminho(q.x, q.z); olhar = null; some(); } } P = null; tela.classList.remove('arrasta'); };
 tela.addEventListener('pointerup', larga); tela.addEventListener('pointercancel', larga);
 tela.addEventListener('wheel', e => { e.preventDefault(); cam.fov = Math.max(40, Math.min(82, cam.fov + e.deltaY * .02)); cam.updateProjectionMatrix(); }, { passive: false });
 const al = $('alav'); let jid = null;
@@ -284,7 +282,7 @@ $('salas').innerHTML = Object.keys(DIV).map(n => `<button type="button" data-n="
 $('salas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { irPara(b.dataset.n); some(); } });
 /* planta: a caixa mostra x 0.353 a 9.50 m e z -5.9 a 9.05 m */
 const MX = 0.353, MZ = -5.9, ML = 9.15, MA = 14.95;
-$('mapaCx').addEventListener('click', e => { const r = $('mapaCx').getBoundingClientRect(); vaiA(MX + (e.clientX - r.left) / r.width * ML, MZ + (e.clientY - r.top) / r.height * MA); olhar = null; });
+$('mapaCx').addEventListener('click', e => { const r = $('mapaCx').getBoundingClientRect(); rota = caminho(MX + (e.clientX - r.left) / r.width * ML, MZ + (e.clientY - r.top) / r.height * MA); olhar = null; });
 const toque = matchMedia('(pointer:coarse)').matches; $('ajuda').textContent = toque ? 'Toque no chão para andar e arraste para olhar. Toque numa parede ou num móvel para ver o acabamento.' : 'Clique no chão para andar e arraste para olhar. Clique numa parede ou num móvel para ver o acabamento.';
 let sumiu = false; function some() { if (!sumiu) { sumiu = true; setTimeout(() => { $('ajuda').style.opacity = 0; setTimeout(() => $('ajuda').hidden = true, 700); }, 1500); } }
 
@@ -316,7 +314,7 @@ function desenha() {
 function ciclo(t) {
   const dt = Math.min(.05, (t - ult) / 1000 || .016); 
   if (ult && !document.hidden) { quadros = quadros * .96 + (t - ult) * .04; if (quadros > 34 && dpr > 1 && t > 6000) { dpr = Math.max(1, dpr - .25); R.setPixelRatio(dpr); tamanho(); quadros = 16; } }
-  ult = t; brilho += (brilhoAlvo - brilho) * (1 - Math.exp(-dt * 14)); olho += (((modo === 'noite' ? { 'Entrada': 1.2, 'Corredor': 1.35, 'Quarto': 1.12, 'Terraço': 1.5 } : { 'Inst. sanitária': 1.15, 'IS da suite': 1.1, 'Quarto': .98, 'Terraço': .45, 'Entrada': 1.15, 'Corredor': 1.5 })[divAtual] || 1) - olho) * (1 - Math.exp(-dt * 2)); R.toneMappingExposure = EXPO[modo] * brilho * olho; anda(dt); desenha(); requestAnimationFrame(ciclo);
+  ult = t; brilho += (brilhoAlvo - brilho) * (1 - Math.exp(-dt * 14)); olho += (((modo === 'noite' ? { 'Entrada': 1.2, 'Corredor': 1.35, 'Quarto': 1.12, 'Suite': 1.12 } : { 'Inst. sanitária': 1.15, 'IS da suite': 1.1, 'Quarto': .98, 'Suite': 1.02, 'Entrada': 1.15, 'Corredor': 1.5 })[divAtual] || 1) - olho) * (1 - Math.exp(-dt * 2)); R.toneMappingExposure = EXPO[modo] * brilho * olho; anda(dt); desenha(); requestAnimationFrame(ciclo);
 }
 (async () => {
   try {
