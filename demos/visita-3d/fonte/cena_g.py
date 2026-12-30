@@ -58,6 +58,7 @@ def coz_poente():
     G[0] = 'fixo'; g = 'greige'; L = 59.5; F = 60.5; W = 259.9; k, fo, ga, ll = 63, 80, 140, 200; a, b, c, d = 206, 254, 12, 48
     caixa('rodacoz', .1, W, 0, 51, 0, .1, g)
     for r in ((.1, a - 1, 0, 56, .1, .868), (b + 1, W - .1, 0, 56, .1, .868), (a - 1, b + 1, 0, 56, .1, .66), (a - 1, b + 1, 0, c - 1, .66, .868), (a - 1, b + 1, d + 1, 56, .66, .868)): caixa('fundo', *r, 'junta')
+    caixa('frente', 59.6, k - .1, 56, L, .1, .868, 'carvalho', .0015, 1)      # remate do canto
     frentes(k, fo, L, .1, .868, [], 'carvalho'); frentes(fo, ga, L, .1, .27, [], 'carvalho'); forno(fo, ga, .275, .86, L); puxador(fo - 5, L, .80, 0, 1)
     for z0, z1 in ((.1, .36), (.36, .62), (.62, .868)): frentes(ga, ll, L, z0, z1, [], 'carvalho'); puxador((ga + ll) / 2, L, (z0 + z1) / 2, 0, 1)
     frentes(ll, W - 3, L, .1, .868, [], 'carvalho'); puxador(ll + 6, L, .80, 0, 1); caixa('frente', W - 2.9, W, 56, L, .1, .868, 'carvalho', .0015, 1)
