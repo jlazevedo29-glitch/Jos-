@@ -265,6 +265,10 @@ def mesa_jantar_ext(x, y):
     for u in (-1, 1):
         caixa('mjextp', *sorted((x + u * 81, x + u * 86)), y - 36, y + 36, .665, .715, 'bronze', .002, 1)
         for s in (-1, 1): caixa('mjextp', *sorted((x + u * 81, x + u * 86)), *sorted((y + s * 36, y + s * 41)), 0, .665, 'bronze', .002, 1)
+LANT = ((206, -286, 0, .15), (640, -470, 0, .15), (330, -185, .745, .10))      # lanternas portáteis de decoração: x, y, cota, altura do difusor
+def lanterna(x, y, z, h):
+    r = h * .52; torno('lantb', x, y, [(.001, 0), (r + .012, 0), (r + .012, .022), (.001, .022)], 'bronze', 48, z); torno('lantd', x, y, [(r, .022), (r, .022 + h), (r - .012, .034 + h), (.001, .034 + h)], 'papel', 48, z); torno('lantb', x, y, [(.001, .034 + h), (r - .01, .034 + h), (r - .01, .046 + h), (.001, .046 + h)], 'bronze', 48, z)
+    tubo('lanta', [((x + 100 * r * math.cos(t)) / 100, -y / 100, z + .05 + h * .9 + (r + .02) * math.sin(t)) for t in [math.pi * i / 16 for i in range(17)]], .004, 'bronze')
 def mobiliario_exterior():
     """refeições a poente e estar a nascente, na proposta aprovada pelo cliente"""
     n0 = len(GRUPOS['fora']); mesa_jantar_ext(290, -185)
@@ -273,6 +277,7 @@ def mobiliario_exterior():
     caixa('tapext', 616, 846, -478, -262, 0, .012, 'tapete_v', .005, 2); sofa_ext(731, -446, 0); A.poltrona_ext(686, -282, math.radians(188)); A.poltrona_ext(776, -282, math.radians(172)); mesa_ext(731, -366, .34, .34); mesa_ext(830, -450, .19, .46)
     torno('taca', 722, -370, [(.001, .341), (.05, .341), (.095, .372), (.10, .40), (.094, .40), (.085, .376), (.001, .352)], 'salvia', 40)
     A.oliveira(172, -318)
+    for q in LANT: lanterna(*q)
     torno('potoext', 842, 20, [(.001, 0), (.17, 0), (.185, .012), (.225, .38), (.225, .44), (.205, .44), (.20, .405), (.001, .405)], 'ardosia', 64); torno('terra', 842, 20, [(.001, .41), (.20, .408)], 'terra', 40)
     for o in GRUPOS['fora'][n0:]: o.data.transform(Matrix.Translation((0, 0, -.02)) @ o.matrix_world); o.matrix_world = I4.copy()
 DEF['ardosia'] = ((.150, .165, .150), *DEF['manta'][1:])
@@ -367,8 +372,9 @@ def noturno(nova):
     for x, y, v, z in DISCOS:
         nova('POINT', .28, R(v, x, y, 5, z), (1, .80, .58), shadow_soft_size=.012); q = nova('AREA', 6, R(v, x, y, 5.6, z), shape='DISK', size=.33); q.matrix_world = _vira(v, x, y, z) @ T(0, 5.6) @ Matrix.Rotation(math.radians(-90), 4, 'X'); q.visible_camera = False
     for x, y, v in PLP_EXT:
-        for s, e in ((1, 8), (-1, 22)): q = nova('SPOT', e, R(v, x, y, 4, 2.0 + s * .085), spot_size=math.radians(115), spot_blend=.8, shadow_soft_size=.03); q.rotation_euler = (math.pi * (s > 0), 0, 0)
-    for x, y, v in PLP_MURO: q = nova('SPOT', 9, R(v, x, y, 6, ZM), spot_size=math.radians(140), spot_blend=.8, shadow_soft_size=.03); q.rotation_euler = (0, 0, 0)
+        for s, e in ((1, 26), (-1, 120)): q = nova('SPOT', e, R(v, x, y, 4, 2.0 + s * .085), spot_size=math.radians(115), spot_blend=.8, shadow_soft_size=.03); q.rotation_euler = (math.pi * (s > 0), 0, 0)
+    for x, y, v in PLP_MURO: q = nova('SPOT', 80, R(v, x, y, 6, ZM), spot_size=math.radians(140), spot_blend=.8, shadow_soft_size=.03); q.rotation_euler = (0, 0, 0)
+    for x, y, z, h in LANT: nova('POINT', 45 if h > .12 else 20, (x / 100, -y / 100, z + .022 + h / 2), (1, .80, .58), shadow_soft_size=.03)
     nova('POINT', 58, (MESA[0] / 100, -MESA[1] / 100, 1.72), (1, .85, .68), shadow_soft_size=.15)
     for v, x, y in CAMAS:
         for u in (-93, 93): nova('SPOT', 15, R(v, x, y, 23.5, 1.33, u), (1, .85, .68), spot_size=math.radians(150), spot_blend=.35, shadow_soft_size=.03)
