@@ -1,16 +1,26 @@
 #!/usr/bin/env python3
-"""Fração espelhada a partir de uma visita já fechada. Espelha em x (nascente/poente) o modelo, os reflexos, a circulação e a página; os mapas de luz são os mesmos,
-porque seguem as coordenadas de cada superfície. A luz de dia espelhada corresponde ao sol à mesma altura, do outro lado do sul (manhã em vez de tarde, ou o contrário).
+"""Fração espelhada a partir de uma visita já fechada. Espelha em x (nascente/poente) o modelo, os reflexos, a circulação e a página; os mapas de luz da noite são os mesmos,
+porque seguem as coordenadas de cada superfície. A luz de dia é calculada de novo na cena de origem com o sol trocado de lado (SOL_ESPELHO=1 cozer.py): depois de espelhada, o sol fica na posição real.
 Só serve para frações com planta, vãos e especialidades simétricas: confirmar antes nas folhas do projeto.
-Uso: espelho.py <letra nova>"""
+Uso: espelho.py <letra nova> <pasta com os mapas de dia já montados por montar_mapas.py> [pasta da página de origem, quando não é uma visita entregue: N, de cena_n.py e pagina_n.py]"""
 import sys, os, re, json, base64, struct, shutil, glob, numpy as np; from PIL import Image
 AQUI = os.path.dirname(os.path.abspath(__file__)); DM = os.path.abspath(AQUI + '/../..')
-F = {'C': dict(de='D', M=7.726, vb=(723.2, 722.9)), 'K': dict(de='J', M=8.517, vb=(851.3, 852.2))}                        # M: soma das coordenadas x de dois pontos simétricos; vb: largura das duas plantas do sítio
-L = sys.argv[1]; f = F[L]; A = f['de']; M = f['M']; O = f'{DM}/visita-3d' + ('' if A == 'J' else f'-{A.lower()}'); D = f'{DM}/visita-3d-{L.lower()}'
+F = {'C': dict(de='D', M=7.726, vb=(723.2, 722.9)), 'K': dict(de='J', M=8.517, vb=(851.3, 852.2)),
+     'AI': dict(de='AF', M=6.65, vb=(620, 620), troca=(('a poente e a sul', 'a nascente e a sul'), ('vão poente', 'vão nascente'))), 'AH': dict(de='AG', M=10.92, vb=(1012, 1012)),
+     'N': dict(de='Y', M=9.93, vb=(1083.2, 1135.9), x0=.30)}
+#                        # M: soma das coordenadas x de dois pontos simétricos; vb: largura das duas plantas do sítio; x0: x da margem esquerda da planta nova, se as margens não forem simétricas
+L, DIA = sys.argv[1:3]; ORI = sys.argv[3] if len(sys.argv) > 3 else None; f = F[L]; A = f['de']; M = f['M']; O = f'{DM}/visita-3d' + ('' if A == 'J' else f'-{A.lower()}'); D = f'{DM}/visita-3d-{L.lower()}'
+if ORI: O = ORI
 os.makedirs(D + '/tex', exist_ok=True)
 for p in glob.glob(O + '/luz_*.webp') + glob.glob(O + '/imagem_*.webp') + [O + '/materiais.json']: shutil.copy(p, D)
+for p in ('casca', 'casca_g', 'fixo', 'fixo_g', 'movel', 'movel_g', 'fora'):
+    q = f'{DIA}/luz_{p.replace("_g", "")}' + ('_g' if '_g' in p else '') + '.webp'; assert Image.open(q).size == Image.open(f'{O}/{os.path.basename(q)}').size, q; shutil.copy(q, D)
 for p in glob.glob(O + '/tex/*'): shutil.copy(p, D + '/tex')
-shutil.copy(f'{DM}/../site/assets/plantas/{L}.svg', f'{D}/planta-{L}.svg')
+if L not in ('AH', 'AI'): shutil.copy(f'{DM}/../site/assets/plantas/{L}.svg', f'{D}/planta-{L}.svg')
+else:                                                                      # piso 5: a planta do sítio tem erros; espelha a corrigida, com os textos direitos
+    v = open(f'{O}/planta-{A}.svg').read(); w = f['vb'][0]; i = v.index('</style>') + 8; k = v.index('<g', v.index('class="ln"')); corpo, tx = v[i:k], []
+    corpo = re.sub(r'<text x="([\d.]+)"(.*?)</text>', lambda m: tx.append(f'<text x="{w - float(m.group(1)):g}"{m.group(2)}</text>') or '', corpo); assert '<text' not in corpo and len(tx) > 5
+    open(f'{D}/planta-{L}.svg', 'w').write(v[:i].replace(f'fração {A} ', f'fração {L} ') + f'<g transform="translate({w} 0) scale(-1 1)">{corpo}</g>' + ''.join(tx) + v[k:])
 
 # ---- modelo: posições e normais em x, e sentido dos triângulos
 b = base64.b64decode(json.load(open(O + '/apartamento.json'))['glb']); n = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + n]); B = bytearray(b[28 + n:]); H = (b[:20], b[20 + n:28 + n])
@@ -38,6 +48,8 @@ c = json.load(open(O + '/circulacao.json')); c['linhas'] = [l[::-1] for l in c['
 
 # ---- panorâmicas: u passa a 1,5 - u
 for p in glob.glob(O + '/pano_*.webp'):
+    if 'pano_fora' in p: shutil.copy(p, D); continue                      # o fundo é igual em todas as visitas
+    if not p.endswith('_n.webp'): p = f'{DIA}/{os.path.basename(p)}'
     I = np.asarray(Image.open(p)); W = I.shape[1]; Image.fromarray(I[:, (W * 3 // 2 - 1 - np.arange(W)) % W]).save(f'{D}/{os.path.basename(p)}', lossless=True, quality=70, method=4)
 
 # ---- página
@@ -53,10 +65,13 @@ def sonda(m):
 i, k = s.index('const SONDAS = {'), s.index('let MAT;'); s = s[:i] + re.sub(r"\{ p: \[([^\]]+)\],\s*a: \[([^\]]+)\],\s*b: \[([^\]]+)\] \}", sonda, s[i:k]) + s[k:]
 i, k = s.index('const DIV = {'), s.index('const nomeDe ='); s = s[:i] + re.sub(r"(: )\[([^\]]+)\]", lambda m: ': ' + lst((lambda d: [M - d[0], d[1], M - d[2], *d[3:]])(num(m.group(2)))), s[i:k]) + s[k:]
 rx(r'const nomeDe = \(x, z\) => (.*?);\n', lambda m: f'const ESP = {M};                                                 // fração espelhada: x aqui = ESP - x na fração {A}, onde estão escritas as regras das divisões e dos acabamentos\nconst nomeDaOrigem = (x, z) => {m.group(1)};\nconst nomeDe = (x, z) => nomeDaOrigem(ESP - x, z);\n')
-t('function acabamento(n, g, { x, y, z }) {', 'function acabamento(n, g, { x, y, z }) {\n  x = ESP - x;')
+if "return acabamento('greige'" in s:                                      # a função chama-se a si própria: a conversão fica por fora
+    t('function acabamento(n, g, { x, y, z }) {', 'const acabamento = (n, g, { x, y, z }) => acabOrigem(n, g, { x: ESP - x, y, z });\nfunction acabOrigem(n, g, { x, y, z }) {'); t("return acabamento('greige'", "return acabOrigem('greige'")
+else: t('function acabamento(n, g, { x, y, z }) {', 'function acabamento(n, g, { x, y, z }) {\n  x = ESP - x;')
 m = re.search(r'const MX = (-?[\d.]+), MZ = (-?[\d.]+), ML = ([\d.]+), MA = ([\d.]+);', s); assert m; mx, mz, ml, ma = map(float, m.groups()); nx = M - mx - ml; t(m.group(0), f'const MX = {r3(nx)}, MZ = {r3(mz)}, ML = {r3(ml)}, MA = {r3(ma)};'); rx(r'a caixa mostra x (-?[\d.,]+) a (-?[\d.,]+) m', lambda q: f'a caixa mostra x {r3(nx)} a {r3(nx + ml)} m')
 va, vb = f['vb']; q = re.search(r'#mapa img\{position:absolute;width:([\d.]+)%;left:(-?[\d.]+)%', s); w, l = map(float, q.groups()); fim = 100 - w - l       # margem à direita, que passa para a esquerda
-t(q.group(0), f'#mapa img{{position:absolute;width:{w * vb / va:.2f}%;left:{fim:.2f}%')
+if 'x0' in f: t(q.group(0), f'#mapa img{{position:absolute;width:{vb / ml:.2f}%;left:{(f["x0"] - nx) / ml * 100:.2f}%')
+else: t(q.group(0), f'#mapa img{{position:absolute;width:{w * vb / va:.2f}%;left:{fim:.2f}%')
 # peças criadas na página: só existem em algumas
 def op(a, fn):
     global s; s, k = re.subn(a, fn, s, flags=re.S); print(f'{k} x', a[:50])
@@ -67,4 +82,8 @@ op(r'v\.x > ([\d.]+) && v\.z >', lambda m: f'v.x < {r3(M - float(m.group(1)))} &
 op(r'(?<=const \[x, z, r\] )of \[(.*?)\]\) \{', lambda m: esp(2)(m)); op(r'(?<=const \[x, z, w, r\] )of \[(.*?)\]\) \{', lambda m: esp(3)(m))
 op(r'espelho\.position\.set\(([\d.]+),', lambda m: f'espelho.position.set({r3(M - float(m.group(1)))},')
 op(r'pos\.x > ([\d.]+) &&', lambda m: f'pos.x < {r3(M - float(m.group(1)))} &&')
+op(r"getCenter\(new THREE\.Vector3\(\)\)\.x > ([\d.]+) \?", lambda m: f'getCenter(new THREE.Vector3()).x < {r3(M - float(m.group(1)))} ?')
+op(r"if \(k\.x < ([\d.]+)\)", lambda m: f'if (k.x > {r3(M - float(m.group(1)))})'); op(r"new THREE\.Vector3\(Math\.cos\(f\), Math\.sin\(f\), 0\)", lambda m: 'new THREE.Vector3(-Math.cos(f), Math.sin(f), 0)')
+for a, b in f.get('troca', ()):
+    c = open(D + '/circulacao.json').read(); print(a, s.count(a) + c.count(a)); s = s.replace(a, b); open(D + '/circulacao.json', 'w').write(c.replace(a, b))
 open(D + '/index.html', 'w').write(s)

@@ -33,6 +33,16 @@ def tapar():
     me = bpy.data.meshes.new('tapa'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('tapa', me); bpy.context.scene.collection.objects.link(o)
 
 NOITE = '_n' if os.environ.get('NOITE') else ''
+def espelhar_sol():
+    """SOL_ESPELHO=1: frações espelhadas (espelho.py). A cena continua a ser a da fração de origem, com o sol e o céu trocados de lado (nascente por poente);
+    depois de espelhado o modelo, o sol fica na posição real"""
+    if not os.environ.get('SOL_ESPELHO'): return
+    k = 0
+    for o in bpy.data.objects:
+        if o.type == 'LIGHT' and o.data.type == 'SUN': d = o.matrix_world.to_3x3() @ Vector((0, 0, 1)); d.x = -d.x; o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); k += 1; print('sol espelhado, azimute', round(math.degrees(math.atan2(d.x, d.y)) % 360, 1))
+    for n in bpy.context.scene.world.node_tree.nodes:
+        if n.type == 'TEX_SKY': n.sun_rotation = -n.sun_rotation; k += 1
+    assert k == 2, k
 FOCOS = cena.FOCOS                       # focos do projeto de eletricidade
 def normais():
     """normais pesadas pela área: as faces planas ficam mesmo planas e só os bisels arredondam (reflexos e luz corretos)"""
@@ -202,7 +212,7 @@ if fase == 'preparar':
         if o.name.startswith('G_') or o.name.startswith('espelho'): o.select_set(True); [o.data.uv_layers.__setattr__('active', o.data.uv_layers[0])]
     bpy.ops.export_scene.gltf(filepath=f'{W}/r/bruto.glb', use_selection=True, export_image_format='NONE', export_yup=True, export_apply=False, export_animations=False, export_tangents=False)
 elif fase == 'luz':
-    k, am, res = sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); bpy.ops.wm.open_mainfile(filepath=f'{W}/r/pronta.blend'); sc = bpy.context.scene; ciclos(am); tapar(); anoitecer(candeeiros=k == 'fora') if NOITE else amanhecer(k == 'fora'); o = bpy.data.objects['G_' + k]
+    k, am, res = sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); bpy.ops.wm.open_mainfile(filepath=f'{W}/r/pronta.blend'); sc = bpy.context.scene; espelhar_sol(); ciclos(am); tapar(); anoitecer(candeeiros=k == 'fora') if NOITE else amanhecer(k == 'fora'); o = bpy.data.objects['G_' + k]
     im = bpy.data.images.new('lm', res, res, float_buffer=True, alpha=True); im.generated_color = (0, 0, 0, 0)
     for m in o.data.materials:
         nt = m.node_tree; n = nt.nodes.new('ShaderNodeTexImage'); n.image = im; nt.nodes.active = n
@@ -215,7 +225,7 @@ elif fase == 'luz':
     t = time.time(); bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=0, use_clear=True); print(k, 'cozido', round(time.time() - t))
     a = np.array(im.pixels[:], dtype='float32').reshape(res, res, 4)[::-1]; np.save(f'{W}/r/lm_{k}{NOITE}.npy', a)
 elif fase == 'pano':
-    v, am, res = sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); bpy.ops.wm.open_mainfile(filepath=f'{W}/r/' + ('cena' if v == 'fora' else 'pronta') + '.blend'); sc = bpy.context.scene; ciclos(am); sc.cycles.use_denoising = True; anoitecer(v == 'fora') if NOITE else amanhecer(v == 'fora')
+    v, am, res = sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); bpy.ops.wm.open_mainfile(filepath=f'{W}/r/' + ('cena' if v == 'fora' else 'pronta') + '.blend'); sc = bpy.context.scene; espelhar_sol(); ciclos(am); sc.cycles.use_denoising = True; anoitecer(v == 'fora') if NOITE else amanhecer(v == 'fora')
     if v == 'fora':
         for o in bpy.data.objects:
             if o.get('grupo', 'longe') != 'longe' or o.type == 'LIGHT' and o.data.type == 'AREA': o.hide_render = True
