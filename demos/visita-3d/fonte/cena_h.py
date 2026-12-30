@@ -11,7 +11,7 @@ from cena_u import forno
 from cena_ag import troca, novas
 from mathutils import Vector, Matrix
 # paleta própria desta fração: bouclé natural, ameixa e rosa-seco
-DEF['sofa_h'] = ((.77, .69, .60), *DEF['sofa_y'][1:]); DEF['ameixa'] = ((.170, .062, .070), *DEF['manta'][1:]); DEF['rosa'] = ((.58, .375, .31), *DEF['manta'][1:]); DEF['travertino'] = ((.93, .86, .76), 'estremoz', (.9, .9), .55, 0, None); DEF['quadro_h1'] = (None, 'quadro_h1', 'uv', .85, 0, None)
+DEF['sofa_h'] = ((.77, .69, .60), *DEF['sofa_y'][1:]); DEF['ameixa'] = ((.170, .062, .070), *DEF['manta'][1:]); DEF['rosa'] = ((.58, .375, .31), *DEF['manta'][1:]); DEF['graminea'] = ((.235, .255, .105), None, 1, .7, 0, None); DEF['espiga'] = ((.62, .50, .34), None, 1, .9, 0, None); DEF['prata'] = ((.215, .265, .175), None, 1, .8, 0, None); DEF['alfazema'] = ((.225, .150, .335), None, 1, .8, 0, None); DEF['travertino'] = ((.93, .86, .76), 'estremoz', (.9, .9), .55, 0, None); DEF['quadro_h1'] = (None, 'quadro_h1', 'uv', .85, 0, None)
 
 # ---------------------------------------------------------------- paredes
 YI, YP, YN = 611.4, 620.9, 632.9
@@ -175,6 +175,42 @@ def mobiliario():
         com(M, lambda: caixa('calha', min(p for p, _ in (*F, *C)) - 1, max(q for _, q in (*F, *C)) + 1, 5.5, 10.5, 2.385, 2.40, 'branco'))
 
 # ---------------------------------------------------------------- varanda e envolvente
+def plantas(solo, meio_y):
+    """plantação da floreira, proposta: gramíneas ornamentais, alfazema e arbustos baixos arredondados, em grupos soltos e mais baixos para nascente, para não tapar a vista"""
+    r = random.Random(21); B = {k: bmesh.new() for k in ('graminea', 'espiga', 'prata', 'alfazema', 'folha')}; Z = Vector((0, 0, 1))
+    def lamina(bm, p, a, L, inc, w, n=3, cai=1.0):                       # folha comprida e arqueada, a afilar
+        d = Vector((math.cos(a), math.sin(a), 0)); s = Vector((-d.y, d.x, 0)); an = None
+        for i in range(n + 1):
+            u = i / n; c = p + d * L * (inc * u + .38 * cai * inc * u * u) + Z * L * (u - .42 * cai * u * u * (.35 + inc)); k = w * (1 - u**1.6)
+            v = [bm.verts.new(c - s * k), bm.verts.new(c + s * k)] if i < n else [bm.verts.new(c)]
+            if an: bm.faces.new((an[0], an[1], *v[::-1]))
+            an = v
+        return c
+    def losango(bm, p, d, L, w):
+        s = d.cross(Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1)))).normalized(); bm.faces.new([bm.verts.new(q) for q in (p, p + d * L * .5 + s * w, p + d * L, p + d * L * .5 - s * w)])
+    def tufo(p, h):
+        for i in range(125): a = r.uniform(0, 6.283); o = r.uniform(0, .05); lamina(B['graminea'], p + Vector((o * math.cos(a), o * math.sin(a), 0)), a + r.gauss(0, .35), h * r.uniform(.6, 1), r.uniform(.05, .50), r.uniform(.0016, .0028))
+        for i in range(9):
+            a = r.uniform(0, 6.283); L = h * r.uniform(1.0, 1.28); inc = r.uniform(.04, .26); c = lamina(B['espiga'], p, a, L, inc, .0012, 4, .5); e = Vector((math.cos(a) * inc * 1.6, math.sin(a) * inc * 1.6, 1)).normalized()
+            for k in range(34): u = k / 33; losango(B['espiga'], c + e * (u * .125 - .06), (e + Vector((r.gauss(0, .38), r.gauss(0, .38), 0))).normalized(), .022 * (1.15 - .6 * u), .0016)
+    def lavanda(p, h):
+        for i in range(210): a = r.uniform(0, 6.283); lamina(B['prata'], p + Vector((r.gauss(0, .035), r.gauss(0, .035), 0)), a, h * r.uniform(.35, .66), r.uniform(.05, .62), .0019, 2, .35)
+        for i in range(34):
+            a = r.uniform(0, 6.283); inc = r.uniform(.03, .48); c = lamina(B['prata'], p + Vector((r.gauss(0, .03), r.gauss(0, .03), 0)), a, h * r.uniform(.82, 1.06), inc, .0011, 3, .25); e = Vector((math.cos(a) * inc, math.sin(a) * inc, 1)).normalized()
+            for k in range(20): u = k / 19; losango(B['alfazema'], c + e * (u * .058 - .035), (e * .7 + Vector((r.gauss(0, .5), r.gauss(0, .5), 0))).normalized(), .013, .0036)
+    def bola(p, h, R):
+        for i in range(1150):
+            d = Vector((r.gauss(0, 1), r.gauss(0, 1), abs(r.gauss(0, 1)) * .95 - .12)).normalized(); q = p + Vector((d.x * R, d.y * R, max(0, h * .38 + d.z * h * .62))) * r.uniform(.80, 1.0) ** .5; losango(B['folha'], q, (d + Vector((r.gauss(0, .5), r.gauss(0, .5), r.gauss(.25, .4)))).normalized(), r.uniform(.022, .036), .0075)
+    ordem = 'GLGBLLGGBLGLBGGLLBGLGGBLLGBGLLG'; x = 113
+    for k, q in enumerate(ordem):
+        x = 113 + k * 748 / (len(ordem) - 1) + r.uniform(-4, 4)
+        for c in (337.7, 606.4, 875.3):
+            if abs(x - c) < 14: x = c + (14 if x > c else -14)
+        g = 1.04 - .20 * (x - 100) / 780; y = meio_y(x) + r.uniform(-6, 6); p = Vector((x / 100, -y / 100, solo(x) - .01))
+        if q == 'G': tufo(p, .76 * g * r.uniform(.9, 1.1))
+        elif q == 'L': lavanda(p, .66 * g * r.uniform(.9, 1.1))
+        else: bola(Vector((p.x, -meio_y(x) / 100, p.z)), .56 * g * r.uniform(.92, 1.08), .165)
+    for m, bm in B.items(): novo('planta', bm, m)
 # floreira FL 04 (ARQ-207 e corte C7 da ARQ-209): faces do lado da casa e da rua lidas do DWG, topo a acompanhar a rua
 FLX = (88.5, 188.3, 288.1, 387.9, 487.7, 587.5, 687.3, 787.1, 886.9); FLC = (694.5, 693.5, 692.6, 692.0, 691.5, 691.0, 691.3, 691.6, 691.9); FLR = (770.1, 767.0, 764.0, 761.2, 758.7, 756.1, 754.0, 752.0, 750.1)
 def exterior():
@@ -209,6 +245,7 @@ def exterior():
     for i in range(9500):
         x = r.uniform(102, 873); y = r.uniform(C(x) + 13, R(x) - 13); h, g, w = r.uniform(.035, .085), r.uniform(0, 6.28), r.uniform(.0025, .004); d = Vector((r.gauss(0, .02), r.gauss(0, .02), h)); u = Vector((math.cos(g) * w, math.sin(g) * w, 0)); p = Vector((x / 100, -y / 100, solo(x) - .003)); bm.faces.new([bm.verts.new(q) for q in (p - u, p + u, p + d)])
     novo('relvado', bm, 'folha')
+    plantas(solo, lambda x: (C(x) + R(x)) / 2)
     for x in (337.7, 606.4, 875.3): caixa('pilar', x - 7.5, x + 7.5, 706.4, 721.4, solo(x) - .05, 2.61, 'bronze', .003, 1)
     caixa('avac', 936.9, 1066.7, 670.2, 725.2, .05, .945, 'bronze', .006, 1)      # caixa de ocultação da máquina exterior
 def envolvente():

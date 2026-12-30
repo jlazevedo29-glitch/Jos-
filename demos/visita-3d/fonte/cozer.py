@@ -114,14 +114,14 @@ if fase == 'preparar':
     for k in ('fixo', 'movel', 'fora'):
         for o in g[k]:
             t = tri(o); lim = {'edredao': 9000, 'manta': 5000, 'cand': 6500, 'cortina': 5000, 'botoes': 4000}.get(o.name.split('.')[0], 2600 if k == 'movel' else 2200)
-            if o['mat'] == 'folha' or o.name.startswith('balaustres') or t <= lim: continue
+            if o['mat'] in ('folha', 'graminea', 'espiga', 'prata', 'alfazema') or o.name.startswith('balaustres') or t <= lim: continue
             m = o.modifiers.new('dec', 'DECIMATE'); m.ratio = lim / t; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply({'object': o}, modifier='dec') if False else None
             dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = me
     # 3. apagar faces que nunca se veem de uma posição possível
     vs, fs = [], []
     for k in ('casca', 'fixo', 'movel', 'fora'):
         for o in g[k]:
-            if o['mat'] in ('folha', 'vidro', 'veu'): continue
+            if o['mat'] in ('folha', 'vidro', 'veu', 'graminea', 'espiga', 'prata', 'alfazema'): continue
             b = len(vs); vs += [v.co.copy() for v in o.data.vertices]; fs += [[b + i for i in f.vertices] for f in o.data.polygons]
     bvh = BVHTree.FromPolygons(vs, fs); r = random.Random(1); yy, xx = np.nonzero(livre); cams = []
     for i in r.sample(range(len(yy)), 420 if Y else 260): cams.append(Vector((ox + xx[i] * p, oy + yy[i] * p, r.uniform(1.35, 1.75))))
@@ -134,7 +134,7 @@ if fase == 'preparar':
     tot = ap = 0
     for k in ('casca', 'fixo', 'movel', 'fora'):
         for o in g[k]:
-            if o['mat'] in ('folha', 'veu', 'cortina') or o.name.startswith(('arco', 'edredao', 'manta', 'fundo')): continue      # inteiros: o refletor não pode deixar passar luz e as dobras não podem abrir buracos
+            if o['mat'] in ('folha', 'veu', 'cortina', 'graminea', 'espiga', 'prata', 'alfazema') or o.name.startswith(('arco', 'edredao', 'manta', 'fundo')): continue      # inteiros: o refletor não pode deixar passar luz e as dobras não podem abrir buracos
             bm = bmesh.new(); bm.from_mesh(o.data); mortas = []
             for f in bm.faces:
                 a = f.calc_area(); tot += 1
@@ -177,7 +177,7 @@ if fase == 'preparar':
             for f in me.polygons: q = u[list(f.loop_indices)]; x, y = q.T; a2 += abs(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1))) / 2
             print(k, 'uv', u.min(0), u.max(0), 'tri', tri(o), 'area m2', round(a3), 'ocupação', round(a2, 2), 'px/m @2048', round(2048 * (a2 / a3)**.5))
     normais(); bpy.ops.wm.save_as_mainfile(filepath=f'{W}/r/pronta.blend')
-    ex = {'folha': {'side': 2}, 'lencol': {'side': 2}, 'manta': {'side': 2}, 'papel': {'side': 2}, 'cortina': {'side': 2}, 'veu': {'side': 2, 'transparent': True, 'opacity': .74, 'depthWrite': False}, 'estore': {'side': 2}, 'luz': {'emissive': [5, 4.2, 3.2]}, 'vidro': {'transparent': True, 'opacity': .07, 'depthWrite': False}}
+    ex = {'folha': {'side': 2}, **{k: {'side': 2} for k in ('graminea', 'espiga', 'prata', 'alfazema')}, 'lencol': {'side': 2}, 'manta': {'side': 2}, 'papel': {'side': 2}, 'cortina': {'side': 2}, 'veu': {'side': 2, 'transparent': True, 'opacity': .74, 'depthWrite': False}, 'estore': {'side': 2}, 'luz': {'emissive': [5, 4.2, 3.2]}, 'vidro': {'transparent': True, 'opacity': .07, 'depthWrite': False}}
     usados = {m.name.split('@')[0] for m in bpy.data.materials if '@' in m.name}; json.dump({n: [d[0], d[1], d[3], d[4], d[5], ex.get(n, {})] for n, d in cena.DEF.items() if n in usados}, open(f'{S}/materiais.json', 'w'))
     from pathlib import Path; Path(f'{S}/tex').mkdir(exist_ok=True)
     for n in {t for u in usados for t in (cena.DEF[u][1], cena.DEF[u][5]) if t}: Image.open(f'{W}/tex/{n}.jpg').save(f'{S}/tex/{n}.webp', quality=82 if n.endswith('_n') else 86, method=6)
