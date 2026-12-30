@@ -190,20 +190,20 @@ def plantas(solo, meio_y):
         s = d.cross(Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1)))).normalized(); bm.faces.new([bm.verts.new(q) for q in (p, p + d * L * .5 + s * w, p + d * L, p + d * L * .5 - s * w)])
     def tufo(p, h):
         ab = lambda L, m: min(m, .25 / L)                                # abertura limitada: não invade a passagem
-        for i in range(230): a = r.uniform(0, 6.283); o = r.uniform(0, .065); L = h * r.uniform(.5, 1); lamina(B['graminea'], p + Vector((o * math.cos(a), o * math.sin(a), 0)), a + r.gauss(0, .35), L, r.uniform(.04, ab(L, .5)), r.uniform(.0034, .0058), 4)
-        for i in range(15):
+        for i in range(170): a = r.uniform(0, 6.283); o = r.uniform(0, .065); L = h * r.uniform(.5, 1); lamina(B['graminea'], p + Vector((o * math.cos(a), o * math.sin(a), 0)), a + r.gauss(0, .35), L, r.uniform(.04, ab(L, .5)), r.uniform(.0040, .0066), 3)
+        for i in range(12):
             a = r.uniform(0, 6.283); L = h * r.uniform(.98, 1.2); inc = r.uniform(.03, .17); c = lamina(B['espiga'], p, a, L, inc, .0014, 4, .4); e = Vector((math.cos(a) * inc * 1.6, math.sin(a) * inc * 1.6, 1)).normalized()
-            for k in range(46): u = k / 45; losango(B['espiga'], c + e * (u * .19 - .09), (e + Vector((r.gauss(0, .38), r.gauss(0, .38), 0))).normalized(), .034 * (1.15 - .6 * u), .0034)
+            for k in range(34): u = k / 33; losango(B['espiga'], c + e * (u * .19 - .09), (e + Vector((r.gauss(0, .38), r.gauss(0, .38), 0))).normalized(), .036 * (1.15 - .6 * u), .0040)
     def lavanda(p, h):
-        for i in range(30):                                              # hastes prateadas com folhas pequenas em baixo e espiga lilás na metade de cima
+        for i in range(22):                                              # hastes prateadas com folhas pequenas em baixo e espiga lilás na metade de cima
             a = r.uniform(0, 6.283); L = h * r.uniform(.72, 1.05); inc = r.uniform(.02, min(.34, .26 / L)); o = Vector((r.gauss(0, .035), r.gauss(0, .035), 0)); d = Vector((math.cos(a), math.sin(a), 0)); f = lambda u: p + o + d * L * (inc * u + .095 * inc * u * u) + Z * L * (u - .105 * u * u * (.35 + inc))
             lamina(B['prata'], p + o, a, L, inc, .0016, 4, .25)
-            for k in range(34): losango(B['prata'], f(r.uniform(.04, .62)), (d * r.gauss(.2, .6) + Vector((r.gauss(0, .6), r.gauss(0, .6), .55))).normalized(), r.uniform(.034, .062), .0072)
-            for k in range(40): u = r.uniform(.50, 1.0); losango(B['alfazema'], f(u), (d * r.gauss(0, .5) + Vector((r.gauss(0, .5), r.gauss(0, .5), .7))).normalized(), .026 * (1.35 - .5 * u), .0072)
+            for k in range(26): losango(B['prata'], f(r.uniform(.04, .62)), (d * r.gauss(.2, .6) + Vector((r.gauss(0, .6), r.gauss(0, .6), .55))).normalized(), r.uniform(.034, .062), .0072)
+            for k in range(32): u = r.uniform(.50, 1.0); losango(B['alfazema'], f(u), (d * r.gauss(0, .5) + Vector((r.gauss(0, .5), r.gauss(0, .5), .7))).normalized(), .026 * (1.35 - .5 * u), .0072)
     def bola(p, h, R):
         for v in bmesh.ops.create_icosphere(B['folha'], subdivisions=2, radius=1)['verts']: k = r.uniform(.66, .78); v.co = p + Vector((v.co.x * R * k, v.co.y * R * k, max(0, h * (.5 + v.co.z * .5 * k))))      # miolo opaco
-        for i in range(int(1700 * h)):
-            d = Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized(); k = r.uniform(.74, 1.06); q = p + Vector((d.x * R * k, d.y * R * k, max(.01, h * (.5 + d.z * .5 * k)))); losango(B['folha'], q, (d + Vector((r.gauss(0, .5), r.gauss(0, .5), r.gauss(.35, .4)))).normalized(), r.uniform(.038, .066), .0140)
+        for i in range(int(1250 * h)):
+            d = Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized(); k = r.uniform(.74, 1.06); q = p + Vector((d.x * R * k, d.y * R * k, max(.01, h * (.5 + d.z * .5 * k)))); losango(B['folha'], q, (d + Vector((r.gauss(0, .5), r.gauss(0, .5), r.gauss(.35, .4)))).normalized(), r.uniform(.042, .070), .0155)
     for ordem, lado in (('BGBBGBBBGBGBBGBBBGBGBB', 1), ('LGLLBLGLLLGLBLLGLLGL', -1)):      # atrás, do lado da rua, os arbustos e as gramíneas; à frente, a flor
         for k, q in enumerate(ordem):
             x = 116 + k * 742 / (len(ordem) - 1) + r.uniform(-5, 5)
@@ -218,7 +218,7 @@ def plantas(solo, meio_y):
 FLX = (88.5, 188.3, 288.1, 387.9, 487.7, 587.5, 687.3, 787.1, 886.9); FLC = (694.5, 693.5, 692.6, 692.0, 691.5, 691.0, 691.3, 691.6, 691.9); FLR = (770.1, 767.0, 764.0, 761.2, 758.7, 756.1, 754.0, 752.0, 750.1)
 def exterior():
     """piso 1, Rua da Igreja: passagem em lajetas com 58 cm, floreira FL 04 em betão com quatro peças de 1,99 m e relva, muro diante da caixa da máquina exterior, parede de betão em cada ponta. Sem gradeamento"""
-    G[0] = 'fora'; X0, X1, Y1 = -900, 2100, 735; TOPO = lambda x: .37 + (min(x, 886.9) - 88.5) / 798.4 * .49 + max(0, x - 886.9) * .00061
+    G[0] = 'fora'; X0, X1, Y1 = -60, 1220, 735; TOPO = lambda x: .37 + (min(x, 886.9) - 88.5) / 798.4 * .49 + max(0, x - 886.9) * .00061
     def ent(L, x): i = max(0, min(len(FLX) - 2, sum(x >= q for q in FLX) - 1)); return L[i] + (L[i + 1] - L[i]) * (x - FLX[i]) / (FLX[i + 1] - FLX[i])
     def prisma(n, xs, fa, fb, z0, zt, m):                               # sólido entre duas linhas em planta, com o topo inclinado
         bm = bmesh.new(); A = [[bm.verts.new((x / 100, -y / 100, z)) for y, z in ((fa(x), z0), (fb(x), z0), (fb(x), zt(x)), (fa(x), zt(x)))] for x in xs]
@@ -245,7 +245,7 @@ def exterior():
     solo = lambda x: TOPO(x) - .34; prisma('solo', (100.4, *FLX[1:8], 875), lambda x: C(x) + 11.5, lambda x: R(x) - 11.5, -.4, solo, 'relva')
     prisma('muro', (887.9, 1067.3), lambda x: 738.1 - (x - 886.9) * .01552, lambda x: 750.1 - (x - 886.9) * .01552, -1.1, TOPO, 'betao')      # muro em L, em continuidade
     r = random.Random(8); bm = bmesh.new()                               # relva
-    for i in range(9500):
+    for i in range(2500):
         x = r.uniform(102, 873); y = r.uniform(C(x) + 13, R(x) - 13); h, g, w = r.uniform(.035, .085), r.uniform(0, 6.28), r.uniform(.0025, .004); d = Vector((r.gauss(0, .02), r.gauss(0, .02), h)); u = Vector((math.cos(g) * w, math.sin(g) * w, 0)); p = Vector((x / 100, -y / 100, solo(x) - .003)); bm.faces.new([bm.verts.new(q) for q in (p - u, p + u, p + d)])
     novo('relvado', bm, 'folha')
     plantas(solo, lambda x: (C(x) + R(x)) / 2)
