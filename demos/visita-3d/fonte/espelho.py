@@ -5,8 +5,8 @@ Só serve para frações com planta, vãos e especialidades simétricas: confirm
 Uso: espelho.py <letra nova>"""
 import sys, os, re, json, base64, struct, shutil, glob, numpy as np; from PIL import Image
 AQUI = os.path.dirname(os.path.abspath(__file__)); DM = os.path.abspath(AQUI + '/../..')
-F = {'C': dict(de='D', M=7.726, vb=(723.2, 722.9))}                        # M: soma das coordenadas x de dois pontos simétricos; vb: largura das duas plantas do sítio
-L = sys.argv[1]; f = F[L]; A = f['de']; M = f['M']; O = f'{DM}/visita-3d-{A.lower()}'; D = f'{DM}/visita-3d-{L.lower()}'
+F = {'C': dict(de='D', M=7.726, vb=(723.2, 722.9)), 'K': dict(de='J', M=8.517, vb=(851.3, 852.2))}                        # M: soma das coordenadas x de dois pontos simétricos; vb: largura das duas plantas do sítio
+L = sys.argv[1]; f = F[L]; A = f['de']; M = f['M']; O = f'{DM}/visita-3d' + ('' if A == 'J' else f'-{A.lower()}'); D = f'{DM}/visita-3d-{L.lower()}'
 os.makedirs(D + '/tex', exist_ok=True)
 for p in glob.glob(O + '/luz_*.webp') + glob.glob(O + '/imagem_*.webp') + [O + '/materiais.json']: shutil.copy(p, D)
 for p in glob.glob(O + '/tex/*'): shutil.copy(p, D + '/tex')
@@ -54,12 +54,17 @@ i, k = s.index('const SONDAS = {'), s.index('let MAT;'); s = s[:i] + re.sub(r"\{
 i, k = s.index('const DIV = {'), s.index('const nomeDe ='); s = s[:i] + re.sub(r"(: )\[([^\]]+)\]", lambda m: ': ' + lst((lambda d: [M - d[0], d[1], M - d[2], *d[3:]])(num(m.group(2)))), s[i:k]) + s[k:]
 rx(r'const nomeDe = \(x, z\) => (.*?);\n', lambda m: f'const ESP = {M};                                                 // fração espelhada: x aqui = ESP - x na fração {A}, onde estão escritas as regras das divisões e dos acabamentos\nconst nomeDaOrigem = (x, z) => {m.group(1)};\nconst nomeDe = (x, z) => nomeDaOrigem(ESP - x, z);\n')
 t('function acabamento(n, g, { x, y, z }) {', 'function acabamento(n, g, { x, y, z }) {\n  x = ESP - x;')
-m = re.search(r'const MX = (-?[\d.]+), MZ = (-?[\d.]+), ML = ([\d.]+), MA = ([\d.]+);', s); mx, mz, ml, ma = map(float, m.groups()); nx = M - mx - ml; t(m.group(0), f'const MX = {r3(nx)}, MZ = {r3(mz)}, ML = {r3(ml)}, MA = {r3(ma)};'); rx(r'a caixa mostra x (-?[\d.]+) a (-?[\d.]+) m', lambda q: f'a caixa mostra x {r3(nx)} a {r3(nx + ml)} m')
+m = re.search(r'const MX = (-?[\d.]+), MZ = (-?[\d.]+), ML = ([\d.]+), MA = ([\d.]+);', s); assert m; mx, mz, ml, ma = map(float, m.groups()); nx = M - mx - ml; t(m.group(0), f'const MX = {r3(nx)}, MZ = {r3(mz)}, ML = {r3(ml)}, MA = {r3(ma)};'); rx(r'a caixa mostra x (-?[\d.,]+) a (-?[\d.,]+) m', lambda q: f'a caixa mostra x {r3(nx)} a {r3(nx + ml)} m')
 va, vb = f['vb']; q = re.search(r'#mapa img\{position:absolute;width:([\d.]+)%;left:(-?[\d.]+)%', s); w, l = map(float, q.groups()); fim = 100 - w - l       # margem à direita, que passa para a esquerda
 t(q.group(0), f'#mapa img{{position:absolute;width:{w * vb / va:.2f}%;left:{fim:.2f}%')
-# peças criadas na página
-def cuba(m): a = num(m.group(2)); return f'{m.group(1)}[{lst([M - a[1], M - a[0], *a[2:]])[1:]}'
-rx(r'(const \[x0, x1, z0, z1, y0, y1\] = )\[([^\]]+)\]', cuba)
-rx(r'v\.x > ([\d.]+) && v\.z >', lambda m: f'v.x < {r3(M - float(m.group(1)))} && v.z >')
-rx(r'for \(const \[x, z, r\] of \[(.*?)\]\) \{ const q', lambda m: 'for (const [x, z, r] of [' + re.sub(r'\[([\d.]+), ([\d.]+), ([^\]]+)\]', lambda e: f'[{r3(M - float(e.group(1)))}, {e.group(2)}, -({e.group(3)})]', m.group(1)) + ']) { const q')
+# peças criadas na página: só existem em algumas
+def op(a, fn):
+    global s; s, k = re.subn(a, fn, s, flags=re.S); print(f'{k} x', a[:50])
+def cuba(m): a = num(m.group(2)); return f'{m.group(1)}{lst([M - a[1], M - a[0], *a[2:]])}'
+esp = lambda k: (lambda m: 'of [' + re.sub(r'\[([^\]]+)\]', lambda e: (lambda q: '[' + ', '.join([r3(M - float(q[0])), *q[1:k], f'-({q[k]})', *q[k + 1:]]) + ']')([v.strip() for v in e.group(1).split(',')]), m.group(1)) + ']) {')
+op(r'(const \[x0, x1, z0, z1, y0, y1\] = )\[([^\]]+)\]', cuba)
+op(r'v\.x > ([\d.]+) && v\.z >', lambda m: f'v.x < {r3(M - float(m.group(1)))} && v.z >')
+op(r'(?<=const \[x, z, r\] )of \[(.*?)\]\) \{', lambda m: esp(2)(m)); op(r'(?<=const \[x, z, w, r\] )of \[(.*?)\]\) \{', lambda m: esp(3)(m))
+op(r'espelho\.position\.set\(([\d.]+),', lambda m: f'espelho.position.set({r3(M - float(m.group(1)))},')
+op(r'pos\.x > ([\d.]+) &&', lambda m: f'pos.x < {r3(M - float(m.group(1)))} &&')
 open(D + '/index.html', 'w').write(s)
