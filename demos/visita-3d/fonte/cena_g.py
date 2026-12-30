@@ -242,13 +242,13 @@ def ao_longo(P, passo, desvio, ordem, alt, r):
     for (x0, y0), (x1, y1) in zip(P, P[1:]):
         L = math.hypot(x1 - x0, y1 - y0); n = max(1, round(L / passo)); u, v = (x1 - x0) / L, (y1 - y0) / L
         for i in range(n):
-            t = (i + .5) / n * L + r.uniform(-4, 4); d = desvio + r.uniform(-1.5, 1.5); q = ordem[k % len(ordem)]; k += 1; f = r.uniform(.92, 1.08)
-            S.append((q, x0 + u * t - v * d, y0 + v * t + u * d, alt[q] * f, .20 if d > 0 else .165, SOLO))
+            t = (i + .5) / n * L + r.uniform(-4, 4); d = desvio + r.uniform(-1.5, 1.5); q = ordem[k % len(ordem)]; k += 1; f = r.uniform(.66, 1.12) if q == 'B' else r.uniform(.90, 1.10)      # arbustos de tamanhos diferentes, baixos e largos
+            S.append((q, x0 + u * t - v * d, y0 + v * t + u * d, alt[q] * f, r.uniform(.21, .27) if d < 0 else r.uniform(.17, .20), SOLO))
     return S
 def plantas():
     r = random.Random(9); M = [((a + c) / 2, (b + d) / 2) for (a, b), (c, d) in zip(ME, MI)]; M[0] = (M[0][0], 62); M[-1] = (M[-1][0], 62)
     # percurso de poente para nascente: o desvio positivo fica do lado do terraço
-    S = ao_longo(M, 37, -8, 'BGBBGBGBBG', {'B': .82, 'G': 1.02}, r) + ao_longo(M, 45, 8, 'LGLLBLG', {'B': .56, 'G': .80, 'L': .74}, r)
+    S = ao_longo(M, 37, -8, 'BGBBGBGBBG', {'B': .74, 'G': 1.02}, r) + ao_longo(M, 45, 8, 'LGLLBLG', {'B': .46, 'G': .80, 'L': .74}, r)
     canteiro([q for q in S if not any(abs(q[1] - x) < 17 and abs(q[2] + 43) < 17 for x in (81.4,))])
     canteiro([('G', 842, 20, .80, 0, .40), ('L', 836, 26, .55, 0, .40), ('L', 850, 12, .55, 0, .40)])
 def cadeira_ext(x, y, ang):
