@@ -214,20 +214,20 @@ def canteiro(sitios, grupo='planta'):
         s = d.cross(Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1)))).normalized(); bm.faces.new([bm.verts.new(q) for q in (p, p + d * L * .5 + s * w, p + d * L, p + d * L * .5 - s * w)])
     def tufo(p, h):
         ab = lambda L, m: min(m, .25 / L)                                # abertura limitada: não invade a passagem
-        for i in range(120): a = r.uniform(0, 6.283); o = r.uniform(0, .065); L = h * r.uniform(.5, 1); lamina(B['graminea'], p + Vector((o * math.cos(a), o * math.sin(a), 0)), a + r.gauss(0, .35), L, r.uniform(.04, ab(L, .5)), r.uniform(.0048, .0078), 3)
-        for i in range(9):
+        for i in range(78): a = r.uniform(0, 6.283); o = r.uniform(0, .065); L = h * r.uniform(.5, 1); lamina(B['graminea'], p + Vector((o * math.cos(a), o * math.sin(a), 0)), a + r.gauss(0, .35), L, r.uniform(.04, ab(L, .5)), r.uniform(.0062, .0100), 3)
+        for i in range(7):
             a = r.uniform(0, 6.283); L = h * r.uniform(.98, 1.2); inc = r.uniform(.03, .17); c = lamina(B['espiga'], p, a, L, inc, .0014, 4, .4); e = Vector((math.cos(a) * inc * 1.6, math.sin(a) * inc * 1.6, 1)).normalized()
-            for k in range(34): u = k / 33; losango(B['espiga'], c + e * (u * .19 - .09), (e + Vector((r.gauss(0, .38), r.gauss(0, .38), 0))).normalized(), .036 * (1.15 - .6 * u), .0040)
+            for k in range(16): u = k / 15; losango(B['espiga'], c + e * (u * .19 - .09), (e + Vector((r.gauss(0, .38), r.gauss(0, .38), 0))).normalized(), .046 * (1.15 - .6 * u), .0062)
     def lavanda(p, h):
-        for i in range(22):                                              # hastes prateadas com folhas pequenas em baixo e espiga lilás na metade de cima
+        for i in range(16):                                              # hastes prateadas com folhas pequenas em baixo e espiga lilás na metade de cima
             a = r.uniform(0, 6.283); L = h * r.uniform(.72, 1.05); inc = r.uniform(.02, min(.34, .26 / L)); o = Vector((r.gauss(0, .035), r.gauss(0, .035), 0)); d = Vector((math.cos(a), math.sin(a), 0)); f = lambda u: p + o + d * L * (inc * u + .095 * inc * u * u) + Z * L * (u - .105 * u * u * (.35 + inc))
             lamina(B['prata'], p + o, a, L, inc, .0016, 4, .25)
-            for k in range(26): losango(B['prata'], f(r.uniform(.04, .62)), (d * r.gauss(.2, .6) + Vector((r.gauss(0, .6), r.gauss(0, .6), .55))).normalized(), r.uniform(.034, .062), .0072)
-            for k in range(32): u = r.uniform(.50, 1.0); losango(B['alfazema'], f(u), (d * r.gauss(0, .5) + Vector((r.gauss(0, .5), r.gauss(0, .5), .7))).normalized(), .026 * (1.35 - .5 * u), .0072)
+            for k in range(12): losango(B['prata'], f(r.uniform(.04, .62)), (d * r.gauss(.2, .6) + Vector((r.gauss(0, .6), r.gauss(0, .6), .55))).normalized(), r.uniform(.044, .078), .0105)
+            for k in range(17): u = r.uniform(.50, 1.0); losango(B['alfazema'], f(u), (d * r.gauss(0, .5) + Vector((r.gauss(0, .5), r.gauss(0, .5), .7))).normalized(), .034 * (1.35 - .5 * u), .0100)
     def bola(p, h, R):
         for v in bmesh.ops.create_icosphere(B['folha'], subdivisions=2, radius=1)['verts']: k = r.uniform(.66, .78); v.co = p + Vector((v.co.x * R * k, v.co.y * R * k, max(0, h * (.5 + v.co.z * .5 * k))))      # miolo opaco
-        for i in range(int(1250 * h)):
-            d = Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized(); k = r.uniform(.74, 1.06); q = p + Vector((d.x * R * k, d.y * R * k, max(.01, h * (.5 + d.z * .5 * k)))); losango(B['folha'], q, (d + Vector((r.gauss(0, .5), r.gauss(0, .5), r.gauss(.35, .4)))).normalized(), r.uniform(.042, .070), .0155)
+        for i in range(int(680 * h)):
+            d = Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized(); k = r.uniform(.74, 1.06); q = p + Vector((d.x * R * k, d.y * R * k, max(.01, h * (.5 + d.z * .5 * k)))); losango(B['folha'], q, (d + Vector((r.gauss(0, .5), r.gauss(0, .5), r.gauss(.35, .4)))).normalized(), r.uniform(.056, .092), .0215)
     for q, x, y, h, R, z in sitios:
         p = Vector((x / 100, -y / 100, z - .01))
         if q == 'G': tufo(p, h)
@@ -268,7 +268,7 @@ def mesa_jantar_ext(x, y):
 LANT = ((206, -286, 0, .15), (640, -470, 0, .15), (330, -185, .745, .10))      # lanternas portáteis de decoração: x, y, cota, altura do difusor
 def lanterna(x, y, z, h):
     r = h * .52; torno('lantb', x, y, [(.001, 0), (r + .012, 0), (r + .012, .022), (.001, .022)], 'bronze', 48, z); torno('lantd', x, y, [(r, .022), (r, .022 + h), (r - .012, .034 + h), (.001, .034 + h)], 'papel', 48, z); torno('lantb', x, y, [(.001, .034 + h), (r - .01, .034 + h), (r - .01, .046 + h), (.001, .046 + h)], 'bronze', 48, z)
-    tubo('lanta', [((x + 100 * r * math.cos(t)) / 100, -y / 100, z + .05 + h * .9 + (r + .02) * math.sin(t)) for t in [math.pi * i / 16 for i in range(17)]], .004, 'bronze')
+    tubo('lanta', [((x + 100 * r * math.cos(t)) / 100, -y / 100, z + .05 + h * .9 + (r + .02) * math.sin(t)) for t in [math.pi * i / 8 for i in range(9)]], .004, 'bronze', suave=False)
 def mobiliario_exterior():
     """refeições a poente e estar a nascente, na proposta aprovada pelo cliente"""
     n0 = len(GRUPOS['fora']); mesa_jantar_ext(290, -185)
@@ -299,8 +299,8 @@ def corta(P, C):
     return P
 def exterior():
     """piso 1, lado norte: terraço em lajetas 50 x 50, fechado por floreiras em betão com 1,10 m (FL 01 a poente e a norte, FL 02 a nascente), em peças de 2 m com junta de 10 mm; pilares e caixa da máquina à cor bronze. A varanda do piso de cima cobre os primeiros 1,35 m"""
-    G[0] = 'fora'; X0, X1 = -400, 1500
-    caixa('lajes', X0, X1, -56, 900, 2.61, 2.86, 'betao'); poligono('lajes', [(58.9, 79.5), (58.9, -402), (618, -578), (X1, -578), (X1, 900), (58.9, 900)], -.36, -.075, 'betao')
+    G[0] = 'fora'; X0, X1 = -200, 1250
+    caixa('lajes', X0, X1, -56, 92, 2.61, 2.86, 'betao'); poligono('lajes', [*TE, (939, 92), (58.9, 92)], -.36, -.075, 'betao')
     bm = bmesh.new()                                                     # lajetas, a partir do canto nascente
     for i in range(16):
         for j in range(12):
@@ -346,9 +346,9 @@ DIA = dict(sol=3.2, ceu=4.0, tom=(1.17, .97, .77))
 def reforcos(): return [(eixo_vao(f, a, l) @ Matrix.Translation((l / 200, .50, 1.2)) @ Matrix.Rotation(math.radians(90), 4, 'X'), l / 100, e) for (f, a, l, *_), e in zip(VAOS, (52, 26))]
 IS_LUZ = ((690, 750),)
 SONDAS = {'sala': (4.55, -5.4, 1.35), 'cozinha': (1.95, -2.6, 1.35), 'entrada': (4.9, -7.3, 1.35), 'corredor': (6.15, -6.44, 1.35), 'quarto': (7.0, -4.6, 1.35), 'is1': (6.9, -7.5, 1.35)}
-NAV = (0.4, -9.1, 8.8, 8.2); INI = (5.05, -7.5); FORA = (5.0, 1.6, 1.5)
+NAV = (0.4, -9.1, 8.8, 14.4); ILHAS = ((5.0, 1.2),); INI = (5.05, -7.5); FORA = (5.0, 1.6, 1.5)
 CAMS_EXTRA = []
-CHEGADAS = {'Sala': (4.55, -5.5), 'Cozinha': (1.95, -2.7), 'Entrada': (5.05, -7.5), 'Quarto': (6.6, -4.9), 'IS': (6.75, -7.5)}
+CHEGADAS = {'Sala': (4.55, -5.5), 'Cozinha': (1.95, -2.7), 'Entrada': (5.05, -7.5), 'Quarto': (6.6, -4.9), 'IS': (6.75, -7.5), 'Terraço': (5.0, 1.2)}
 def tapar():
     """envolvente opaca só para o cálculo: caixa exterior menos os vãos, e o miolo dos caixilhos"""
     bm = bmesh.new()

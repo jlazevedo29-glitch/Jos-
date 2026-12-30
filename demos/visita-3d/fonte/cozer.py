@@ -107,7 +107,7 @@ if fase == 'preparar':
                 if q[:, 2].max() < .16 or q[:, 2].min() > 1.75: continue
                 pts = [((x - ox) / p, (y - oy) / p) for x, y, _ in q]; d.polygon(pts, fill=1, outline=1)
     from scipy import ndimage as ndi
-    ocu = np.array(im); livre = ndi.distance_transform_edt(ocu == 0) * p > .17; xi, yi = cena.INI if Y else (3.7, -5.4); ini = (int((xi - ox) / p), int((yi - oy) / p)); lab, _ = ndi.label(livre); Image.fromarray((livre[::-1] * 200 + ocu[::-1] * 55).astype('uint8')).save(f'{W}/nav.png'); assert livre[ini[1], ini[0]]; livre = lab == lab[ini[1], ini[0]]
+    ocu = np.array(im); livre = ndi.distance_transform_edt(ocu == 0) * p > .17; xi, yi = cena.INI if Y else (3.7, -5.4); ini = (int((xi - ox) / p), int((yi - oy) / p)); lab, _ = ndi.label(livre); Image.fromarray((livre[::-1] * 200 + ocu[::-1] * 55).astype('uint8')).save(f'{W}/nav.png'); assert livre[ini[1], ini[0]]; livre = np.isin(lab, [lab[ini[1], ini[0]], *(lab[int((y - oy) / p), int((x - ox) / p)] for x, y in getattr(cena, 'ILHAS', ()))])      # ILHAS: zonas sem passagem para as outras, como um terraço
     for n, (x, y) in (cena.CHEGADAS if Y else {'sala': (3.7, -5.4), 'cozinha': (2.7, -2.0), 'is': (6.0, -1.7), 'quarto': (5.2, -5.0)}).items(): print(n, bool(livre[int((y - oy) / p), int((x - ox) / p)]))
     json.dump(dict(x0=ox, y0=oy, passo=p, nx=nx, ny=ny, linhas=[''.join('1' if v else '0' for v in l) for l in livre], ele=cena.eletrico()), open(f'{S}/circulacao.json', 'w')); Image.fromarray((livre[::-1] * 200 + ocu[::-1] * 55).astype('uint8')).save(f'{W}/nav.png')
     # 2. simplificar malhas densas
