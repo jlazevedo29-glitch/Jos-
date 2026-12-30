@@ -196,7 +196,7 @@ function acabamento(n, g, { x, y, z }) {
   if (coz) {
     if (n === 'greige' || n === 'madeira' && (y > 1.6 || col)) return y < .1 ? ['Rodapé da cozinha', 'Lacado mate bege/greige.'] : ['Móveis altos da cozinha', 'Colunas e módulos superiores em lacado mate bege/greige, com puxador circular em carvalho.'];
     if (n === 'carvalho' || n === 'madeira') return ['Móveis inferiores da cozinha', 'Folheado de carvalho natural, com puxador circular e fecho amortecido.'];
-    if ((mic || z > 7.4 && z < 8.2) && ['preto', 'inox'].includes(n)) return mic ? ['Micro-ondas', 'Equipamento encastrado na coluna, à cor preta.'] : y > 1.5 ? ['Exaustor', 'Teka CNL 6415, 60 cm.']  : y > .87 ? ['Placa de indução', 'Teka IBC 64000 TTC, 60 cm, 4 zonas.'] : ['Forno', 'Equipamento encastrado sob a bancada, à cor preta.'];
+    if (x < 1.7 && ['preto', 'inox'].includes(n)) return y > 1.5 ? ['Exaustor', 'Teka CNL 6415, 60 cm.']  : y > .87 ? ['Placa de indução', 'Teka IBC 64000 TTC, 60 cm, 4 zonas.'] : ['Forno', 'Equipamento encastrado sob a bancada, à cor preta.'];
     if (['cromado', 'inox'].includes(n)) return n === 'cromado' && y > .885 ? ['Torneira da cozinha', 'Bruma Ginger, com chuveiro extraível, cromada.'] : ['Lava-loiça', 'Rodi Laguna, em aço inoxidável.'];
   }
   if (is) {

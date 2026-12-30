@@ -46,6 +46,7 @@ bloco("    for (const o of espFixo) o.userData.i", "    const d = DIV.Sala;", ""
       const nv = new THREE.Vector3(Math.cos(f), Math.sin(f), 0); q.position.copy(c).addScaledVector(nv, .002); q.lookAt(q.position.clone().add(nv)); }
 """)
 t('e os três focos da cozinha são proposta', 'e os dois focos da cozinha são proposta')
+t("if ((mic || z > 7.4 && z < 8.2) && ['preto', 'inox'].includes(n)) return mic ? ['Micro-ondas', 'Equipamento encastrado na coluna, à cor preta.'] : y > 1.5", "if (x < 1.7 && ['preto', 'inox'].includes(n)) return y > 1.5")
 s = re.sub(r" 'Suite': \['quarto'[^\]]*\],", '', s); s = re.sub(r" 'IS da suite': \['is'[^\]]*\],", '', s)
 assert 'fração AG' not in s and 'uite' not in s and 'is2 ' not in s and 'Hall' not in s, 'sobras da AG'
 D = f'{R}/visita-3d-af'; open(f'{D}/index.html', 'w').write(s)
