@@ -128,11 +128,12 @@ const SONDAS = {
   is1:      { p: [10.6, 1.35, 1.8],  a: [8.88, 0, .93],     b: [11.64, 2.4, 2.5] },
   is2:      { p: [13.0, 1.35, 1.9],  a: [11.93, 0, .93],    b: [14.57, 2.4, 2.73] },
   fora:     { p: [0, 0, 0], a: [-1e4, -1e4, -1e4], b: [1e4, 1e4, 1e4] } };
+const refl = (n, s) => n === 'soalho' && s === 'entrada' ? 'sala' : s;      // soalho contínuo: uma só sonda, sem corte do brilho na fronteira sala/entrada
 let MAT;                                                            // materiais.json: nome: [cor linear, textura, rugosidade, metal, normal, extra]
 const cor = c => new THREE.Color().setRGB(...c);
 function material(chave, grupo, env) {
-  const [n, s] = chave.split('@'), [c, tex, rug, met, nor, ex = {}] = MAT[n], z = SONDAS[s] || SONDAS.sala;
-  const m = new THREE.MeshStandardMaterial({ color: c ? cor(c) : 0xffffff, roughness: rug, metalness: met, map: tex ? dados[tex] : null, normalMap: nor ? dados[nor] : null, envMap: env[s], envMapIntensity: K, ...ex, ...(ex.emissive ? { emissive: cor(ex.emissive) } : {}) });
+  const [n, s] = chave.split('@'), [c, tex, rug, met, nor, ex = {}] = MAT[n], z = SONDAS[refl(n, s)] || SONDAS.sala;
+  const m = new THREE.MeshStandardMaterial({ color: c ? cor(c) : 0xffffff, roughness: rug, metalness: met, map: tex ? dados[tex] : null, normalMap: nor ? dados[nor] : null, envMap: env[refl(n, s)], envMapIntensity: K, ...ex, ...(ex.emissive ? { emissive: cor(ex.emissive) } : {}) });
   if (n === 'cromado' || n === 'inox') m.color.multiply(new THREE.Color().setRGB(.86, .99, 1.22));      // o cromado reflete o bege das paredes: compensa para se ler prateado
   if (grupo !== 'vidro') { m.lightMap = dados['luz_' + grupo]; m.lightMapIntensity = KL * Math.PI; }
   m.onBeforeCompile = sh => {
@@ -236,7 +237,7 @@ const EXPO = { dia: 1.75, noite: 1.6 }, LUZ = {}; let modo = 'dia', brilho = 1, 
 function sondas(suf) { const pm = new THREE.PMREMGenerator(R), env = {}; for (const s of DIVS) env[s] = pm.fromEquirectangular(dados['pano_' + s + suf]).texture; pm.dispose(); return env; }
 function aplica(m) {
   const suf = m === 'noite' ? '_n' : ''; modo = m;
-  for (const o of tudo) { const [n, s] = o.material.name.split('@'), g = o.userData.g; if (g === 'especial' || !SONDAS[s]) continue; o.material.envMap = LUZ[m][s]; if (g !== 'vidro') o.material.lightMap = dados['luz_' + g + suf]; luzes(o.material, m); }
+  for (const o of tudo) { const [n, s] = o.material.name.split('@'), g = o.userData.g; if (g === 'especial' || !SONDAS[s]) continue; o.material.envMap = LUZ[m][refl(n, s)]; if (g !== 'vidro') o.material.lightMap = dados['luz_' + g + suf]; luzes(o.material, m); }
   cena.background = dados['pano_fora' + suf]; document.body.classList.toggle('noite', m === 'noite'); $('dianoite').lastElementChild.textContent = m === 'noite' ? 'Ver de dia' : 'Ver de noite';
 }
 /* De dia só as divisões sem janela têm a luz acesa */

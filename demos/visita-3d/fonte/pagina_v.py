@@ -48,5 +48,7 @@ t("dv === 'IS da suite' || dv === 'Suite' && pos.y > 5.3, dv === 'Suite' && pos.
 t("[[10.53, 7.980, Math.PI], [13.02, 7.980, Math.PI]]", "[[10.53, .969, 0], [13.02, .969, 0]]")
 t("'IS da suite': 1.1, 'Quarto': 1.15, 'Suite': 1.2, 'Entrada': 1.25", "'IS da suite': 1.1, 'Quarto': .98, 'Suite': 1.02, 'Entrada': 1.15")
 assert 'fração U' not in s, 'sobras da U'
+t("let MAT;  ", "const refl = (n, s) => n === 'soalho' && s === 'entrada' ? 'sala' : s;      // soalho contínuo: uma só sonda, sem corte do brilho na fronteira sala/entrada\nlet MAT;  ")
+t("z = SONDAS[s] || SONDAS.sala;", "z = SONDAS[refl(n, s)] || SONDAS.sala;"); t("envMap: env[s],", "envMap: env[refl(n, s)],"); t("o.material.envMap = LUZ[m][s];", "o.material.envMap = LUZ[m][refl(n, s)];")
 D = f'{R}/visita-3d-v'; open(f'{D}/index.html', 'w').write(s); shutil.copy(f'{R}/../site/assets/plantas/V.svg', f'{D}/planta-V.svg')
 for q in ('sala', 'quarto', 'is'): shutil.copy(f'{R}/visita-3d-u/imagem_{q}.webp', D)
