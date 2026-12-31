@@ -14,7 +14,9 @@ if ORI: O = ORI
 os.makedirs(D + '/tex', exist_ok=True)
 for p in glob.glob(O + '/luz_*.webp') + glob.glob(O + '/imagem_*.webp') + [O + '/materiais.json']: shutil.copy(p, D)
 for p in ('casca', 'casca_g', 'fixo', 'fixo_g', 'movel', 'movel_g', 'fora'):
-    q = f'{DIA}/luz_{p.replace("_g", "")}' + ('_g' if '_g' in p else '') + '.webp'; assert Image.open(q).size == Image.open(f'{O}/{os.path.basename(q)}').size, q; shutil.copy(q, D)
+    q = f'{DIA}/luz_{p.replace("_g", "")}' + ('_g' if '_g' in p else '') + '.webp'
+    if not os.path.exists(f'{O}/{os.path.basename(q)}'): continue           # a J só tem mapas de 2048
+    assert Image.open(q).size == Image.open(f'{O}/{os.path.basename(q)}').size, q; shutil.copy(q, D)
 for p in glob.glob(O + '/tex/*'): shutil.copy(p, D + '/tex')
 if L not in ('AH', 'AI'): shutil.copy(f'{DM}/../site/assets/plantas/{L}.svg', f'{D}/planta-{L}.svg')
 else:                                                                      # piso 5: a planta do sítio tem erros; espelha a corrigida, com os textos direitos
