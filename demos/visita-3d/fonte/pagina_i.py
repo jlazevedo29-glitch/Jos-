@@ -34,6 +34,8 @@ t('Os candeeiros da mesa e de chão e os dois focos da cozinha são proposta de 
 k = "k.distance < h.distance + 2) h = k; }   // através da janela: guarda da varanda"
 t(k, k + "\n  if (h.object.userData.n === 'vidro' && h.point.z < 1.1) h = hs.find(k => k.object.userData.n !== 'vidro' && k.object.userData.g === 'fora' && k.point.z < .85) || h;   // de dentro toca-se no que está no terraço")
 t('[[10.53, 7.980, Math.PI], [13.02, 7.980, Math.PI]]', '[[10.80, 7.980, Math.PI], [12.51, 7.980, Math.PI]]'); t('A disposição, a varanda e os acabamentos', 'A disposição, o exterior e os acabamentos')
+# modelo comprimido com gzip (cópia exata, menos de metade do tamanho), aberto pelo próprio navegador
+t("new GLTFLoader().parseAsync(Uint8Array.from(atob(dados['apartamento.json'].glb), c => c.charCodeAt(0)).buffer, '')", "new GLTFLoader().parseAsync(await new Response(new Blob([Uint8Array.from(atob(dados['apartamento.json'].gz), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), '')")
 assert 'fração U' not in s and 'planta-U' not in s and 'varanda' not in s.replace('guarda da varanda', ''), 'sobras da U'
 D = f'{R}/visita-3d-i'; os.makedirs(f'{D}/tex', exist_ok=True); open(f'{D}/index.html', 'w').write(s)
 # planta do sítio com o terraço por cima

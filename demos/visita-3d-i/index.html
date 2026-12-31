@@ -327,7 +327,7 @@ function ciclo(t) {
     nav = dados['circulacao.json']; nav.g = new Uint8Array(nav.nx * nav.ny); nav.linhas.forEach((l, j) => { for (let i = 0; i < l.length; i++) nav.g[j * nav.nx + i] = l.charCodeAt(i) - 48; });
     const env = LUZ.dia = sondas('');
     cena.background = dados.pano_fora; cena.backgroundIntensity = K;
-    const g = await new GLTFLoader().parseAsync(Uint8Array.from(atob(dados['apartamento.json'].glb), c => c.charCodeAt(0)).buffer, ''); parede = [];
+    const g = await new GLTFLoader().parseAsync(await new Response(new Blob([Uint8Array.from(atob(dados['apartamento.json'].gz), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), ''); parede = [];
     g.scene.updateMatrixWorld(true);
     g.scene.traverse(o => { if (!o.isMesh) return; let q = o; while (q && !/^G_/.test(q.name)) q = q.parent; const n = o.material.name; o.userData = { n: n.split('@')[0], g: q ? q.name.slice(2) : 'especial' }; tudo.push(o); if (n === 'espelho') { o.material = new THREE.MeshBasicMaterial({ color: 0xb9ac9a }); espFixo.push(o); return; }
       const nomeG = q.name.slice(2); o.material = material(n, nomeG, env); o.material.name = n; luzes(o.material, 'dia'); if (nomeG === 'vidro') o.renderOrder = 2; else if (nomeG === 'casca') parede.push(o); o.updateMatrixWorld(true); });

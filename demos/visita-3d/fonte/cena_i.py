@@ -114,6 +114,8 @@ def mobiliario_exterior():
     mesa_ext(1222, -368, .19, .40); A.oliveira(205, -432); A.oliveira(1388, -432)
     for q in LANT: TG.lanterna(*q)
     torno('potoext', 622, 32, [(.001, 0), (.17, 0), (.185, .012), (.225, .38), (.225, .44), (.205, .44), (.20, .405), (.001, .405)], 'ardosia', 64); torno('terra', 622, 32, [(.001, .41), (.20, .408)], 'terra', 40)
+    for o in GRUPOS['fora'][n0:]:                                        # ramos das oliveiras: só se veem de dentro de casa, a mais de 4 m
+        if o['mat'] == 'ramo': J.modif(o, 'DECIMATE', ratio=.35); J.aplicar(o)
     for o in GRUPOS['fora'][n0:]: o.data.transform(Matrix.Translation((0, 0, -.02)) @ o.matrix_world); o.matrix_world = I4.copy()
 def exterior():
     """piso 1, lado norte: terraço em lajetas 50 x 50 fechado nos três lados por floreiras em betão com 1,10 m, em peças de 2 m com junta de 10 mm, como na G. A varanda do piso de cima cobre os primeiros 1,35 m"""
