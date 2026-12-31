@@ -40,4 +40,16 @@ _t('123.8 if a < 600 else 113.8, 0)', '123.8 if a < 600 else 106, 0)'); _t('for 
 _t('faixa(s, X0, e,', 'faixa(s, X0, e,'); _t('cx(-60, 906, 78, 1576, 2.425, 2.6); cx(-60, 906, 78, 1576, -.3, -.02)', 'cx(-112, 906, 78, 1576, 2.425, 2.6); cx(-112, 906, 78, 1576, -.3, -.02)')
 _t('cx(-60, -56, 1284, 1576, -.3, 2.6); cx(-60, 66, 1280, 1284, -.3, 2.6)', 'cx(-112, -108, 1284, 1576, -.3, 2.6); cx(-112, 66, 1280, 1284, -.3, 2.6)'); _t("('s', (1566, 1576), -60, 906)", "('s', (1566, 1576), -112, 906)")
 _t("'lav': (.2, -14.6, 1.35)}", "'lav': (.1, -14.3, 1.35)}"); _t('NAV = (-1.2,', 'NAV = (-1.4,')
+# porta da lavandaria fechada (pedido do cliente): lá dentro só se chega pelo atalho, por isso é uma ilha no mapa de circulação
+_t("'Z'), porta, l, es, d, s)", "'Z'), porta if x != 85.5 else porta_fechada, l, es, d, s)")
+_t('def janela(L, folha):', '''def porta_fechada(L, e, dob, lado):
+    q = dict(m='lacado', bisel=.002, seg=1); zt = 2.12
+    for y in ((-1.5, 0), (e, e + 1.5)):
+        caixa('guarn', -6, 0, *y, 0, zt + .06, **q); caixa('guarn', L, L + 6, *y, 0, zt + .06, **q); caixa('guarn', 0, L, *y, zt, zt + .06, **q)
+    caixa('aro', 0, 3, 0, e, 0, zt, 'lacado'); caixa('aro', L - 3, L, 0, e, 0, zt, 'lacado'); caixa('aro', 3, L - 3, 0, e, zt - .03, zt, 'lacado')
+    y0, y1 = (e - 4, e) if lado > 0 else (0, 4); caixa('folha', 3.3, L - 3.3, y0, y1, .008, 2.087, **q); xm = 3.3 + 6 if dob == 'b' else L - 9.3; t = Vector((1 if dob == 'b' else -1, 0, 0))
+    for s, y in ((1, y0), (-1, y1)):
+        p = Vector((xm / 100, -y / 100, 1.05)); n = Vector((0, s, 0)); tubo('mac', [p, p + n * .006], .025, 'inox', suave=False); tubo('mac', [p, p + n * .035, p + n * .052 + t * .015, p + n * .052 + t * .06, p + n * .052 + t * .125], .0095, 'inox')
+def janela(L, folha):''')
 exec(compile(_s, _f, 'exec'), globals())
+ILHAS = ((.5, -13.35),)
