@@ -259,13 +259,13 @@ def cadeira_ext(x, y, ang):
     for yy in (-.25, .21): t((-.25, yy, .40), (.25, yy, .40))
     t((-.25, .26, .82), (.25, .26, .82)); macio('aext', -23, 23, -20, 24, .405, .47, 'linho', .03, .008); macio('aext', -23, 23, -25, -20, .50, .80, 'linho', .022, .008)
     poe(T(x, y) @ Matrix.Rotation(ang, 4, 'Z'), GRUPOS[G[0]][n0:])
-def mesa_jantar_ext(x, y):
-    """mesa de exterior, 180 x 90 cm: ripas de madeira sobre estrutura à cor bronze"""
-    for i in range(9): o = caixa('mjext', x - 90, x + 90, y - 45 + 10 * i + .3, y - 45 + 10 * i + 9.7, .715, .745, 'nogueira', .003, 1); o['veio'] = 1; o['desl'] = i * .7
-    for s in (-1, 1): caixa('mjextp', x - 86, x + 86, *sorted((y + s * 36, y + s * 41)), .665, .715, 'bronze', .002, 1)
+def mesa_jantar_ext(x, y, m=90):
+    """mesa de exterior, 180 (2 m) x 90 cm: ripas de madeira sobre estrutura à cor bronze"""
+    for i in range(9): o = caixa('mjext', x - m, x + m, y - 45 + 10 * i + .3, y - 45 + 10 * i + 9.7, .715, .745, 'nogueira', .003, 1); o['veio'] = 1; o['desl'] = i * .7
+    for s in (-1, 1): caixa('mjextp', x - m + 4, x + m - 4, *sorted((y + s * 36, y + s * 41)), .665, .715, 'bronze', .002, 1)
     for u in (-1, 1):
-        caixa('mjextp', *sorted((x + u * 81, x + u * 86)), y - 36, y + 36, .665, .715, 'bronze', .002, 1)
-        for s in (-1, 1): caixa('mjextp', *sorted((x + u * 81, x + u * 86)), *sorted((y + s * 36, y + s * 41)), 0, .665, 'bronze', .002, 1)
+        caixa('mjextp', *sorted((x + u * (m - 9), x + u * (m - 4))), y - 36, y + 36, .665, .715, 'bronze', .002, 1)
+        for s in (-1, 1): caixa('mjextp', *sorted((x + u * (m - 9), x + u * (m - 4))), *sorted((y + s * 36, y + s * 41)), 0, .665, 'bronze', .002, 1)
 LANT = ((206, -286, 0, .15), (640, -470, 0, .15), (330, -185, .745, .10))      # lanternas portáteis de decoração: x, y, cota, altura do difusor
 def lanterna(x, y, z, h):
     r = h * .52; torno('lantb', x, y, [(.001, 0), (r + .012, 0), (r + .012, .022), (.001, .022)], 'bronze', 48, z); torno('lantd', x, y, [(r, .022), (r, .022 + h), (r - .012, .034 + h), (.001, .034 + h)], 'papel', 48, z); torno('lantb', x, y, [(.001, .034 + h), (r - .01, .034 + h), (r - .01, .046 + h), (.001, .046 + h)], 'bronze', 48, z)
