@@ -80,12 +80,13 @@ def ponto(t,e,p,cor=(1,.86,.70),**k):
     l=bpy.data.lights.new('nn',t); l.energy=e; l.color=cor; [setattr(l,a,b) for a,b in k.items()]; o=bpy.data.objects.new('nn',l); sc.collection.objects.link(o); o.location=p; o.visible_camera=False; return o
 def grupo(g):
     for o in [o for o in bpy.data.objects if o.name.startswith('nn')]: bpy.data.objects.remove(o)
-    nm={'arco':('arcol',),'mesa':('lamp',),'pe':('cpl',),'discos':('danel.003','danel.004','danel.005'),'tecto':('focol','linhal','led'),'velas':()}[g]
+    nm={'arco':('arcol',),'mesa':('lamp',),'pe':('cpl',),'discos':('danel.003','danel.004','danel.005'),'tecto':('focol','linhal','led'),'velas':(),'ecra':()}[g]
     for o in bpy.data.objects:
         if o.type=='MESH':
             for s in o.material_slots:
                 if s.material in(LZ,LAC): s.material=LAC if o.name in nm or (g=='tecto' and o.name.split('.')[0] in nm) else LZ
     CH.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=40 if g=='velas' else 0
+    TE.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value=(.80,.90,1,1); TE.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=1 if g=='ecra' else 0
     if g=='arco': ponto('POINT',70,(5.79,-12.495,1.875-.02),shadow_soft_size=.03)
     if g=='mesa': ponto('POINT',62,(6.31,-10.13,1.72),(1,.85,.68),shadow_soft_size=.15)
     if g=='pe': ponto('POINT',26,(8.28,-8.96,1.45),(1,.82,.62),shadow_soft_size=.03)
@@ -102,7 +103,7 @@ if __name__=='__main__':
     for t in sys.argv[3:]:
         a=t.split(':')
         if a[0]=='ceu': SOL.hide_render=True; bg.inputs[1].default_value=1; estado(a[1]); grava('ceu_'+a[1])
-        elif a[0]=='luz': SOL.hide_render=True; bg.inputs[1].default_value=0; estado('noite'); [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.startswith('portal')]; grupo(a[1]); grava('luz_'+a[1])
+        elif a[0]=='luz': SOL.hide_render=True; bg.inputs[1].default_value=0; estado('tarde1' if a[1]=='ecra' else 'noite'); [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.startswith('portal')]; grupo(a[1]); grava('luz_'+a[1])
         else:
             SOL.hide_render=False; bg.inputs[1].default_value=0
             [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.startswith('portal')]
