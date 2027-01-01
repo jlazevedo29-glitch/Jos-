@@ -231,9 +231,9 @@ function toca(e) {                                                  // true: toc
   noChao(e); const hs = raio.intersectObjects(tudo, false).filter(h => h.object.visible || h.object.userData.n === 'espelho'); let h = hs[0]; if (!h) return false; if (guiaOn) return true;
   if (h.object.userData.n === 'vidro') { const k = hs.find(k => k.object.userData.n !== 'vidro'); if (k && k.object.userData.g === 'fora' && k.distance < h.distance + 2) h = k; }   // através da janela: guarda da varanda
   const nv = h.face.normal.clone().transformDirection(h.object.matrixWorld), u = h.object.userData; if (h.point.y < .06 && nv.y > .7 && u.n !== 'inox') return false;
-  const a = u.f ? textoFolha(u.f, u.f.grp.worldToLocal(h.point.clone()).add(u.f.P), u) : u.dentro ? DENTRO : acabamento(u.n, u.g, h.point); if (!a) return false; if (u.f) alterna(u.f); const [d] = [nomeDe(pos.x, pos.y)];
-  if (nv.dot(raio.ray.direction) > 0) nv.negate(); marca.position.copy(h.point).addScaledVector(nv, .004); marca.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nv); marca.scale.setScalar(Math.max(.7, h.distance / 2.2)); marca.visible = !u.f;
-  const [t, p, pe] = $('acab').children; t.textContent = a[0]; p.textContent = a[1]; pe.textContent = u.f ? (u.f.alvo ? 'Toque outra vez para fechar.' : 'Toque outra vez para abrir.') : a === DENTRO ? 'Loiça, roupa e organização ilustrativas.' : a === DECOR ? `Pavimento desta divisão: ${PAV(d)}.` : `Pavimento desta divisão: ${PAV(d)}. Podem ser aplicados materiais equivalentes.`; $('acab').hidden = false; $('ajuda').hidden = sumiu = true; return true;
+  const fx = u.f && PRESAS.includes(u.f.id); const a = u.f && !fx ? textoFolha(u.f, u.f.grp.worldToLocal(h.point.clone()).add(u.f.P), u) : u.dentro ? DENTRO : acabamento(u.n, u.g, h.point); if (!a) return false; if (u.f) alterna(u.f); const [d] = [nomeDe(pos.x, pos.y)];
+  if (nv.dot(raio.ray.direction) > 0) nv.negate(); marca.position.copy(h.point).addScaledVector(nv, .004); marca.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nv); marca.scale.setScalar(Math.max(.7, h.distance / 2.2)); marca.visible = !u.f || fx;
+  const [t, p, pe] = $('acab').children; t.textContent = a[0]; p.textContent = a[1]; pe.textContent = u.f && !fx ? (u.f.alvo ? 'Toque outra vez para fechar.' : 'Toque outra vez para abrir.') : a === DENTRO ? 'Loiça, roupa e organização ilustrativas.' : a === DECOR ? `Pavimento desta divisão: ${PAV(d)}.` : `Pavimento desta divisão: ${PAV(d)}. Podem ser aplicados materiais equivalentes.`; $('acab').hidden = false; $('ajuda').hidden = sumiu = true; return true;
 }
 $('acab').querySelector('button').addEventListener('click', fechaAcab);
 /* Imagens 3D do empreendimento, por divisão */
@@ -251,7 +251,7 @@ function aplica(m) {
   cena.background = dados['pano_fora' + suf]; document.body.classList.toggle('noite', m === 'noite'); $('dianoite').lastElementChild.textContent = m === 'noite' ? 'Ver de dia' : 'Ver de noite';
 }
 /* De dia só as divisões sem janela têm a luz acesa */
-function luzes(mt, m) { const [n, s] = mt.name.split('@'); if (n === 'luz') mt.emissiveIntensity = m === 'noite' || s === 'is1' || s === 'is2' ? 1 : .06; if (n === 'luz') { mt.side = THREE.DoubleSide; mt.polygonOffset = true; mt.polygonOffsetFactor = mt.polygonOffsetUnits = -3; } }
+function luzes(mt, m) { if (mt.userData.led) { mt.emissiveIntensity = 1; mt.side = THREE.DoubleSide; return; } const [n, s] = mt.name.split('@'); if (n === 'luz') mt.emissiveIntensity = m === 'noite' || s === 'is1' || s === 'is2' ? 1 : .06; if (n === 'luz') { mt.side = THREE.DoubleSide; mt.polygonOffset = true; mt.polygonOffsetFactor = mt.polygonOffsetUnits = -3; } }
 const espera = ms => new Promise(r => setTimeout(r, ms));
 $('dianoite').addEventListener('click', async () => {
   const b = $('dianoite'), tx = b.lastElementChild; if (b.getAttribute('aria-busy') === 'true' || !LUZ.dia) return; b.setAttribute('aria-busy', 'true'); const m = modo === 'dia' ? 'noite' : 'dia';
@@ -305,14 +305,20 @@ function montaFolhas() {
       const [a, b, c, d, e, g] = f.bb, n = f.n, q = n[0] ? 2 : 0, viz = (k, s) => Object.values(FOLHA).some(h => h !== f && h.n && h.n[0] === n[0] && h.n[1] === n[1] && Math.abs(h.c[2 - q] - f.c[2 - q]) < .01 && Math.abs((s > 0 ? h.bb[k] : h.bb[k + 3]) - (s > 0 ? f.bb[k + 3] : f.bb[k])) < .006 && h.bb[1] < f.bb[4] + .006 && h.bb[4] > f.bb[1] - .006 && h.bb[q] < f.bb[q + 3] + .006 && h.bb[q + 3] > f.bb[q] - .006) ? .0022 : -.0004;
       const u0 = f.bb[q] - viz(q, -1), u1 = f.bb[q + 3] + viz(q, 1), v0 = b - viz(1, -1), v1 = e + viz(1, 1); f.mask = new THREE.Mesh(new THREE.PlaneGeometry(u1 - u0, v1 - v0), ESCURO); f.mask.position.set(n[0] ? f.c[0] - n[0] * .0225 : (u0 + u1) / 2, (v0 + v1) / 2, n[1] ? f.c[2] - n[1] * .0225 : (u0 + u1) / 2); f.mask.rotation.y = Math.atan2(n[0], n[1]); cena.add(f.mask);
     }
+    else if (f.tipo === 'gaveta') { const [a, b, c, d, e, g] = f.bb; f.mask = new THREE.Mesh(new THREE.PlaneGeometry(d - a, e - b), ESCURO); f.mask.position.set((a + d) / 2, (b + e) / 2, f.c[2] - f.n[1] * .0174); f.mask.rotation.y = Math.atan2(f.n[0], f.n[1]); cena.add(f.mask); }
+    if (f.tipo !== 'porta') f.topos = f.grp.children.map(o => {                 // o topo da frente foi iluminado com ela fechada (preto): aberta, mostra-se o do avesso
+      const G = o.geometry, P = G.attributes.position, I = G.index, v = new THREE.Vector3(), q = [0, 1, 2].map(() => new THREE.Vector3()), N = new THREE.Vector3(...[f.n[0], 0, f.n[1]]), fr = N.x * f.c[0] + N.z * f.c[2], L = []; for (let i = 0; i < I.count; i += 3) { q.forEach((w, k) => w.fromBufferAttribute(P, I.getX(i + k)).applyMatrix4(o.matrixWorld)); const atras = q.every(w => w.dot(N) < fr + .0006); v.copy(q[1]).sub(q[0]).cross(q[2].clone().sub(q[0])).normalize(); if (!(atras && v.dot(N) < .3)) L.push(I.getX(i), I.getX(i + 1), I.getX(i + 2)); }
+      return [G, I, new THREE.BufferAttribute(new (I.array.constructor)(L), 1)]; });
     poeFolha(f);
   }
 }
 function poeFolha(f) {
   const k = suave(f.s); if (f.tipo === 'gaveta') f.grp.position.set(f.n[0] * f.d * k, 0, f.n[1] * f.d * k); else f.grp.setRotationFromAxisAngle(f.E, f.a * (f.tipo === 'porta' ? 1 - k : k));
-  if (f.mask) f.mask.visible = f.tipo === 'gaveta' || f.s < .002; if (f.av) for (const o of f.av) o.visible = f.s > .001; f.grp.updateMatrixWorld(true);
+  const ab = f.s > .001 && !!f.av; if (f.topos && f.ab !== ab) { f.ab = ab; for (const [G, I, J] of f.topos) G.setIndex(ab ? J : I); }
+  if (f.mask) f.mask.visible = f.div.startsWith('is') ? f.s > .002 : f.tipo === 'gaveta' || f.s < .002; if (f.av) for (const o of f.av) o.visible = f.s > .001; f.grp.updateMatrixWorld(true);
 }
-function alterna(f, v = !f.alvo) { if (!prontos && f.tipo !== 'porta') { f.quer = v; return; } f.alvo = v ? 1 : 0; if (v) for (const i of f.ex) FOLHA[i].alvo = 0; botaoAbre(); }
+const PRESAS = ['i101', 'i111', 'i201', 'i211'];   // gavetas com a toalha pendurada à frente: ficam fechadas
+function alterna(f, v = !f.alvo) { if (PRESAS.includes(f.id)) return; if (!prontos && f.tipo !== 'porta') { f.quer = v; return; } f.alvo = v ? 1 : 0; if (v) for (const i of f.ex) FOLHA[i].alvo = 0; botaoAbre(); }
 function mexeFolhas(dt) {
   const vm = rota.length || Math.hypot(vel.x, vel.y) > .2, H = R.xr.isPresenting ? 0 : 1;
   for (const f of Object.values(FOLHA)) {
@@ -331,7 +337,7 @@ async function carregaInteriores() {                                     // depo
   try {
     const nt = modo === 'noite'; await Promise.all(['interiores.json', `luz_abre${G_}.webp`].map(buscar)); const g = await new GLTFLoader().parseAsync(Uint8Array.from(atob(dados['interiores.json'].glb), c => c.charCodeAt(0)).buffer, ''); delete dados['interiores.json']; g.scene.updateMatrixWorld(true); const L = []; g.scene.traverse(o => o.isMesh && L.push(o));
     for (const o of L) {
-      let q = o; while (!/^[AI]_/.test(q.name)) q = q.parent; const n = o.material.name, id = q.name.slice(2); o.material = material(n, 'abre', LUZ.dia); o.material.name = n; luzes(o.material, 'dia'); o.visible = false; o.userData = { n: n.split('@')[0], g: 'abre' };
+      let q = o; while (!/^[AI]_/.test(q.name)) q = q.parent; const n = o.material.name, id = q.name.slice(2); o.material = material(n, 'abre', LUZ.dia); o.material.name = n; o.material.userData.led = n.startsWith('luz@'); luzes(o.material, 'dia'); o.visible = false; o.userData = { n: n.split('@')[0], g: 'abre' };
       if (q.name[0] === 'A') { const f = FOLHA[id]; o.userData.f = f; const gp = f.grp, p0 = gp.position.clone(), r0 = gp.quaternion.clone(); gp.position.copy(f.P); gp.quaternion.identity(); gp.updateMatrixWorld(true); gp.attach(o); gp.position.copy(p0); gp.quaternion.copy(r0); gp.updateMatrixWorld(true); (f.av ||= []).push(o); }
       else { o.userData.dentro = true; cena.attach(o); (INT[q.name] ||= []).push(o); } tudo.push(o);
     }
@@ -340,7 +346,7 @@ async function carregaInteriores() {                                     // depo
 }
 function textoFolha(f, p, u) {
   if (f.tipo === 'porta') return ['Porta interior', 'Madeira revestida a MDF, lacada, com guarnições à mesma cor.'];
-  const q = acabamento(u.g === 'abre' ? (f.div.startsWith('is') || f.id.startsWith('po') || /^no[123]$/.test(f.id) ? 'carvalho' : 'greige') : u.n, 'fixo', p); return [f.t, q ? q[1] : 'Interior em melamina.'];
+  const q = acabamento(u.g === 'abre' ? (f.div.startsWith('is') || f.id.startsWith('po') || /^no[123]$/.test(f.id) ? 'carvalho' : 'greige') : u.n, 'fixo', p); return [f.t, (q ? q[1] : 'Interior em melamina.') + (/^I_(qua|sui)/.test(f.comp) ? ' A luz interior acende ao abrir a porta.' : '')];
 }
 const daDiv = d => Object.values(FOLHA).filter(f => f.tipo !== 'porta' && DIVF[f.div].includes(d)), SEGUNDAS = ['po4', 'no3', 's21'];
 function botaoAbre() { const L = daDiv(divAtual), b = $('babre'); b.hidden = !prontos || !L.length; b.lastElementChild.textContent = L.some(f => f.alvo) ? 'Fechar armários' : 'Abrir armários'; }
@@ -355,10 +361,10 @@ const GUIA = [                                                                  
   { t: 'Cozinha', p: 'Em L, com a janela por cima do lava-loiça. Bancada em pedra sinterizada Neolith Dorset Mist.', v: [3.68, 2.95, 1.3, 1.65, 1.1], a: ['pa1', 'pa3', 'pa4', 'po3', 'no2'], r: .1 },
   { t: 'Tudo atrás da mesma frente', p: 'Frigorífico, congelador, forno e despensa ficam encastrados numa frente lacada até ao teto.', v: [2.5, 2.0, 2.95, 3.6, 1.2], a: ['al1', 'al2', 'al3', 'al4', 'al6'], r: .06 },
   { t: 'Quarto', p: 'Com janela até ao chão, secretária e iluminação de cabeceira.', v: [11.3, 3.95, 9.1, 1.9, .9] },
-  { t: 'Roupeiro do quarto', p: 'Três portas até ao teto, com varão para pendurar e prateleiras.', v: [10.1, 2.3, 9.85, 4.3, 1.15], a: ['qu1', 'qu2', 'qu3'], r: .08 },
-  { t: 'Instalação sanitária', p: 'Paredes em cerâmico Aleluia Specks, móvel suspenso com gavetões e duche com resguardo em vidro.', v: [10.75, 6.72, 9.7, 8.0, 1.0], a: ['i101', 'i111'], r: .12 },
+  { t: 'Roupeiro do quarto', p: 'Três portas até ao teto, com varão e prateleiras. A luz interior acende ao abrir.', v: [10.1, 2.3, 9.85, 4.3, 1.15], a: ['qu1', 'qu2', 'qu3'], r: .08 },
+  { t: 'Instalação sanitária', p: 'Paredes em cerâmico Aleluia Specks, móvel suspenso com gavetões e duche com resguardo em vidro.', v: [10.75, 6.72, 9.7, 8.0, 1.0], a: ['i100', 'i110'], r: .12 },
   { t: 'Suite', p: 'Um quarto com closet e casa de banho próprios.', v: [12.3, 4.1, 13.7, 1.7, 1.0] },
-  { t: 'Closet da suite', p: 'Dois roupeiros em L até ao teto, mesmo ao lado da casa de banho.', v: [12.75, 5.62, 14.0, 5.48, 1.3], a: ['s21', 's22'], r: .08 },
+  { t: 'Closet da suite', p: 'Dois roupeiros em L até ao teto, também com luz interior, ao lado da casa de banho.', v: [12.75, 5.62, 14.0, 5.48, 1.3], a: ['s21', 's22'], r: .08 },
   { t: 'Casa de banho da suite', p: 'Os mesmos acabamentos, com lavatório Sanitana e torneiras Bruma.', v: [13.35, 6.55, 12.3, 7.95, 1.0], r: .12 },
   { t: 'E à noite', p: 'Os pontos de luz seguem o projeto de eletricidade. Agora explore à vontade.', v: [8.42, 5.3, 4.2, 4.3, 1.12], noite: true, r: .3 }
 ];

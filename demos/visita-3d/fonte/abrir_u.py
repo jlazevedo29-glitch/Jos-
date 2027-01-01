@@ -108,17 +108,21 @@ def maquina(x0, x1, y0, y1, z0, z1):
 def quadroel(x0, x1, y0, y1, z0, z1):
     c = (x0 + x1) / 2; caixa('qe', c - 17, c + 17, y0, y0 + 9, 1.35, 1.95, 'branco', .004, 2); caixa('qep', c - 15, c + 15, y0 + 9, y0 + 9.6, 1.37, 1.93, 'branco', .003, 1); caixa('qev', c + 11.5, c + 13, y0 + 9.6, y0 + 10.1, 1.60, 1.70, 'inox', .001, 1)
     prat(x0, x1, y0, y1 - 2, 1.02); prat(x0, x1, y0, y1 - 2, 2.06); caixote(x0 + 3, x1 - 3, y0 + 8, y1 - 8, 2.078, .20, 'lencol'); cesto(x0 + 3, x1 - 3, y0 + 14, y1 - 6, 1.038, .20); tubo('vass', [((x0 + 9) / 100, -(y1 - 14) / 100, z0 + .10), ((x0 + 9) / 100, -(y1 - 14) / 100, .99)], .011, 'carvalho', suave=False); caixa('vassc', x0 + 2, x0 + 16, y1 - 17, y1 - 11, z0, z0 + .10, 'areia', .01, 2); caixa('aspi', x0 + 22, x1 - 4, y0 + 14, y1 - 12, z0, z0 + .30, 'salva', .05, 4)
+LEDS = []
+def led(x0, x1, y1, z0, z1):                     # roupeiros: luz linear nas duas ilhargas, acende com o contacto de porta (ELE-601); modelo ilustrativo
+    for x, s in ((x0, 1), (x1, -1)):
+        a, b = sorted((x, x + s * .5)); caixa('perfil', a, b, y1 - 4.4, y1 - 2.6, z0 + .03, z1 - .03, 'inox'); a, b = sorted((x + s * .5, x + s * .62)); caixa('fita', a, b, y1 - 4.1, y1 - 2.9, z0 + .035, z1 - .035, 'luz'); LEDS.append((x + s * .8, y1 - 3.5, s, z0 + .035, z1 - .035))
 def guarda(h, sap=True):
     def f(x0, x1, y0, y1, z0, z1):
-        zp = 2.05; prat(x0, x1, y0, y1 - 2, zp); c = (x1 - x0) / 3
+        led(x0, x1, y1, z0, z1); zp = 2.05; prat(x0, x1, y0, y1 - 5, zp); c = (x1 - x0) / 3
         for i in range(3): (cesto if i != 1 else caixote)(x0 + i * c + 2, x0 + (i + 1) * c - 2, y0 + 10, y1 - 7, zp + .018, .22)
         varao(x0, x1, y0 + 28, zp - .07); roupa(x0, x1, y0 + 28, zp - .07, h)
         if sap:
             for i in range(3): caixote(x0 + i * c + 3, x0 + i * c + 31, y0 + 16, y1 - 8, z0, .12, ('lencol', 'areia', 'livro2')[i]); caixote(x0 + i * c + 3.4, x0 + i * c + 30.6, y0 + 16, y1 - 8, z0 + .125, .11, ('areia', 'livro2', 'lencol')[i])
     return f
 def prateleiras(x0, x1, y0, y1, z0, z1):
-    zs = [z0, .48, .84, 1.20, 1.56, 1.92]; c = (x0 + x1) / 2
-    for z in zs[1:]: prat(x0, x1, y0, y1 - 2, z - .018)
+    led(x0, x1, y1, z0, z1); zs = [z0, .48, .84, 1.20, 1.56, 1.92]; c = (x0 + x1) / 2
+    for z in zs[1:]: prat(x0, x1, y0, y1 - 5, z - .018)
     for i, z in enumerate(zs):
         if i in (0, 5): cesto(x0 + 2, c - 1, y0 + 12, y1 - 7, z, .24); cesto(c + 1, x1 - 2, y0 + 12, y1 - 7, z, .24)
         else: pilha(x0 + 15, y1 - 24, z, 25, 32, R.randint(3, 6)); pilha(x1 - 15, y1 - 24, z, 25, 32, R.randint(3, 6))
@@ -198,7 +202,9 @@ def faz(nome, s, M, f):
     for o in GRUPOS['abre'][n:]: o['dono'] = nome; o['div'] = s; uv_metros(o)
 for i, r, x0, x1, z0, z1, y0, f, aj in COMP:
     s, M, L = RUN[r]; a, b, c, d = x0 + 1.8, aj.get('x1', x1 - 1.8), z0 + .018, aj.get('z1', z1 - .018); y1 = L - 2.25
-    faz('I_' + i, s, M, lambda: (casco(a, b, y0, y1, c, d, x0, x1, z0, z1, aj.get('m', 'melamina')), f(a, b, y0 + .2, y1, c + .0005, d)))
+    n_ = len(LEDS); faz('I_' + i, s, M, lambda: (casco(a, b, y0, y1, c, d, x0, x1, z0, z1, aj.get('m', 'melamina')), f(a, b, y0 + .2, y1, c + .0005, d)))
+    for x, y, sg, u0, u1 in LEDS[n_:]:
+        q = bpy.data.lights.new('LED_' + i, 'AREA'); q.shape = 'RECTANGLE'; q.size, q.size_y = .012, u1 - u0; q.color = (1, .80, .58); q.energy = 1; o = bpy.data.objects.new('LED_' + i, q); bpy.context.scene.collection.objects.link(o); d_ = (M.to_3x3() @ Vector((sg, .75, 0))).normalized(); o.matrix_world = Matrix.Translation(M @ Vector((x / 100, -y / 100, (u0 + u1) / 2))) @ d_.to_track_quat('-Z', 'Y').to_matrix().to_4x4()
 for r, x0, x1, z0, z1 in (('al', 150, 209.9, .1, 2.392), ('al', 30, 90, .88, 1.36), ('po', 60.1, 120.2, .1, .868)):      # o que não abre continua tapado
     s, M, L = RUN[r]; faz('G_abre', s, M, lambda: caixa('tapa', x0, x1, L - 2.5, L - 2.3, z0, z1, 'junta'))
 for i, cp, r, x0, x1, z0, z1, h, gr, m, ex in F:
