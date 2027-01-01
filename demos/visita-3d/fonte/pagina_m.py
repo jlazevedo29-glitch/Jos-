@@ -51,3 +51,4 @@ i = p.index('</defs>') + 7; p = p[:i] + T + p[i:]; a = 'viewBox="0 0 1134.3 1668
 p = re.sub(r'<g class="(sc|nn)".*?</g>', '', p, flags=re.S)             # a escala e o norte do sítio ficariam em cima da floreira
 open(f'{D}/planta-M.svg', 'w').write(p.replace(a, f'viewBox="{MX * 100 - OX:.1f} {MZ * 100 - OZ:.1f} {ML * 100:.1f} {MA * 100:.1f}"'))
 for f in ('imagem_is.webp', 'imagem_quarto.webp', 'imagem_sala.webp'): shutil.copy(f'{R}/visita-3d-y/{f}', D)
+os.makedirs(f'{D}/tex', exist_ok=True); shutil.copy(f'{R}/visita-3d-y/tex/soalho_g.webp', f'{D}/tex/')      # soalho em alta, para computador
