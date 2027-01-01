@@ -111,7 +111,7 @@ const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(68, 1, .04, 90
 /* Carregamento com progresso real */
 const GRANDE = !matchMedia('(pointer:coarse)').matches && R.capabilities.maxTextureSize >= 8192;      // mapas de luz a 3072 px e pavimento a 4096 px no computador, 2048 px no telemóvel
 const DIVS = ['sala', 'cozinha', 'corredor', 'suite', 'quarto', 'is1', 'is2', 'fora'], GRUPOS = ['casca', 'fixo', 'movel', 'fora'], G_ = GRANDE ? '_g' : '';
-const mapas = suf => [...(suf ? [`luz_abre${suf}${G_}.webp`] : []), ...GRUPOS.map(g => `luz_${g}${suf}${g === 'fora' ? '' : G_}.webp`), ...DIVS.map(d => `pano_${d}${suf}.webp`)];
+const mapas = suf => [...(suf ? [`luz_abre${suf}${G_}.webp`, `luz_portas${suf}.webp`] : []), ...GRUPOS.map(g => `luz_${g}${suf}${g === 'fora' ? '' : G_}.webp`), ...DIVS.map(d => `pano_${d}${suf}.webp`)];
 const FICH = ['apartamento.json', 'circulacao.json', 'abrir.json', ...mapas('')];
 let feitos = 0;
 const passo = () => { const p = Math.round(++feitos / FICH.length * 100); $('barra').firstChild.style.width = p + '%'; $('estado').textContent = p + '%'; };
@@ -315,7 +315,7 @@ function montaFolhas() {
 function poeFolha(f) {
   const k = suave(f.s); if (f.tipo === 'gaveta') f.grp.position.set(f.n[0] * f.d * k, 0, f.n[1] * f.d * k); else f.grp.setRotationFromAxisAngle(f.E, f.a * (f.tipo === 'porta' ? 1 - k : k));
   const ab = f.s > .001 && !!f.av; if (f.topos && f.ab !== ab) { f.ab = ab; for (const [G, I, J] of f.topos) G.setIndex(ab ? J : I); }
-  if (f.mask) f.mask.visible = f.div.startsWith('is') ? f.s > .002 : f.tipo === 'gaveta' || f.s < .002; if (f.av) for (const o of f.av) o.visible = f.s > .001; f.grp.updateMatrixWorld(true);
+  if (f.mask) f.mask.visible = f.div.startsWith('is') ? f.s > .002 : f.tipo === 'gaveta' || f.s < .002; if (f.av) for (const o of f.av) o.visible = f.s > .001; if (f.rem) for (const o of f.rem) o.visible = f.s < .97; f.grp.updateMatrixWorld(true);
 }
 const PRESAS = ['i101', 'i111', 'i201', 'i211'];   // gavetas com a toalha pendurada à frente: ficam fechadas
 function alterna(f, v = !f.alvo) { if (PRESAS.includes(f.id)) return; if (!prontos && f.tipo !== 'porta') { f.quer = v; return; } f.alvo = v ? 1 : 0; if (v) for (const i of f.ex) FOLHA[i].alvo = 0; botaoAbre(); }
@@ -335,12 +335,14 @@ function mexeFolhas(dt) {
 }
 async function carregaInteriores() {                                     // depois de a casa estar à vista
   try {
-    const nt = modo === 'noite'; await Promise.all(['interiores.json', `luz_abre${G_}.webp`].map(buscar)); const g = await new GLTFLoader().parseAsync(Uint8Array.from(atob(dados['interiores.json'].glb), c => c.charCodeAt(0)).buffer, ''); delete dados['interiores.json']; g.scene.updateMatrixWorld(true); const L = []; g.scene.traverse(o => o.isMesh && L.push(o));
+    const nt = modo === 'noite'; await Promise.all(['interiores.json', `luz_abre${G_}.webp`, 'portas.json', 'luz_portas.webp'].map(buscar)); const g = await new GLTFLoader().parseAsync(Uint8Array.from(atob(dados['interiores.json'].glb), c => c.charCodeAt(0)).buffer, ''); delete dados['interiores.json']; g.scene.updateMatrixWorld(true); const L = []; g.scene.traverse(o => o.isMesh && L.push(o));
     for (const o of L) {
       let q = o; while (!/^[AI]_/.test(q.name)) q = q.parent; const n = o.material.name, id = q.name.slice(2); o.material = material(n, 'abre', LUZ.dia); o.material.name = n; o.material.userData.led = n.startsWith('luz@'); luzes(o.material, 'dia'); o.visible = false; o.userData = { n: n.split('@')[0], g: 'abre' };
       if (q.name[0] === 'A') { const f = FOLHA[id]; o.userData.f = f; const gp = f.grp, p0 = gp.position.clone(), r0 = gp.quaternion.clone(); gp.position.copy(f.P); gp.quaternion.identity(); gp.updateMatrixWorld(true); gp.attach(o); gp.position.copy(p0); gp.quaternion.copy(r0); gp.updateMatrixWorld(true); (f.av ||= []).push(o); }
       else { o.userData.dentro = true; cena.attach(o); (INT[q.name] ||= []).push(o); } tudo.push(o);
     }
+    const gp = await new GLTFLoader().parseAsync(Uint8Array.from(atob(dados['portas.json'].glb), c => c.charCodeAt(0)).buffer, ''), RM = []; delete dados['portas.json']; gp.scene.updateMatrixWorld(true); gp.scene.traverse(o => o.isMesh && RM.push(o));
+    for (const o of RM) { let q = o; while (!/^P_/.test(q.name)) q = q.parent; const n = o.material.name, f = FOLHA[q.name.slice(2)]; o.material = material(n, 'portas', LUZ.dia); o.material.name = n; o.material.polygonOffset = true; o.material.polygonOffsetFactor = o.material.polygonOffsetUnits = -2; o.userData = { n: n.split('@')[0], g: 'portas' }; o.visible = f.s < .97; cena.attach(o); (f.rem ||= []).push(o); tudo.push(o); }
     prontos = true; if (modo === 'noite') aplica('noite'); for (const f of Object.values(FOLHA)) if (f.quer) alterna(f, true); botaoAbre(); window.visita.prontos = true;
   } catch (e) { console.error(e); }
 }
