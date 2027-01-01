@@ -46,7 +46,7 @@ T = f'<polygon points="{u(anel(*q["TE"]))}" fill="#a9b394" stroke="#3b342c" stro
 T += ''.join(o(1195 + d, 1000 + v, 46, 50, 9) for d in (-57, 57) for v in (-76, 0, 76)) + ''.join(o(1195, 1000 + v * 143, 50, 46, 9) for v in (-1, 1)) + o(1195, 1000, 90, 240)
 T += o(830, -408, 154, 70, 9) + o(783, -248, 72, 72, 9) + o(877, -248, 72, 72, 9) + c(830, -330, 34) + o(1148, 1370, 66, 196, 9) + o(1252, 1370, 66, 196, 9) + c(1200, 1332, 19) + o(510, 45, 110, 62, 1)
 T += ''.join(f'<rect x="{x - 7.5 - OX:.1f}" y="{y - 7.5 - OZ:.1f}" width="15" height="15" fill="#3b342c"/>' for x, y in [(x, -44.8) for x in (93, 362.5, 631, 890)] + [(1030.5, y) for y in (101.7, 448, 820, 1190.5, 1553.7)])
-T += f'<text x="{1130 - OX}" y="{380 - OZ}" class="ln" font-size="38">Terraço</text>'     # sem área: 150 m² medidos no ARQ-103 contra 120,49 m² no site; a confirmar pelo cliente
+T += f'<text x="{1130 - OX}" y="{380 - OZ}" class="ln" font-size="38">Terraço</text><text x="{1130 - OX}" y="{414 - OZ}" class="la" font-size="29">{m2} m²</text>'     # área medida no ARQ-103, por dentro das floreiras; os 120,49 m² do site são da versão inicial
 i = p.index('</defs>') + 7; p = p[:i] + T + p[i:]; a = 'viewBox="0 0 1134.3 1668.3"'; assert p.count(a) == 1
 p = re.sub(r'<g class="(sc|nn)".*?</g>', '', p, flags=re.S)             # a escala e o norte do sítio ficariam em cima da floreira
 open(f'{D}/planta-M.svg', 'w').write(p.replace(a, f'viewBox="{MX * 100 - OX:.1f} {MZ * 100 - OZ:.1f} {ML * 100:.1f} {MA * 100:.1f}"'))
