@@ -18,8 +18,8 @@ def interior(t):
         L[g]=v
     a=quadro(h,est(t),L); k=1.0+.075*min(1,t/12.6); h_,w_=a.shape[:2]; im=Image.fromarray((a*255).clip(0,255).astype('u1')); w=w_/k; hh=h_/k; cx,cy=w_*.5,h_*.56; x0=cx-w*.5; y0=cy-hh*.56; return im.resize((W,H),Image.LANCZOS,box=(x0,y0,x0+w,y0+hh))
 def relogio(im,t):
-    h=hora(t)+.3; m=int(h*60); m=m//5*5 if t>.9 else m; d=ImageDraw.Draw(im,'RGBA'); a=int(255*sv(t/.25)*(1-sv((t-12.3)/.3))); tx=f'{m//60%24:02d}:{m%60:02d}'; f=fM(190); x=W/2-250
-    for c in tx: w=112 if c!=':' else 56; d.text((x+w/2,300),c,font=f,fill=(255,250,242,a),anchor='mm'); x+=w
+    h=hora(t)+.3; m=int(h*60); m=m//5*5 if t>.9 else m; d=ImageDraw.Draw(im,'RGBA'); a=int(255*sv(t/.25)*(1-sv((t-12.3)/.3))); tx=f'{m//60%24:02d}:{m%60:02d}'; f=fM(180); x=W/2-303
+    for c in tx: w=139 if c!=':' else 50; d.text((x+w/2,300),c,font=f,fill=(255,250,242,a),anchor='mm'); x+=w
     return im
 def quad(n): return np.asarray(Image.open(f'/home/user/Jos-/site/assets/v4-{n}.webp').convert('RGB')).astype('f4')
 N_,LZ=quad('noite'),quad('luz'); lab,nl=nd.label(nd.binary_dilation(nd.gaussian_filter(np.abs(LZ-N_).max(2),1.5)>14,iterations=2)); TM=(np.random.default_rng(4).random(nl+1)*.9+.05)[lab]
