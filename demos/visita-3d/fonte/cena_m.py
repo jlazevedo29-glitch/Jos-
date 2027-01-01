@@ -38,13 +38,14 @@ _t('cx(-60, -56, 1284, 1576, -.3, 2.6); cx(-60, 66, 1280, 1284, -.3, 2.6)', 'cx(
 _t("'lav': (.2, -14.6, 1.35)}", "'lav': (.25, -14.3, 1.35)}"); _t('NAV = (-1.2,', 'NAV = (-1.4,'); _t("'Lavandaria': (.2, -14.6)", "'Lavandaria': (.25, -14.5)")
 _t('491 and y > 541: return \'corredor\'', '491 and y > 531: return \'corredor\''); _t("x > 491 and y > 541", "x > 491 and y > 531")
 exec(compile(_s, _f, 'exec'), globals())
+_mat = dict(J.DEF)                                                   # materiais da Y: as peças de exterior vêm de outras frações, que redefinem alguns
 import random
 import cena_g as TG
 import cena_a as A
 import cena_i as TI_
 from cena_a import macio
 from cena_ag import sofa_ext, mesa_ext, caixa_ac
-Y_ = globals()
+TROCADOS = [k for k in _mat if J.DEF[k] != _mat[k]]; J.DEF.update(_mat)
 
 # ---------------------------------------------------------------- pontos de luz do terraço
 PLP_MURO = ((85.5, -215.8, 'e'),); ZM = TG.ZM
